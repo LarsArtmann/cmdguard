@@ -275,7 +275,9 @@ def describe_excerpt_blocks() -> list[tuple[str, int, list[str]]]:
     blocks: list[tuple[str, int, list[str]]] = []
     for path in glob.glob(os.path.join(DOCS, "**", "*.mdx"), recursive=True):
         text = open(path, encoding="utf-8").read()
-        for match in re.finditer(r"```bash\n\$ taskctl describe\n(.*?)```", text, re.DOTALL):
+        for match in re.finditer(
+            r"```bash\n\$ taskctl describe\n(.*?)```", text, re.DOTALL
+        ):
             line = text.count("\n", 0, match.start()) + 1
             blocks.append((path, line, match.group(1).splitlines()))
     return blocks
