@@ -68,8 +68,15 @@
               GOEXPERIMENT = "jsonv2";
 
               shellHook = ''
-                export GOTMPDIR="$HOME/.cache/go-tmp"
-                mkdir -p "$GOTMPDIR"
+                # Go scratch is THE standard /mnt/buildcache/go-tmp (owner
+                # directive 2026-11-29 — no private ~/.cache Go trees). A
+                # caller's GOTMPDIR wins; hosts without /mnt/buildcache (CI,
+                # macOS) keep the per-user ~/.cache/go-tmp.
+                export GOTMPDIR="''${GOTMPDIR:-/mnt/buildcache/go-tmp}"
+                if ! mkdir -p "$GOTMPDIR" 2>/dev/null; then
+                  export GOTMPDIR="$HOME/.cache/go-tmp"
+                  mkdir -p "$GOTMPDIR"
+                fi
                 echo "cmdguard dev shell — Go $(go version | awk '{print $3}')"
 
                 # Keep the Crush skill fan-out pointing at this working checkout
@@ -90,8 +97,13 @@
               GOEXPERIMENT = "jsonv2";
 
               shellHook = ''
-                export GOTMPDIR="$HOME/.cache/go-tmp"
-                mkdir -p "$GOTMPDIR"
+                # Same Go-scratch rule as the default shell: standard
+                # /mnt/buildcache/go-tmp, per-user fallback elsewhere.
+                export GOTMPDIR="''${GOTMPDIR:-/mnt/buildcache/go-tmp}"
+                if ! mkdir -p "$GOTMPDIR" 2>/dev/null; then
+                  export GOTMPDIR="$HOME/.cache/go-tmp"
+                  mkdir -p "$GOTMPDIR"
+                fi
               '';
             };
           };
