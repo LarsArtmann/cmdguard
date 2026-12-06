@@ -230,6 +230,9 @@ go build ./...                                   # Verify build
 
 ---
 
+- Plain `buildflow` is the canonical gate (`--dry-run --verbose` first); never overlap two
+  full BuildFlow runs (SQLITE_BUSY on every checkpoint).
+
 ## Architecture Decisions
 
 ### Workspace module replaces (2026-11-02)
