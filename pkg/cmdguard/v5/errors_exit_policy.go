@@ -74,6 +74,13 @@ func (p ExitCodePolicy) ExitCode(err error, sig os.Signal) int {
 	return 1
 }
 
+// isUsableExitCode reports whether a code can be handed to os.Exit verbatim:
+// 1..255 is the portable failure range. 0 means "no override" (and would be
+// success), values above 255 wrap modulo 256, and negatives become 255.
+func isUsableExitCode(code int) bool {
+	return code >= 1 && code <= 255
+}
+
 // isTimeoutError reports whether err's chain means "the deadline expired".
 func isTimeoutError(err error) bool {
 	return errors.Is(err, context.DeadlineExceeded) || errors.Is(err, ErrCommandTimeout)

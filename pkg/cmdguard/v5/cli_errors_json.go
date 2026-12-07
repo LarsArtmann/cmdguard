@@ -3,7 +3,6 @@ package v5
 import (
 	"encoding/json/jsontext"
 	"encoding/json/v2"
-	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -36,32 +35,12 @@ func classifyError(err error) string {
 	return fact.class
 }
 
+// extractExitCode is the DEFAULT policy's fold (see ExitCodePolicy.ExitCode).
+// It delegates rather than reimplementing: one fold means the process, the
+// JSON envelope, and ExitCode cannot disagree, and a foreign ExitCoder's
+// out-of-range code cannot turn a failure into exit 0.
 func extractExitCode(err error) int {
-	if exitCoder, ok := errors.AsType[ExitCoder](err); ok {
-		// A 0 from an ExitCoder means "no override, fall back to the generic
-		// failure code", not "success": err is non-nil here, so the process
-		// failed and must not exit 0. Third-party error types (e.g.
-		// go-error-family) use 0 as their "no explicit code set" sentinel while
-		// still implementing ExitCoder; trusting it verbatim made failed CLIs
-		// exit 0.
-		//
-		// A foreign code outside 1..255 is equally untrustworthy: os.Exit
-		// keeps only the low 8 bits of the status, so 256 becomes 0 (success)
-		// and 300 becomes 44. NewExitError validates this range, but a foreign
-		// ExitCoder never calls it.
-		if code := exitCoder.ExitCode(); isUsableExitCode(code) {
-			return code
-		}
-	}
-
-	return 1
-}
-
-// isUsableExitCode reports whether a code can be handed to os.Exit verbatim:
-// 1..255 is the portable failure range. 0 means "no override" (and would be
-// success), values above 255 wrap modulo 256, and negatives become 255.
-func isUsableExitCode(code int) bool {
-	return code >= 1 && code <= 255
+	return ExitCodePolicy{}.ExitCode(err, nil)
 }
 
 // ExitCode extracts the process exit code from an error returned by Execute.
