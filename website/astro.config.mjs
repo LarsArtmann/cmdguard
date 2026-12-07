@@ -84,6 +84,7 @@ export default defineConfig({
 					label: "Guides",
 					items: [
 						{ label: "Error Handling", slug: "guides/error-handling" },
+						{ label: "Exit Codes", slug: "guides/exit-codes" },
 						{ label: "Config Files", slug: "guides/config-files" },
 						{ label: "Rich Output", slug: "guides/rich-output" },
 						{ label: "Middleware", slug: "guides/middleware" },

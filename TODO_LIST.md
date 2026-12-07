@@ -163,3 +163,17 @@ report's §f (`docs/status/2026-11-22_17-40_erraudit-tree-audit-and-dead-sentine
 | SA11 | Fix ERROR_REFERENCE.md's stale v4 intro prose: title "cmdguard v4", facts path `pkg/cmdguard/v4`, examples use `v4.ErrRequiredFlag`, while the generated table (and repo) are v5                     | noticed 2026-11-22 during SA4 tripwire work; the generated section between the BEGIN/END markers is current — only the ~95-line hand-written head drifted                                        | 🔴 TODO                                                                                                                |
 | SA12 | Verify the new fleet-coverage CI step on the next master push: `go work init` resolves on a real runner, coverage covers all 8 modules, badge regenerates with the "coverage (all modules)" alt-text | CI leg of SA10 is simulation-verified only (2026-11-22_19-23 §b1); first-use workspace resolution + sub-module dep downloads + 300s timeout with the flightrecorder singleton are unproven on CI | 🔴 TODO                                                                                                                |
 | SA13 | Chase the docs-cadence counter discrepancy: it printed "0 struck DONE row(s) in TODO_LIST.md" immediately after 6 rows were struck with verdicts (gate PASS)                                         | observed 2026-11-22_19-23 §b5; counter vs reality disagreement unexplained — what does it actually count?                                                                                        | 🔴 TODO                                                                                                                |
+
+## Exit-code contract ledger (2026-12-07)
+
+| #   | Task                                                                   | Evidence                                    | Status          |
+| --- | ---------------------------------------------------------------------- | ------------------------------------------- | --------------- |
+| EX1 | ExecuteToExit + ExecuteWithArgsToExit seam; ExecuteAndExit delegates   | retires the re-exec workaround in cli_superb | DONE 2026-12-07 |
+| EX2 | Foreign ExitCoder codes clamped to 1..255                              | `exit 256` reads as success otherwise       | DONE 2026-12-07 |
+| EX3 | AssertExitMatrix + committed golden + a wrong-want self-check          | pkg/testutil/exitcode.go                    | DONE 2026-12-07 |
+| EX4 | Precedence ladder + per-sentinel code property sweep                   | join order is first-match depth-first       | DONE 2026-12-07 |
+| EX5 | EXIT_CODES.md contract + generated Exit column                         | no exit contract doc existed before         | DONE 2026-12-07 |
+| EX6 | Opt-in per-class exit-code option; zero value keeps prior behaviour    | class codes such as flag to 2               | DONE 2026-12-07 |
+| EX7 | Signal identity via signal.Notify + remembered signal                  | 130/143/124 numbers                         | DONE 2026-12-07 |
+| EX8 | cmdguard-lint CG010 for literal os.Exit calls                          | CG009 was taken                             | DONE 2026-12-07 |
+| EX9 | examples matrix + website exit-codes guide                             | consumers copy the example                  | DONE 2026-12-07 |

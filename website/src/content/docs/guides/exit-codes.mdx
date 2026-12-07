@@ -1,0 +1,120 @@
+---
+title: Exit Codes
+description: One fold decides every process status, with an opt-in policy for classes, signals, and timeouts.
+---
+
+cmdguard maps a failed run to a process exit code in exactly one place. This
+page is the guide; the full contract lives in `docs/EXIT_CODES.md` in the
+repository.
+
+## The default is 1
+
+Every failure exits `1` unless the error carries its own `ExitCoder` code or you
+install an `ExitCodePolicy`. That default is deliberate: changing it silently
+would break every script that already switches on `$?`.
+
+## The precedence ladder
+
+| # | Situation | Code |
+| --- | --- | --- |
+| 1 | no error | `0` |
+| 2 | error (or its chain) implements `ExitCoder` with a code in `1..255` | that code |
+| 3 | policy `OnTimeout` set and the error is a deadline/`ErrCommandTimeout` | `OnTimeout` (e.g. `124`) |
+| 4 | policy `OnCancel` set and the run was cancelled by a mapped signal | `OnCancel[sig]` (e.g. `130`/`143`) |
+| 5 | policy `ByClass` set and the error's envelope class is mapped | `ByClass[class]` |
+| 6 | anything else | `1` |
+
+The handler's own `ExitCoder` wins over the policy because it is the most
+specific statement about what happened, and cleanups cannot steal the code:
+`WithCleanup` keeps the original run error first in the join.
+
+## Opting into richer codes
+
+```go
+package main
+
+import (
+    "context"
+    "os"
+    "syscall"
+
+    "github.com/larsartmann/cmdguard/v5/pkg/cmdguard/v5"
+)
+
+type AppConfig struct {
+    Name string `flag:"name" help:"Who to greet"`
+}
+
+func main() {
+    cli, err := v5.NewCLI[AppConfig]("app", "My app", AppConfig{},
+        v5.WithExitCodePolicy(v5.ExitCodePolicy{
+            OnTimeout: 124,
+            OnCancel: map[os.Signal]int{
+                syscall.SIGINT:  130,
+                syscall.SIGTERM: 143,
+            },
+            ByClass: map[string]int{
+                "flag":   2,
+                "config": 78,
+            },
+        }),
+    )
+    if err != nil {
+        os.Exit(1)
+    }
+
+    cli.ExecuteAndExit(context.Background())
+}
+```
+
+The zero policy is the default, so adding `WithExitCodePolicy` cannot change a
+code you did not ask for. Class keys are the envelope classes from the error
+reference (`flag`, `config`, `command`, `service`, `output`, `audit`,
+`exit_code`, `doctor`); `unknown` is a class like any other.
+
+## Why out-of-range codes are clamped
+
+`os.Exit` keeps only the low 8 bits of the status. A foreign `ExitCoder`
+returning `256` would make a **failed** CLI exit `0`, which CI reads as
+success:
+
+```bash
+bash -c 'exit 256'; echo $?   # 0
+bash -c 'exit 300'; echo $?   # 44
+```
+
+`NewExitError` validates `0..255`, but third-party error types never call it, so
+cmdguard itself accepts only `1..255` from any `ExitCoder` and falls back to `1`.
+A code of `0` means "no override".
+
+## Testing
+
+Prefer the seam over `os.Exit` so assertions stay in-process:
+
+```go
+code := 0
+_ = cli.ExecuteWithArgsToExit(ctx, []string{"deploy"}, func(c int) { code = c })
+```
+
+`ExecuteToExit` and `ExecuteWithArgsToExit` call the hook at most once, only on
+failure; `ExecuteAndExit` is a one-line delegate with `os.Exit`.
+
+`pkg/testutil` ships the harness:
+
+- `AssertExitMatrix` — a table of cases over the seam; it also asserts the hook
+  agrees with `ExitCode(err)`, so the process and the library cannot drift.
+- `AssertExitMatrixGolden` — commits the observed codes as JSON; `-update-golden`
+  rewrites it, so a taxonomy change is a reviewed data diff.
+- `RunBinary` / `AssertFailureModesExitNonZero` — the process layer, the only
+  place that can prove `os.Exit` and the signal-death shape.
+- A self-test feeds a deliberately wrong expectation and requires it to fail.
+
+`pkg/testutil` cannot import `pkg/cmdguard/v5` (v5's tests are package `v5`;
+the import would close a cycle), so the harness takes your CLI and
+`v5.ExitCode` as parameters.
+
+## Where to go next
+
+- [Error Handling](/guides/error-handling/) for the error-print contract, hints, and the sentinel catalog
+- [Lifecycle & Signals](/guides/lifecycle/) for SIGINT/SIGTERM handling and graceful DI shutdown
+- [Machine Contract](/guides/machine-contract/) for the `describe` JSON and stable machine error codes

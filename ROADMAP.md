@@ -351,3 +351,9 @@ Other:
 - Derive sub-module test counts mechanically (from `go test`/coverage output) instead of hand-counts in AGENTS.md — refine into a bounded TODO row when picked up
 - README FLAGS_REFERENCE split plan: extract the tag tables into docs/FLAGS_REFERENCE.md when the 900-line gate nears
 - Live-site truth smoke: re-run the deployed-site parity script after each push (scheduled-workflow candidate)
+
+## Exit-code and harness candidates (2026-12-07)
+
+- **`describe` publishes the exit policy** — add the effective `ExitCodePolicy` (or at least the configured class/signal/timeout numbers) to the machine contract as an additive field within the current `schema_version`, so an agent can answer "what will this CLI exit with" without running it. Deferred from the 2026-12-07 harness plan (M27.1) because it widens the contract beyond a bug fix.
+- **A taxonomy beyond "class codes"** — choose between `sysexits.h` (`64` usage, `78` config, `75` temp-fail) and the small-int scheme recommended in `docs/EXIT_CODES.md` (`2` flag, `78` config). Ship only as an opt-in `ExitCodePolicy` preset: switching the DEFAULT codes is a v6 breaking change, because every existing `$?` switch would silently change meaning.
+- **Shutdown-code completeness** — the current policy maps SIGINT/SIGTERM only. Adding SIGHUP (`129`) or SIGHUP-reload semantics needs an owner decision about whether a reload is a "failure" at all.

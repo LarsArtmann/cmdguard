@@ -41,7 +41,7 @@ unless the Source column says otherwise.
 | Renames: `CommandMetadata` (was CommandInfo), `TypeCodec` (was TypeHandler), `HuhPrompter` (was HuhRunner)      | ✅ Verified | `middleware.go:65`, `type_codec.go:13`, `prompts/prompts.go:27`                                                                                                                                                                                    |
 | pkg.go.dev page for the package exists (v4.1.0)                                                                 | ✅ Verified | Fetched live 2026-10-16 (v4 predecessor); v5.0.0 verified at release                                                                                                                                                                               |
 | 57 documented sentinel errors (generated from the canonical fact table); 87 test funcs in `examples/taskctl`    | ✅ Verified | Derived, never hand-counted (2026-11-22): `rg -c '^\| `[a-z_]+` +\| `Err' docs/ERROR_REFERENCE.md`= 57 (matches the generated "57 sentinels" header; 2026-11-22 removed 5 scaffold-noise dead sentinels: ErrEditorRead/Run/TempFile/Write, ErrNilValue);`grep -c 'func Test' examples/taskctl/*.go` = 87                                               |
-| CG001-CG008 lint rule semantics                                                                                 | ✅ Verified | `lint/rules.go:17-24` (rule ID constants) + rule `Description` fields (execute bypass, stale major, constructor panic, runtime SetVersion, duplicate version opts, execute-error reprint, missing short, missing version) — re-verified 2026-11-20 |
+| CG001-CG010 lint rule semantics                                                                                 | ✅ Verified | `lint/rules.go` (rule ID constants) + rule `Description` fields (execute bypass, stale major, constructor panic, runtime SetVersion, duplicate version opts, execute-error reprint, missing short, missing version, hardcoded os.Exit) — re-verified 2026-12-07 |
 | `Describe()` / hidden `describe` command contract                                                               | ✅ Verified | `pkg/cmdguard/v5/describe.go` + `describe_test.go`, 2026-11-01                                                                                                                                                                                     |
 | `AddCommands` atomic batch registration                                                                         | ✅ Verified | `pkg/cmdguard/v5/cli.go` + `describe_test.go` (atomicity, mixed F, name-keyed duplicates), 2026-11-01                                                                                                                                              |
 | `ErrorHint` coverage of classified sentinels                                                                    | ✅ Verified | `errors_hints.go` + `errors_hints_test.go` (coverage test), 2026-11-01                                                                                                                                                                             |
@@ -289,11 +289,22 @@ value came from; `v5.ConfigKeys(cfg)` is the public key vocabulary.
   cobra when not). Never re-print the error returned by `Execute` — that double-prints.
 - `ExecuteAndExit` is the blessed entry point. Need work after execution (flush,
   audit export, teardown)? Use `ExitCode(err)` (0 for nil) and exit yourself.
-- A NON-ZERO code from an `ExitCoder` wins; a zero code means "no override" and
-  falls back to 1 (third-party error types use 0 as their "not set" sentinel, so
-  a failed CLI must not exit 0). `ExitCode(nil)` is still 0.
+- Prefer the testable seam over `os.Exit`: `ExecuteToExit(ctx, exit)` /
+  `ExecuteWithArgsToExit(ctx, args, exit)` call the hook at most once, only on
+  failure. `ExecuteAndExit` is a one-line delegate with `os.Exit`.
+- A usable (`1..255`) code from an `ExitCoder` wins; a zero code means "no
+  override" and any out-of-range code is clamped to 1. This matters because
+  `os.Exit` keeps only the low 8 bits: a foreign `ExitCoder` returning 256
+  would make a FAILED CLI exit 0. `ExitCode(nil)` is still 0.
 - `NewExitError(code, err)` returns an `*ExitError` for the 0-255 range;
   `ExecuteAndExit` honors `ExitCoder` implementations.
+- Default exit code is 1 for EVERY failure. `WithExitCodePolicy` opts into
+  class / signal / timeout codes without changing the default: `ByClass`
+  (flag→2, config→78), `OnCancel` (SIGINT→130, SIGTERM→143), `OnTimeout` (124).
+  `130` is a controlled exit, not a signal death. The full ladder is
+  `docs/EXIT_CODES.md`; `docs/ERROR_REFERENCE.md` carries the default code per
+  sentinel. Test matrices live in `pkg/testutil`: `AssertExitMatrix` (pass
+  `v5.ExitCode` as the mapper), `RunBinary`, `AssertFailureModesExitNonZero`.
 - Reusing one CLI for several `ExecuteWithArgs` calls is safe: every `Execute`
   resets flag state and the typed config to the post-constructor snapshot, so
   flags set in an earlier run never leak into a later one (raw cobra
@@ -345,7 +356,7 @@ Core has zero dependencies on these. Each lives at the repo root and imports as
 | `spinner`        | Terminal spinner middleware (auto-skips non-TTY stderr)       | `SpinnerMiddleware[T]`                          |
 | `telemetry`      | OpenTelemetry span per command                                | `TelemetryMiddleware[T]`                        |
 | `flightrecorder` | Go 1.25+ `runtime/trace` flight recorder, zero external deps  | `WithFlightRecorder[T](cfg)`                    |
-| `lint`           | cmdguard usage linter (go-finding; BuildFlow provider + CLI)  | `cmdguard-lint`, rules CG001-CG008              |
+| `lint`           | cmdguard usage linter (go-finding; BuildFlow provider + CLI)  | `cmdguard-lint`, rules CG001-CG010              |
 | `schema`         | JSON Schema 2020-12 emitter for config structs (experimental) | `schema.FromConfig`/`FromCLI`/`Emit`            |
 
 cmdguard-lint rules worth knowing while writing consumers (repo-documented): CG001
@@ -353,7 +364,9 @@ execute bypass (`Execute` without exit handling), CG002 stale major version (imp
 of cmdguard v1-v4 are flagged; v5 is current), CG003 constructor panic (ignoring
 `New*` errors), CG004 runtime `SetVersion`, CG005 duplicate version options, CG006
 re-printing the execute error, CG007 missing `WithShort` (blank help line), CG008
-missing `WithCLIVersion`. Suppress with `//cmdguard-lint:ignore <ID> <reason>`.
+missing `WithCLIVersion`, CG010 `os.Exit(<literal>)` (bypasses the exit-code fold;
+use `ExecuteWithArgsToExit` or `ExitCode(err)`). Suppress with
+`//cmdguard-lint:ignore <ID> <reason>`.
 
 ## Where deeper truth lives (cmdguard repo)
 

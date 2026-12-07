@@ -54,8 +54,13 @@ Do not print the returned error a second time; cmdguard already printed it.
 | --- | --- |
 | `nil` error | 0 |
 | error without an `ExitCoder` | 1 |
-| `ExitCoder` with a non-zero code | that code |
-| `ExitCoder` with code 0 | 1 (zero means no override) |
+| `ExitCoder` with a code in `1..255` | that code |
+| `ExitCoder` with `0` or an out-of-range code | 1 |
+
+Out-of-range codes are clamped because `os.Exit` keeps only the low 8 bits: a
+foreign `ExitCoder` returning `256` would otherwise exit `0` and report success.
+See [Exit Codes](/guides/exit-codes) for the full ladder and the opt-in
+`ExitCodePolicy`.
 
 `NewExitError` validates the range 0-255 and returns an error otherwise:
 
