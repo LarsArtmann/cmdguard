@@ -177,3 +177,18 @@ report's §f (`docs/status/2026-11-22_17-40_erraudit-tree-audit-and-dead-sentine
 | EX7 | Signal identity via signal.Notify + remembered signal                | 130/143/124 numbers                          | DONE 2026-12-07 |
 | EX8 | cmdguard-lint CG010 for literal os.Exit calls                        | CG009 was taken                              | DONE 2026-12-07 |
 | EX9 | examples matrix + website exit-codes guide                           | consumers copy the example                   | DONE 2026-12-07 |
+
+## Quality-gate findings ledger (2026-12-07)
+
+Harvested from `docs/status/2026-12-07_22-39_manager-mode-buildflow-findings-and-backlog-execution-status.md`
+(the owner-pasted full quality run: exit 69, 888 findings, the Python repair step failed).
+
+<!-- check-rows:ledger -->
+
+| #    | Task                                                                                                                                                    | Evidence / notes                                                                    | Status  |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------- |
+| BF1  | Run the new JSON-LD shape check everywhere the site gets built: `scripts/pre-tag-check.sh` and the hosting workflow                                     | `scripts/check-jsonld.py` passes on `dist`, nothing invokes it yet (W4 wiring owed) | 🔴 TODO |
+| BF8  | vulnix: re-run the step on the real flake outputs and triage the nixpkgs advisories (whitelist or nixpkgs update)                                       | stale `result` symlink trashed 2026-12-07; 33 advisories remain                     | 🔴 TODO |
+| DG1  | Freshness quorum debt: pin `audit_max` as a ratchet at the current corpus count, move the CI pin from `v0.3.1` to `v0.6.0`, then drain report by report | corpus replay shows 152 unharvested items under the newer matcher                   | 🔴 TODO |
+| SA14 | Dead-sentinel scanner test: a grouped var block where one var of the group is dead (partially-wired)                                                    | open since the dead-sentinel tripwire session                                       | 🔴 TODO |
+| SA15 | After the next root tag: confirm pkg.go.dev renders the testutil godoc                                                                                  | open since the dead-sentinel tripwire session                                       | 🔴 TODO |
