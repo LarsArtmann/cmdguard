@@ -65,12 +65,12 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: |
           ERRORS=""
-          for file in $(grep -rl 'github.com/larsartmann/cmdguard' --include='*.md' --include='*.mdx' --include='*.ts' --include='*.astro' README.md website/src/ 2>/dev/null | grep -v 'changelog.mdx' | grep -v 'migrating-v4-to-v5.mdx'); do
+          while IFS= read -r file; do
             BAD=$(grep -n 'github.com/larsartmann/cmdguard"[^/]\|github.com/larsartmann/cmdguard/v[1-4]' "$file" 2>/dev/null || true)
             if [ -n "$BAD" ]; then
               ERRORS="$ERRORS\n$file:\n$BAD\n"
             fi
-          done
+          done < <(grep -rl 'github.com/larsartmann/cmdguard' --include='*.md' --include='*.mdx' --include='*.ts' --include='*.astro' README.md website/src/ 2>/dev/null | grep -v 'changelog.mdx' | grep -v 'migrating-v4-to-v5.mdx')
           if [ -n "$ERRORS" ]; then
             echo "::error::Live-doc import paths missing /v5 (or stale v1-v4) found:$ERRORS"
             exit 1
