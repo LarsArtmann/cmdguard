@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 
+	//cmdguard-lint:ignore CG002 migration roundtrip fixture: deliberate v4 codemod input, never migrated in place
 	v4 "github.com/larsartmann/cmdguard/v4/pkg/cmdguard/v4"
 )
 
@@ -27,6 +28,7 @@ type RunFlags struct {
 }
 
 func main() {
+	//cmdguard-lint:ignore CG008 migration roundtrip fixture: minimal v4 consumer, version wiring is out of scope
 	cli, err := v4.NewCLI("fixture", "Fixture consumer", AppConfig{})
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
