@@ -1,13 +1,9 @@
 package v5
 
 import (
-	"bytes"
 	"context"
 	"errors"
-	"fmt"
-	"os"
-	"os/exec"
-	"strings"
+	"slices"
 	"testing"
 	"time"
 )
@@ -135,29 +131,10 @@ func TestCLI_ExecuteWithArgs(t *testing.T) {
 
 var errTestIntentionalFailure = errors.New("intentional failure")
 
-func runExecuteAndExitSubprocess(envVar, use string, testErr error) bool {
-	if os.Getenv(envVar) == "1" {
-		cli, err := NewCLI("myapp", "My CLI", testAppConfig{})
-		if err != nil {
-			fmt.Fprintf(os.Stderr, "Setup error: %v\n", err)
-			os.Exit(1)
-		}
-
-		cmd := newTestCmd(use, testErr)
-		_ = AddCommand(cli, cmd)
-
-		_ = cli.ExecuteWithArgs(context.Background(), []string{use})
-		cli.ExecuteAndExit(context.Background())
-
-		return true
-	}
-
-	return false
-}
-
 func TestCLI_ExecuteAndExit(t *testing.T) {
 	t.Parallel()
-	t.Run("returns normally on success", func(t *testing.T) {
+
+	t.Run("success never invokes the exit hook", func(t *testing.T) {
 		t.Parallel()
 
 		cli, err := NewCLI("myapp", "My CLI", testAppConfig{})
@@ -165,80 +142,38 @@ func TestCLI_ExecuteAndExit(t *testing.T) {
 			t.Fatalf("unexpected error: %v", err)
 		}
 
-		func() {
-			didPanic := false
+		addCommand(t, cli, newTestCmd("greet"))
 
-			func() {
-				defer func() {
-					if r := recover(); r != nil {
-						didPanic = true
-					}
-				}()
+		exit, codes := recordExitCodes()
 
-				_ = cli.ExecuteWithArgs(t.Context(), []string{"--help"})
-			}()
+		if execErr := cli.ExecuteWithArgsToExit(t.Context(), []string{"greet"}, exit); execErr != nil {
+			t.Fatalf("unexpected error: %v", execErr)
+		}
 
-			if didPanic {
-				t.Error("ExecuteAndExit should not panic")
-			}
-		}()
+		if len(*codes) != 0 {
+			t.Errorf("exit hook called %v on success, want no call", *codes)
+		}
 	})
 
 	t.Run("exits with code 1 on error", func(t *testing.T) {
 		t.Parallel()
 
-		if runExecuteAndExitSubprocess("BE_TEST_EXEC_AND_EXIT", "fail", errTestIntentionalFailure) {
-			return
+		cli, err := NewCLI("myapp", "My CLI", testAppConfig{})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
 		}
 
-		ctx, cancel := context.WithTimeout(t.Context(), testTimeout)
-		defer cancel()
+		_ = AddCommand(cli, newTestCmd("fail", errTestIntentionalFailure))
 
-		cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=TestCLI_ExecuteAndExit")
+		exit, codes := recordExitCodes()
 
-		cmd.Env = append(os.Environ(), "BE_TEST_EXEC_AND_EXIT=1")
-
-		var stderr bytes.Buffer
-
-		cmd.Stderr = &stderr
-
-		err := cmd.Run()
-		if err == nil {
-			t.Fatal("expected error (exit code 1)")
+		execErr := cli.ExecuteWithArgsToExit(t.Context(), []string{"fail"}, exit)
+		if execErr == nil || !errors.Is(execErr, errTestIntentionalFailure) {
+			t.Fatalf("expected the intentional failure, got %v", execErr)
 		}
 
-		if exitErr, ok := errors.AsType[*exec.ExitError](err); ok {
-			if exitErr.ExitCode() != 1 {
-				t.Errorf("exit code = %d, want 1", exitErr.ExitCode())
-			}
+		if !slices.Equal(*codes, []int{1}) {
+			t.Errorf("exit codes = %v, want [1]", *codes)
 		}
-
-		if !strings.Contains(stderr.String(), "ERROR") {
-			t.Errorf("stderr should contain 'ERROR', got %q", stderr.String())
-		}
-
-		assertStderrContains(t, stderr.String(), "intentional failure")
-	})
-
-	t.Run("stderr contains error message", func(t *testing.T) {
-		t.Parallel()
-
-		if runExecuteAndExitSubprocess("BE_TEST_EXEC_STDERR", "boom", errors.New("boom error")) {
-			return
-		}
-
-		ctx, cancel := context.WithTimeout(t.Context(), testTimeout)
-		defer cancel()
-
-		cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=TestCLI_ExecuteAndExit")
-
-		cmd.Env = append(os.Environ(), "BE_TEST_EXEC_STDERR=1")
-
-		var stderr bytes.Buffer
-
-		cmd.Stderr = &stderr
-		_ = cmd.Run()
-
-		assertStderrContains(t, stderr.String(), "boom error")
 	})
 }

@@ -6,10 +6,9 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"os/signal"
 	"reflect"
 	"strings"
-	"syscall"
+	"sync"
 
 	"charm.land/fang/v2"
 	output "github.com/larsartmann/go-output"
@@ -56,6 +55,7 @@ type cliSpec struct {
 	errorHints       bool
 	customErrorView  bool
 	pluginErr        error
+	exitPolicy       ExitCodePolicy
 }
 
 type cobraGroup struct {
@@ -137,6 +137,11 @@ type CLI[T any] struct {
 	// shadows the root ctx), so every run must derive from this, not from
 	// a stale per-command ctx.
 	execCtx context.Context //nolint:containedctx // lives exactly one Execute call; fixes stale-subcommand-ctx across repeated ExecuteWithArgs
+	// execSignal is the signal (SIGINT/SIGTERM) that cancelled the CURRENT
+	// Execute call, or nil. It is per-run state, reset at the start of every
+	// Execute, and guarded because the signal watcher goroutine writes it.
+	sigMu      sync.Mutex
+	execSignal os.Signal
 	// configExplainWired guards idempotent registration of the config command.
 	configExplainWired bool
 	// configSetFields holds the struct field names the config file supplied.
@@ -620,6 +625,7 @@ func (cli *CLI[T]) applyCleanupHooks() {
 // Execute runs the CLI application.
 func (cli *CLI[T]) Execute(ctx context.Context) error {
 	cli.resetFlagStateForReuse()
+	cli.rememberSignal(nil)
 
 	// Rebuild the flow context per execution: the previous execution's
 	// context is dead (its NotifyContext cancel ran), so a cached flowCtx
@@ -661,7 +667,7 @@ func (cli *CLI[T]) Execute(ctx context.Context) error {
 	if cli.spec.signalHandling {
 		var cancel context.CancelFunc
 
-		ctx, cancel = signal.NotifyContext(ctx, syscall.SIGINT, syscall.SIGTERM)
+		ctx, cancel = cli.watchSignals(ctx)
 		defer cancel()
 
 		if cli.spec.gracefulShutdown {
@@ -851,11 +857,51 @@ func resetStringSliceFlagValue(f *pflag.Flag) {
 }
 
 // ExecuteAndExit runs the CLI and exits with the appropriate exit code.
+//
+// It is a thin wrapper over ExecuteToExit with os.Exit as the exit hook, so
+// the exit-code decision itself is testable in-process.
 func (cli *CLI[T]) ExecuteAndExit(ctx context.Context) {
+	_ = cli.ExecuteToExit(ctx, os.Exit)
+}
+
+// ExecuteToExit runs the CLI and reports the process exit code through exit.
+//
+// The hook is called at most once, and only when Execute returns a non-nil
+// error; a successful run never calls it, so a test recorder stays empty and
+// the process would simply return from main. The returned error is Execute's
+// error, unchanged, for callers that still want to inspect it.
+//
+// This is the testable seam under ExecuteAndExit: tests pass a recorder
+// instead of os.Exit, which makes every exit-code assertion an in-process
+// call instead of a re-executed test binary.
+func (cli *CLI[T]) ExecuteToExit(ctx context.Context, exit func(int)) error {
 	err := cli.Execute(ctx)
 	if err != nil {
-		os.Exit(ExitCode(err))
+		exitIfFailed(exit, cli.exitCode(err))
 	}
+
+	return err
+}
+
+// ExecuteWithArgsToExit is ExecuteToExit with explicit arguments, mirroring
+// ExecuteWithArgs. It is safe to call repeatedly on the same CLI.
+func (cli *CLI[T]) ExecuteWithArgsToExit(ctx context.Context, args []string, exit func(int)) error {
+	err := cli.ExecuteWithArgs(ctx, args)
+	if err != nil {
+		exitIfFailed(exit, cli.exitCode(err))
+	}
+
+	return err
+}
+
+// exitIfFailed invokes the exit hook for a failed run, tolerating a nil hook
+// so library callers can ask for the mapped code path without exiting.
+func exitIfFailed(exit func(int), code int) {
+	if exit == nil {
+		return
+	}
+
+	exit(code)
 }
 
 // validateName checks that the command name is not empty.

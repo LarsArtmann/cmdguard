@@ -85,7 +85,7 @@ func TestWriteJSONError_IncludesErrorCode(t *testing.T) {
 
 	var buf bytes.Buffer
 
-	err := writeJSONError(&buf, fmt.Errorf("%w: --name is required", ErrRequiredFlag))
+	err := writeJSONError(&buf, fmt.Errorf("%w: --name is required", ErrRequiredFlag), 1)
 	testutil.AssertNoError(t, err)
 
 	var envelope jsonErrorEnvelope

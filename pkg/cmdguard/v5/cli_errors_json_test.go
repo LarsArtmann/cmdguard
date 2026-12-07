@@ -57,7 +57,11 @@ func TestWriteJSONError(t *testing.T) {
 		t.Parallel()
 
 		var buf bytes.Buffer
-		err := writeJSONError(&buf, fmt.Errorf("%w: --name is required", ErrRequiredFlag))
+		err := writeJSONError(
+			&buf,
+			fmt.Errorf("%w: --name is required", ErrRequiredFlag),
+			ExitCode(fmt.Errorf("%w: --name is required", ErrRequiredFlag)),
+		)
 		testutil.AssertNoError(t, err)
 
 		var envelope jsonErrorEnvelope
@@ -84,7 +88,7 @@ func TestWriteJSONError(t *testing.T) {
 		testutil.AssertNoError(t, exitErrErr)
 
 		var buf bytes.Buffer
-		writeErr := writeJSONError(&buf, exitErr)
+		writeErr := writeJSONError(&buf, exitErr, ExitCode(exitErr))
 		testutil.AssertNoError(t, writeErr)
 
 		var envelope jsonErrorEnvelope
@@ -167,6 +171,51 @@ func (e zeroExitError) Error() string { return e.err.Error() }
 func (e zeroExitError) Unwrap() error { return e.err }
 
 func (e zeroExitError) ExitCode() int { return 0 }
+
+// rawExitError is a foreign ExitCoder (no cmdguard constructor, so no range
+// validation) that reports an arbitrary code.
+type rawExitError struct {
+	err  error
+	code int
+}
+
+func (e rawExitError) Error() string { return e.err.Error() }
+
+func (e rawExitError) Unwrap() error { return e.err }
+
+func (e rawExitError) ExitCode() int { return e.code }
+
+func TestExtractExitCodeForeignRange(t *testing.T) {
+	t.Parallel()
+
+	// os.Exit masks to the low 8 bits, so an unclamped foreign code can turn
+	// a failure into a different code or even into success: exit 256 is exit
+	// 0 (CI reads green), exit 300 is exit 44, exit -1 is exit 255.
+	tests := []struct {
+		name string
+		code int
+		want int
+	}{
+		{"256 would exit 0", 256, 1},
+		{"300 would exit 44", 300, 1},
+		{"negative would exit 255", -1, 1},
+		{"zero is no override", 0, 1},
+		{"one is a usable failure", 1, 1},
+		{"255 is the ceiling", 255, 255},
+		{"128+n signal convention stays", 130, 130},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			err := fmt.Errorf("outer: %w", rawExitError{errors.New("foreign failure"), tt.code})
+			if got := extractExitCode(err); got != tt.want {
+				t.Errorf("extractExitCode(foreign ExitCoder %d) = %d, want %d", tt.code, got, tt.want)
+			}
+		})
+	}
+}
 
 func TestExitCode(t *testing.T) {
 	t.Parallel()

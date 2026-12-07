@@ -103,12 +103,17 @@ func TestExecuteAndExit_ExitCodes(t *testing.T) {
 		testutil.AssertNoError(t, err)
 		testutil.AssertNoError(t, AddCommand(cli, cmd))
 
-		// Can't test os.Exit directly, but test the ExitCoder logic
-		err = cli.ExecuteWithArgs(context.Background(), []string{"fail"})
-		testutil.AssertExpectedError(t, err)
+		exit, codes := recordExitCodes()
 
-		if _, ok := errors.AsType[ExitCoder](err); ok {
+		execErr := cli.ExecuteWithArgsToExit(context.Background(), []string{"fail"}, exit)
+		testutil.AssertExpectedError(t, execErr)
+
+		if _, ok := errors.AsType[ExitCoder](execErr); ok {
 			t.Error("plain error should not implement ExitCoder")
+		}
+
+		if len(*codes) != 1 || (*codes)[0] != 1 {
+			t.Errorf("exit hook received %v, want [1]", *codes)
 		}
 	})
 
@@ -131,15 +136,21 @@ func TestExecuteAndExit_ExitCodes(t *testing.T) {
 		testutil.AssertNoError(t, err)
 		testutil.AssertNoError(t, AddCommand(cli, cmd))
 
-		err = cli.ExecuteWithArgs(context.Background(), []string{"fail-custom"})
-		testutil.AssertExpectedError(t, err)
+		exit, codes := recordExitCodes()
 
-		exitCoder, ok := errors.AsType[ExitCoder](err)
+		execErr := cli.ExecuteWithArgsToExit(context.Background(), []string{"fail-custom"}, exit)
+		testutil.AssertExpectedError(t, execErr)
+
+		exitCoder, ok := errors.AsType[ExitCoder](execErr)
 		if !ok {
 			t.Fatal("expected error to implement ExitCoder")
 		}
 
 		testutil.AssertFieldEq(t, exitCoder.ExitCode(), 42, "ExitCode()")
+
+		if len(*codes) != 1 || (*codes)[0] != 42 {
+			t.Errorf("exit hook received %v, want [42]", *codes)
+		}
 	})
 }
 
