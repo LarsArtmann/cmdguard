@@ -249,8 +249,8 @@ func RunBinary(t *testing.T, binary string, args ...string) ProcessResult {
 
 	err := cmd.Run()
 	if err != nil {
-		var exitErr *exec.ExitError
-		if !errors.As(err, &exitErr) {
+		exitErr, ok := errors.AsType[*exec.ExitError](err)
+		if !ok {
 			t.Fatalf("running %s %v: %v", binary, args, err)
 		}
 

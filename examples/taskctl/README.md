@@ -86,11 +86,11 @@ example. **taskctl does not install an `ExitCodePolicy`**, so classes and
 signals stay at the default 1 and only an explicit `ExitError` changes the
 status.
 
-| Code | Meaning |
-| --- | --- |
-| 0 | Success |
-| 1 | Usage error: unknown command, missing/invalid flag, failed config validation |
-| 2 | Task not found (`done --id <unknown>`), carried by `v5.NewExitError(2, ...)` |
+| Code | Meaning                                                                      |
+| ---- | ---------------------------------------------------------------------------- |
+| 0    | Success                                                                      |
+| 1    | Usage error: unknown command, missing/invalid flag, failed config validation |
+| 2    | Task not found (`done --id <unknown>`), carried by `v5.NewExitError(2, ...)` |
 
 `TestExitCodeMatrix` (`main_test.go`) pins this table through
 `testutil.AssertExitMatrix` — the reference consumer example for the harness.

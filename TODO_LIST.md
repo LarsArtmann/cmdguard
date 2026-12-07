@@ -166,14 +166,14 @@ report's §f (`docs/status/2026-11-22_17-40_erraudit-tree-audit-and-dead-sentine
 
 ## Exit-code contract ledger (2026-12-07)
 
-| #   | Task                                                                   | Evidence                                    | Status          |
-| --- | ---------------------------------------------------------------------- | ------------------------------------------- | --------------- |
-| EX1 | ExecuteToExit + ExecuteWithArgsToExit seam; ExecuteAndExit delegates   | retires the re-exec workaround in cli_superb | DONE 2026-12-07 |
-| EX2 | Foreign ExitCoder codes clamped to 1..255                              | `exit 256` reads as success otherwise       | DONE 2026-12-07 |
-| EX3 | AssertExitMatrix + committed golden + a wrong-want self-check          | pkg/testutil/exitcode.go                    | DONE 2026-12-07 |
-| EX4 | Precedence ladder + per-sentinel code property sweep                   | join order is first-match depth-first       | DONE 2026-12-07 |
-| EX5 | EXIT_CODES.md contract + generated Exit column                         | no exit contract doc existed before         | DONE 2026-12-07 |
-| EX6 | Opt-in per-class exit-code option; zero value keeps prior behaviour    | class codes such as flag to 2               | DONE 2026-12-07 |
-| EX7 | Signal identity via signal.Notify + remembered signal                  | 130/143/124 numbers                         | DONE 2026-12-07 |
-| EX8 | cmdguard-lint CG010 for literal os.Exit calls                          | CG009 was taken                             | DONE 2026-12-07 |
-| EX9 | examples matrix + website exit-codes guide                             | consumers copy the example                  | DONE 2026-12-07 |
+| #   | Task                                                                 | Evidence                                     | Status          |
+| --- | -------------------------------------------------------------------- | -------------------------------------------- | --------------- |
+| EX1 | ExecuteToExit + ExecuteWithArgsToExit seam; ExecuteAndExit delegates | retires the re-exec workaround in cli_superb | DONE 2026-12-07 |
+| EX2 | Foreign ExitCoder codes clamped to 1..255                            | `exit 256` reads as success otherwise        | DONE 2026-12-07 |
+| EX3 | AssertExitMatrix + committed golden + a wrong-want self-check        | pkg/testutil/exitcode.go                     | DONE 2026-12-07 |
+| EX4 | Precedence ladder + per-sentinel code property sweep                 | join order is first-match depth-first        | DONE 2026-12-07 |
+| EX5 | EXIT_CODES.md contract + generated Exit column                       | no exit contract doc existed before          | DONE 2026-12-07 |
+| EX6 | Opt-in per-class exit-code option; zero value keeps prior behaviour  | class codes such as flag to 2                | DONE 2026-12-07 |
+| EX7 | Signal identity via signal.Notify + remembered signal                | 130/143/124 numbers                          | DONE 2026-12-07 |
+| EX8 | cmdguard-lint CG010 for literal os.Exit calls                        | CG009 was taken                              | DONE 2026-12-07 |
+| EX9 | examples matrix + website exit-codes guide                           | consumers copy the example                   | DONE 2026-12-07 |

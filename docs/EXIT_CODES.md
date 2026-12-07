@@ -11,14 +11,14 @@ consumer installs an `ExitCodePolicy`, so existing `$?` handling keeps working.
 
 `ExitCode(err)` (and the process itself) walks these rungs first-match-wins:
 
-| # | Rung | Result | Worked example |
-| --- | --- | --- | --- |
-| 1 | `err == nil` | `0` | a successful `Execute` |
-| 2 | `err` (or its chain) implements `ExitCoder` with a code in `1..255` | that code | `v5.NewExitError(42, err)` exits `42` |
-| 3 | timeout policy set **and** the chain is `context.DeadlineExceeded` / `ErrCommandTimeout` | policy `OnTimeout` | `WithExitCodePolicy{OnTimeout: 124}` exits `124` |
-| 4 | signal policy set **and** the run was cancelled by a mapped signal | policy `OnCancel[sig]` | SIGINT → `130`, SIGTERM → `143` |
-| 5 | class policy set **and** the error's envelope class is mapped | policy `ByClass[class]` | `{"flag": 2}` makes a required-flag error exit `2` |
-| 6 | anything else | `1` | any plain `errors.New` |
+| # | Rung                                                                                     | Result                  | Worked example                                     |
+| - | ---------------------------------------------------------------------------------------- | ----------------------- | -------------------------------------------------- |
+| 1 | `err == nil`                                                                             | `0`                     | a successful `Execute`                             |
+| 2 | `err` (or its chain) implements `ExitCoder` with a code in `1..255`                      | that code               | `v5.NewExitError(42, err)` exits `42`              |
+| 3 | timeout policy set **and** the chain is `context.DeadlineExceeded` / `ErrCommandTimeout` | policy `OnTimeout`      | `WithExitCodePolicy{OnTimeout: 124}` exits `124`   |
+| 4 | signal policy set **and** the run was cancelled by a mapped signal                       | policy `OnCancel[sig]`  | SIGINT → `130`, SIGTERM → `143`                    |
+| 5 | class policy set **and** the error's envelope class is mapped                            | policy `ByClass[class]` | `{"flag": 2}` makes a required-flag error exit `2` |
+| 6 | anything else                                                                            | `1`                     | any plain `errors.New`                             |
 
 Rung 2 outranks the policy: a handler's own `ExitCoder` is the most specific
 statement about what happened. Rungs 3–5 only exist when a policy supplies a
@@ -89,15 +89,15 @@ Rules that keep a policy honest:
 
 The conventional POSIX numbers, available only when a policy maps them:
 
-| Cause | Code | Why |
-| --- | --- | --- |
-| SIGINT (Ctrl-C) | `130` | `128 + 2`, the shell convention |
-| SIGTERM | `143` | `128 + 15` |
-| deadline expired / `ErrCommandTimeout` | `124` | the `timeout(1)` convention |
+| Cause                                  | Code  | Why                             |
+| -------------------------------------- | ----- | ------------------------------- |
+| SIGINT (Ctrl-C)                        | `130` | `128 + 2`, the shell convention |
+| SIGTERM                                | `143` | `128 + 15`                      |
+| deadline expired / `ErrCommandTimeout` | `124` | the `timeout(1)` convention     |
 
 The default stays `1` for all three because changing them silently would break
 every script that already treats `1` as "the command failed". A `130` from
-cmdguard is a *controlled* exit, not a death by signal: the process installs
+cmdguard is a _controlled_ exit, not a death by signal: the process installs
 its own handler, cancels the execution context, runs DI graceful shutdown, and
 then calls `os.Exit(130)`. A shell reports a real signal death as `128+n` too,
 so only a process-level test asserting `ExitCode() == 130` **and**
