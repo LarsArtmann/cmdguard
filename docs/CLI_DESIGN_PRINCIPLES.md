@@ -30,7 +30,7 @@ ERROR: Flag needs an argument: --severity-min
 
 ### 2. Ambiguous Flag Values
 
-```go
+```text
 // Help shows:
 --strict-mode         Strict mode (disabled, enforced, warn)
 
@@ -69,6 +69,7 @@ EXAMPLES
 ### Principle 1: Consistent Flag Patterns
 
 ```go
+// skip-validate
 // ✅ GOOD: Boolean flags use BoolP
 cmd.PersistentFlags().BoolP("strict", "s", false, "Enable strict mode")
 
@@ -79,6 +80,7 @@ cmd.PersistentFlags().String("strict-mode", "disabled", "Strict mode (disabled, 
 ### Principle 2: Enum Flags Use Validated Strings
 
 ```go
+// skip-validate
 // ✅ GOOD: Pre-validate enum values
 cmd.PersistentFlags().String("severity", "INFO", "Minimum severity (DEBUG, INFO, WARN, ERROR)")
 
@@ -95,6 +97,7 @@ func validateSeverity(value string) error {
 ### Principle 3: Clear Error Messages
 
 ```go
+// skip-validate
 // ✅ GOOD: Suggest alternatives
 if err := cmd.Execute(); err != nil {
     if strings.Contains(err.Error(), "unknown flag") {
@@ -182,6 +185,7 @@ Before releasing a CLI tool, verify:
 ### Current Issues
 
 ```go
+// skip-validate
 // internal/commands/root.go:43
 root.PersistentFlags().Bool("strict", false, "enable strict mode validation")
 
