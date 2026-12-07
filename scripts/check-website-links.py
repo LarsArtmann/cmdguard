@@ -60,7 +60,8 @@ def main() -> int:
         return 1
 
     for page in pages:
-        text = open(page, encoding="utf-8").read()
+        with open(page, encoding="utf-8") as handle:
+            text = handle.read()
         for raw in LINK.findall(text):
             url = html.unescape(raw)
             if url.startswith(EXTERNAL) or url == "#":
@@ -75,11 +76,15 @@ def main() -> int:
                 continue
 
             fragment = url.split("#", 1)[1] if "#" in url else ""
-            if fragment and target is not page and target.endswith(".html"):
-                if fragment not in ids_of(target):
-                    failures.append(
-                        f"{os.path.relpath(page, DIST)} -> missing anchor #{fragment} in {url}"
-                    )
+            if (
+                fragment
+                and target is not page
+                and target.endswith(".html")
+                and fragment not in ids_of(target)
+            ):
+                failures.append(
+                    f"{os.path.relpath(page, DIST)} -> missing anchor #{fragment} in {url}"
+                )
 
     if failures:
         print(f"check-website-links FAILED with {len(failures)} finding(s):")
