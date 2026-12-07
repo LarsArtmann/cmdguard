@@ -1,12 +1,12 @@
-# Error Reference — cmdguard v4
+# Error Reference — cmdguard v5
 
 **The sentinel table is generated from source** and drift-guarded by a test:
 the facts (code, class, message, hint) come from the canonical sentinel fact
-table in `pkg/cmdguard/v4/errors_facts.go`, and the doc cannot say anything
+table in `pkg/cmdguard/v5/errors_facts.go`, and the doc cannot say anything
 the code does not. Regenerate the bracketed section with:
 
 ```bash
-go test ./pkg/cmdguard/v4 -run TestErrorReferenceDoc -update-golden
+go test ./pkg/cmdguard/v5 -run TestErrorReferenceDoc -update-golden
 ```
 
 ---
@@ -16,7 +16,7 @@ go test ./pkg/cmdguard/v4 -run TestErrorReferenceDoc -update-golden
 All sentinel errors support `errors.Is()` for identification:
 
 ```go
-if errors.Is(err, v4.ErrRequiredFlag) {
+if errors.Is(err, v5.ErrRequiredFlag) {
     // handle missing required flag
 }
 ```
@@ -26,7 +26,7 @@ it survives identifier renames and reads from the JSON error envelope without
 parsing messages.
 
 ```go
-code := v4.ErrorCode(err) // "required_flag", "" when unknown
+code := v5.ErrorCode(err) // "required_flag", "" when unknown
 ```
 
 ## Machine error codes
@@ -57,7 +57,7 @@ and `code` the process exit code.
 `""` when no hint is known:
 
 ```go
-if hint := v4.ErrorHint(err); hint != "" {
+if hint := v5.ErrorHint(err); hint != "" {
     fmt.Fprintln(os.Stderr, hint)
 }
 ```
