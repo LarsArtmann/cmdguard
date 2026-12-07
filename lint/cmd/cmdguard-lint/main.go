@@ -44,7 +44,7 @@ func main() {
 	cli, err := newApp()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "error: %v\n", err)
-		os.Exit(1)
+		os.Exit(v5.ExitCode(err))
 	}
 
 	cli.ExecuteAndExit(context.Background())

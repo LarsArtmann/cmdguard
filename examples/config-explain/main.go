@@ -39,7 +39,7 @@ func main() {
 	)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "error: %v\n", err)
-		os.Exit(1)
+		os.Exit(v5.ExitCode(err))
 	}
 
 	greetCmd, err := v5.NewCommand(
@@ -55,12 +55,12 @@ func main() {
 	)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "error: %v\n", err)
-		os.Exit(1)
+		os.Exit(v5.ExitCode(err))
 	}
 
 	if err := v5.AddCommand(cli, greetCmd); err != nil {
 		fmt.Fprintf(os.Stderr, "error: %v\n", err)
-		os.Exit(1)
+		os.Exit(v5.ExitCode(err))
 	}
 
 	cli.ExecuteAndExit(context.Background())

@@ -78,6 +78,23 @@ Every cmdguard feature is demonstrated in this example:
 | `ParseDuration`              | main_test.go        | Duration parsing test                                                                                                                     |
 | **NoFlags type**             | commands.go         | doctor, version, hidden, deprecated                                                                                                       |
 
+## Exit Codes
+
+`main` exits with `v5.ExitCode(run(...))`, so the code always comes from
+cmdguard's fold (`docs/EXIT_CODES.md`); no literal `os.Exit` exists in this
+example. **taskctl does not install an `ExitCodePolicy`**, so classes and
+signals stay at the default 1 and only an explicit `ExitError` changes the
+status.
+
+| Code | Meaning |
+| --- | --- |
+| 0 | Success |
+| 1 | Usage error: unknown command, missing/invalid flag, failed config validation |
+| 2 | Task not found (`done --id <unknown>`), carried by `v5.NewExitError(2, ...)` |
+
+`TestExitCodeMatrix` (`main_test.go`) pins this table through
+`testutil.AssertExitMatrix` — the reference consumer example for the harness.
+
 ## Architecture
 
 ```

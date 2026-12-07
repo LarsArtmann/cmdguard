@@ -30,7 +30,7 @@ func main() {
 	cli, err := v4.NewCLI("fixture", "Fixture consumer", AppConfig{})
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+		os.Exit(1) //cmdguard-lint:ignore CG010 fixture: v4 codemod input, deliberately un-migrated
 	}
 
 	runCmd, err := v4.NewCommand("run", RunFlags{},
@@ -42,12 +42,12 @@ func main() {
 	)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+		os.Exit(1) //cmdguard-lint:ignore CG010 fixture: v4 codemod input, deliberately un-migrated
 	}
 
 	if err := v4.AddCommands(cli, runCmd); err != nil {
 		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+		os.Exit(1) //cmdguard-lint:ignore CG010 fixture: v4 codemod input, deliberately un-migrated
 	}
 
 	cli.ExecuteAndExit(context.Background())

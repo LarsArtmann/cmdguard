@@ -10,6 +10,7 @@ import (
 	"time"
 
 	v5 "github.com/larsartmann/cmdguard/v5/pkg/cmdguard/v5"
+	"github.com/larsartmann/cmdguard/v5/pkg/testutil"
 )
 
 func newTestCLI(t *testing.T) *v5.CLI[AppConfig] {
@@ -862,5 +863,21 @@ func TestCloneAndOverride(t *testing.T) {
 		if tasks[0].Title != "mocked task" {
 			t.Errorf("Title = %q, want %q", tasks[0].Title, "mocked task")
 		}
+	})
+}
+
+// TestExitCodeMatrix is the reference consumer of the exit-code harness: one
+// table pins the codes taskctl's scripts can switch on, using the CLI's own
+// fold (v5.ExitCode) so the process and the library cannot drift.
+func TestExitCodeMatrix(t *testing.T) {
+	t.Parallel()
+
+	cli := newTestCLI(t)
+
+	testutil.AssertExitMatrix(t, cli, v5.ExitCode, []testutil.ExitCase{
+		{Name: "list succeeds", Args: []string{"list"}, WantCode: 0, WantErrIs: nil},
+		{Name: "done on unknown id exits 2", Args: []string{"done", "--id", "999"}, WantCode: 2, WantErrIs: nil},
+		{Name: "missing required title exits 1", Args: []string{"add"}, WantCode: 1, WantErrIs: v5.ErrRequiredFlag},
+		{Name: "unknown command exits 1", Args: []string{"nope"}, WantCode: 1, WantErrIs: nil},
 	})
 }

@@ -78,11 +78,11 @@ func main() {
 	cli, err := newContractCLI()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "error: %v\n", err)
-		os.Exit(1)
+		os.Exit(v5.ExitCode(err))
 	}
 
 	if err := cli.GenerateDocs(os.Stdout); err != nil {
 		fmt.Fprintf(os.Stderr, "error generating docs: %v\n", err)
-		os.Exit(1)
+		os.Exit(v5.ExitCode(err))
 	}
 }
