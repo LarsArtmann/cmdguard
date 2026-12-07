@@ -129,7 +129,8 @@ def application_problems(node: dict[str, Any]) -> list[str]:
     for field in REQUIRED_STRINGS:
         value = node.get(field)
         if not isinstance(value, str) or not value.strip():
-            problems.append(f'"{field}" must be a non-empty string; found {shown(value)}')  # noqa: E501
+            found = shown(value)
+            problems.append(f'"{field}" must be a non-empty string; found {found}')
     author = author_problem(node)
     if author:
         problems.append(author)
