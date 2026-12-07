@@ -44,7 +44,7 @@ func GenerateErrorReference() string {
 	)
 	fmt.Fprintf(
 		&b,
-		"\n%d sentinels. Every row carries a stable machine code (`errors.Is`-reachable via `ErrorCode(err)` and emitted as `error_code` in the JSON error envelope), the Go sentinel, the envelope class, the sentinel message, and the actionable hint (`ErrorHint(err)`).\n",
+		"\n%d sentinels. Every row carries a stable machine code (`errors.Is`-reachable via `ErrorCode(err)` and emitted as `error_code` in the JSON error envelope), the DEFAULT process exit code (`ExitCode(err)` with no `ExitCodePolicy` installed), the Go sentinel, the envelope class, the sentinel message, and the actionable hint (`ErrorHint(err)`).\n",
 		len(facts),
 	)
 
@@ -66,11 +66,15 @@ func GenerateErrorReference() string {
 
 		fmt.Fprintf(&b, "\n### %s errors\n\n", class)
 
-		b.WriteString("| Code | Sentinel | Message | Hint |\n")
-		b.WriteString("| --- | --- | --- | --- |\n")
+		b.WriteString("| Code | Exit | Sentinel | Message | Hint |\n")
+		b.WriteString("| --- | --- | --- | --- | --- |\n")
 
 		for _, row := range rows {
-			fmt.Fprintf(&b, "| `%s` | `%s` | `%s` | %s |\n", row.code, row.name, row.match, row.hint)
+			// The exit column is the DEFAULT policy's answer, derived from the
+			// same fold the process uses: every sentinel exits 1 unless a
+			// consumer installs an ExitCodePolicy.
+			exit := ExitCodePolicy{}.ExitCode(fmt.Errorf("wrapped: %w", row.match), nil)
+			fmt.Fprintf(&b, "| `%s` | %d | `%s` | `%s` | %s |\n", row.code, exit, row.name, row.match, row.hint)
 		}
 	}
 

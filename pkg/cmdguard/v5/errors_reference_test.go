@@ -1,9 +1,11 @@
 package v5
 
 import (
+	"fmt"
 	"os"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -178,7 +180,8 @@ func TestGenerateErrorReference(t *testing.T) {
 	}
 
 	for _, fact := range sentinelFacts() {
-		needle := "| `" + fact.code + "` | `" + fact.name + "` |"
+		exit := ExitCodePolicy{}.ExitCode(fmt.Errorf("wrapped: %w", fact.match), nil)
+		needle := "| `" + fact.code + "` | " + strconv.Itoa(exit) + " | `" + fact.name + "` |"
 		if !strings.Contains(ref, needle) {
 			t.Errorf("table row missing for %s", fact.name)
 		}
