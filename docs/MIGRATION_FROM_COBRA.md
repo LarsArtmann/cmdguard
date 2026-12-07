@@ -321,7 +321,7 @@ func main() {
 | **Read a flag**        | `cmd.Flags().GetString("name")`                     | `flags.Name` (typed)                                                |
 | **Required flag**      | `cmd.MarkFlagRequired("name")`                      | `required:"true"` struct tag                                        |
 | **Add subcommand**     | `parent.AddCommand(child)`                          | `NewParentCommand(name, desc, flags{}, WithSubcommands(child))`     |
-| **Pre-run validation** | `PreRunE` func                                      | `WithPreRunE[T, F](fn)`                                             |
+| **Pre-run validation** | `PreRunE` func                                      | `WithPreRunE[T, F]` `(fn)`                                           |
 | **Shared services**    | Manual globals / closures                           | `Provide`/`Invoke` in DI scope                                      |
 | **Env vars**           | Manual `os.Getenv`                                  | `env:"VAR_NAME"` struct tag                                         |
 | **User typos**         | "unknown flag"                                      | "unknown flag: did you mean --name?"                                |
