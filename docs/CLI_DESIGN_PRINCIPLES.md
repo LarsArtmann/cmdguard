@@ -69,7 +69,6 @@ EXAMPLES
 ### Principle 1: Consistent Flag Patterns
 
 ```go
-// skip-validate
 // ✅ GOOD: Boolean flags use BoolP
 cmd.PersistentFlags().BoolP("strict", "s", false, "Enable strict mode")
 
@@ -97,7 +96,6 @@ func validateSeverity(value string) error {
 ### Principle 3: Clear Error Messages
 
 ```go
-// skip-validate
 // ✅ GOOD: Suggest alternatives
 if err := cmd.Execute(); err != nil {
     if strings.Contains(err.Error(), "unknown flag") {
@@ -185,7 +183,6 @@ Before releasing a CLI tool, verify:
 ### Current Issues
 
 ```go
-// skip-validate
 // internal/commands/root.go:43
 root.PersistentFlags().Bool("strict", false, "enable strict mode validation")
 
