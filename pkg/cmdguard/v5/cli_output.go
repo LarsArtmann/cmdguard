@@ -2,6 +2,7 @@ package v5
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	output "github.com/larsartmann/go-output"
@@ -24,6 +25,8 @@ func (cli *CLI[T]) SetOutputFormat(format OutputFormat) {
 }
 
 // initOutputFlag sets up the --output flag with dynamic help from registered formats.
+// The format names are listed in sorted order, so the help text and the describe
+// contract stay byte-stable across processes.
 func (cli *CLI[T]) initOutputFlag() {
 	if cli.spec.outputFormat == "" {
 		return
@@ -35,6 +38,7 @@ func (cli *CLI[T]) initOutputFlag() {
 	for _, f := range formats {
 		names = append(names, string(f))
 	}
+	slices.Sort(names)
 
 	help := fmt.Sprintf("Output format (%s)", strings.Join(names, ", "))
 	cli.AddGlobalFlag("output", "o", string(cli.spec.outputFormat), help)
