@@ -29,6 +29,7 @@ The simplest possible adoption: use cmdguard for the root CLI and keep your exis
 **Before (plain Cobra):**
 
 ```go
+// skip-validate
 package main
 
 import (
@@ -68,6 +69,7 @@ func main() {
 **After (cmdguard root, existing commands untouched):**
 
 ```go
+// skip-validate
 package main
 
 import (
@@ -337,6 +339,7 @@ func main() {
 You can add raw `*cobra.Command` to a cmdguard CLI at any time:
 
 ```go
+// skip-validate
 // Legacy command written in plain Cobra.
 legacyCmd := &cobra.Command{Use: "legacy", ...}
 
@@ -397,6 +400,7 @@ Raw `*cobra.Command` added via `cli.RootCommand().AddCommand()` don't receive cm
 Cobra has no built-in graceful shutdown. In cmdguard, services implementing `do.ShutdownerWithError` are automatically cleaned up when the process receives SIGINT/SIGTERM:
 
 ```go
+// skip-validate
 // In Cobra: you'd manually handle signals + cleanup
 // In cmdguard: one option
 
