@@ -94,7 +94,8 @@ def offers_problem(node: dict[str, Any]) -> str:
     if not isinstance(offers, dict):
         return f'"offers" must be an object with @type "{OFFER_TYPE}"'
     if offers.get("@type") != OFFER_TYPE:
-        return f'"offers.@type" must be "{OFFER_TYPE}"; found {shown(offers.get("@type"))}'
+        found = shown(offers.get("@type"))
+        return f'"offers.@type" must be "{OFFER_TYPE}"; found {found}'
     price = price_problem(offers)
     if price:
         return price
@@ -110,7 +111,9 @@ def author_problem(node: dict[str, Any]) -> str:
     if not isinstance(author, dict):
         return f'"author" must be an object with @type {" or ".join(AUTHOR_TYPES)}'
     if author.get("@type") not in AUTHOR_TYPES:
-        return f'"author.@type" must be {" or ".join(AUTHOR_TYPES)}; found {shown(author.get("@type"))}'
+        expected = " or ".join(AUTHOR_TYPES)
+        found = shown(author.get("@type"))
+        return f'"author.@type" must be {expected}; found {found}'
     name = author.get("name")
     if not isinstance(name, str) or not name.strip():
         return f'"author.name" must be a non-empty string; found {shown(name)}'
@@ -121,11 +124,12 @@ def application_problems(node: dict[str, Any]) -> list[str]:
     """Return one message per shape violation of a SoftwareApplication node."""
     problems: list[str] = []
     if node.get("@context") != CONTEXT:
-        problems.append(f'"@context" must be exactly "{CONTEXT}"; found {shown(node.get("@context"))}')
+        found = shown(node.get("@context"))
+        problems.append(f'"@context" must be exactly "{CONTEXT}"; found {found}')
     for field in REQUIRED_STRINGS:
         value = node.get(field)
         if not isinstance(value, str) or not value.strip():
-            problems.append(f'"{field}" must be a non-empty string; found {shown(value)}')
+            problems.append(f'"{field}" must be a non-empty string; found {shown(value)}')  # noqa: E501
     author = author_problem(node)
     if author:
         problems.append(author)
@@ -178,7 +182,8 @@ def main() -> int:
                 print(f"note: {rel}: {label}: no JSON-LD objects found")
             for name, node in nodes:
                 if node.get("@type") != APPLICATION_TYPE:
-                    print(f"note: {rel}: {label} {name}: {shown(node.get('@type'))} (not judged)")
+                    note = shown(node.get("@type"))
+                    print(f"note: {rel}: {label} {name}: {note} (not judged)")
                     continue
                 applications += 1
                 problems = application_problems(node)
@@ -194,7 +199,7 @@ def main() -> int:
         return 1
     if applications == 0:
         print("JSONLD FAILED (0 violation(s)): no SoftwareApplication JSON-LD found")
-        print("the landing page JSON-LD block is missing; restore it in LandingLayout.astro")
+        print("the landing page JSON-LD block is missing; restore LandingLayout.astro")
         return 1
     print("JSONLD PASSED")
     return 0
