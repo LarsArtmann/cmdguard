@@ -57,7 +57,7 @@
       "shorthand": "o",
       "type": "string",
       "default": "table",
-      "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)"
+      "usage": "Output format (toml, asciidoc, csv, jsonl, tree, html, xml, tsv, mermaid, yaml, table, dot, markdown, plantuml, json, d2)"
     },
     {
       "name": "port",
@@ -152,7 +152,7 @@
           "shorthand": "o",
           "type": "string",
           "default": "table",
-          "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
+          "usage": "Output format (toml, asciidoc, csv, jsonl, tree, html, xml, tsv, mermaid, yaml, table, dot, markdown, plantuml, json, d2)",
           "inherited": true
         },
         {
@@ -264,7 +264,7 @@
           "shorthand": "o",
           "type": "string",
           "default": "table",
-          "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
+          "usage": "Output format (toml, asciidoc, csv, jsonl, tree, html, xml, tsv, mermaid, yaml, table, dot, markdown, plantuml, json, d2)",
           "inherited": true
         },
         {
@@ -356,7 +356,7 @@
           "shorthand": "o",
           "type": "string",
           "default": "table",
-          "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
+          "usage": "Output format (toml, asciidoc, csv, jsonl, tree, html, xml, tsv, mermaid, yaml, table, dot, markdown, plantuml, json, d2)",
           "inherited": true
         },
         {
@@ -445,7 +445,7 @@
               "shorthand": "o",
               "type": "string",
               "default": "table",
-              "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
+              "usage": "Output format (toml, asciidoc, csv, jsonl, tree, html, xml, tsv, mermaid, yaml, table, dot, markdown, plantuml, json, d2)",
               "inherited": true
             },
             {
@@ -535,7 +535,7 @@
               "shorthand": "o",
               "type": "string",
               "default": "table",
-              "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
+              "usage": "Output format (toml, asciidoc, csv, jsonl, tree, html, xml, tsv, mermaid, yaml, table, dot, markdown, plantuml, json, d2)",
               "inherited": true
             },
             {
@@ -643,7 +643,7 @@
           "shorthand": "o",
           "type": "string",
           "default": "table",
-          "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
+          "usage": "Output format (toml, asciidoc, csv, jsonl, tree, html, xml, tsv, mermaid, yaml, table, dot, markdown, plantuml, json, d2)",
           "inherited": true
         },
         {
@@ -747,7 +747,7 @@
               "shorthand": "o",
               "type": "string",
               "default": "table",
-              "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
+              "usage": "Output format (toml, asciidoc, csv, jsonl, tree, html, xml, tsv, mermaid, yaml, table, dot, markdown, plantuml, json, d2)",
               "inherited": true
             },
             {
@@ -851,7 +851,7 @@
               "shorthand": "o",
               "type": "string",
               "default": "table",
-              "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
+              "usage": "Output format (toml, asciidoc, csv, jsonl, tree, html, xml, tsv, mermaid, yaml, table, dot, markdown, plantuml, json, d2)",
               "inherited": true
             },
             {
@@ -955,7 +955,7 @@
               "shorthand": "o",
               "type": "string",
               "default": "table",
-              "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
+              "usage": "Output format (toml, asciidoc, csv, jsonl, tree, html, xml, tsv, mermaid, yaml, table, dot, markdown, plantuml, json, d2)",
               "inherited": true
             },
             {
@@ -1050,7 +1050,7 @@
           "shorthand": "o",
           "type": "string",
           "default": "table",
-          "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
+          "usage": "Output format (toml, asciidoc, csv, jsonl, tree, html, xml, tsv, mermaid, yaml, table, dot, markdown, plantuml, json, d2)",
           "inherited": true
         },
         {
@@ -1150,7 +1150,7 @@
           "shorthand": "o",
           "type": "string",
           "default": "table",
-          "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
+          "usage": "Output format (toml, asciidoc, csv, jsonl, tree, html, xml, tsv, mermaid, yaml, table, dot, markdown, plantuml, json, d2)",
           "inherited": true
         },
         {
@@ -1249,7 +1249,7 @@
           "shorthand": "o",
           "type": "string",
           "default": "table",
-          "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
+          "usage": "Output format (toml, asciidoc, csv, jsonl, tree, html, xml, tsv, mermaid, yaml, table, dot, markdown, plantuml, json, d2)",
           "inherited": true
         },
         {
@@ -1359,7 +1359,7 @@
           "shorthand": "o",
           "type": "string",
           "default": "table",
-          "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
+          "usage": "Output format (toml, asciidoc, csv, jsonl, tree, html, xml, tsv, mermaid, yaml, table, dot, markdown, plantuml, json, d2)",
           "inherited": true
         },
         {
@@ -1455,7 +1455,7 @@
           "shorthand": "o",
           "type": "string",
           "default": "table",
-          "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
+          "usage": "Output format (toml, asciidoc, csv, jsonl, tree, html, xml, tsv, mermaid, yaml, table, dot, markdown, plantuml, json, d2)",
           "inherited": true
         },
         {
@@ -1554,7 +1554,7 @@
           "shorthand": "o",
           "type": "string",
           "default": "table",
-          "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
+          "usage": "Output format (toml, asciidoc, csv, jsonl, tree, html, xml, tsv, mermaid, yaml, table, dot, markdown, plantuml, json, d2)",
           "inherited": true
         },
         {
@@ -1646,7 +1646,7 @@
           "shorthand": "o",
           "type": "string",
           "default": "table",
-          "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
+          "usage": "Output format (toml, asciidoc, csv, jsonl, tree, html, xml, tsv, mermaid, yaml, table, dot, markdown, plantuml, json, d2)",
           "inherited": true
         },
         {
