@@ -71,9 +71,14 @@ def rel(path: str) -> str:
     return os.path.relpath(path, ROOT)
 
 
+def read_text(path: str) -> str:
+    with open(path, encoding="utf-8") as handle:
+        return handle.read()
+
+
 def check_stale_major() -> None:
     for path in site_files():
-        text = open(path, encoding="utf-8").read()
+        text = read_text(path)
         if rel(path) in ALLOWED_V4:
             continue
         for match in STALE_MAJOR.finditer(text):
@@ -85,8 +90,8 @@ def check_hero_single_source() -> None:
     hero = os.path.join(SITE_SRC, "components", "HeroSection.astro")
     data = os.path.join(SITE_SRC, "data", "hero-code.ts")
 
-    hero_text = open(hero, encoding="utf-8").read()
-    data_text = open(data, encoding="utf-8").read()
+    hero_text = read_text(hero)
+    data_text = read_text(data)
 
     if "highlightGo(heroCode)" not in hero_text:
         fail(
@@ -118,7 +123,7 @@ def check_quick_start() -> None:
             "installation.mdx does not install cmdguard/v5",
         ),
     ]:
-        if needle not in open(path, encoding="utf-8").read():
+        if needle not in read_text(path):
             fail(label)
 
 
@@ -127,7 +132,7 @@ def go_sources(directory: str, export: bool) -> set[str]:
     for path in glob.glob(os.path.join(directory, "*.go")):
         if path.endswith("_test.go"):
             continue
-        text = open(path, encoding="utf-8").read()
+        text = read_text(path)
         if export:
             names |= set(re.findall(r"^func ([A-Z]\w*)", text, re.MULTILINE))
             names |= set(re.findall(r"^type ([A-Z]\w*)", text, re.MULTILINE))
@@ -158,26 +163,27 @@ def check_symbols() -> None:
     }
 
     for path in glob.glob(os.path.join(DOCS, "**", "*.mdx"), recursive=True):
-        for line_number, line in enumerate(open(path, encoding="utf-8"), start=1):
-            for qualifier, symbol in re.findall(
-                r"\b(v5|cli|schema|glamour|prompts|spinner|telemetry|flightrecorder)\.([A-Z]\w*)",
-                line,
-            ):
-                if qualifier == "cli" and symbol == "X":
-                    continue
-                if rel(path) in ALLOWED_V4 and symbol in REMOVED_V4_API:
-                    continue
-                if symbol not in known[qualifier]:
-                    fail(
-                        f"{rel(path)}:{line_number} references unknown symbol "
-                        f"{qualifier}.{symbol}"
-                    )
+        with open(path, encoding="utf-8") as handle:
+            for line_number, line in enumerate(handle, start=1):
+                for qualifier, symbol in re.findall(
+                    r"\b(v5|cli|schema|glamour|prompts|spinner|telemetry|flightrecorder)\.([A-Z]\w*)",
+                    line,
+                ):
+                    if qualifier == "cli" and symbol == "X":
+                        continue
+                    if rel(path) in ALLOWED_V4 and symbol in REMOVED_V4_API:
+                        continue
+                    if symbol not in known[qualifier]:
+                        fail(
+                            f"{rel(path)}:{line_number} references unknown symbol "
+                            f"{qualifier}.{symbol}"
+                        )
 
 
 def go_blocks() -> list[tuple[str, int, str]]:
     blocks: list[tuple[str, int, str]] = []
     for path in glob.glob(os.path.join(DOCS, "**", "*.mdx"), recursive=True):
-        text = open(path, encoding="utf-8").read()
+        text = read_text(path)
         for match in re.finditer(r"```go\n(.*?)```", text, re.DOTALL):
             code = match.group(1)
             if not code.lstrip().startswith("package main"):
@@ -225,7 +231,12 @@ def compile_samples() -> None:
             "GOFLAGS": "-mod=mod",
         }
         tidy = subprocess.run(
-            [go_bin, "mod", "tidy"], cwd=work, env=env, capture_output=True, text=True
+            [go_bin, "mod", "tidy"],
+            cwd=work,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
         )
         if tidy.returncode != 0:
             fail(f"go mod tidy for doc samples failed:\n{tidy.stderr.strip()[:2000]}")
@@ -245,6 +256,7 @@ def compile_samples() -> None:
                 env=env,
                 capture_output=True,
                 text=True,
+                check=False,
             )
             if build.returncode != 0:
                 fail(
@@ -261,7 +273,7 @@ def check_guide_next_sections() -> None:
         if not name.endswith(".mdx"):
             continue
         path = os.path.join(guides_dir, name)
-        text = open(path, encoding="utf-8").read()
+        text = read_text(path)
         if "## Where to go next" not in text:
             fail(f"{rel(path)}: guide is missing a '## Where to go next' section")
 
@@ -274,7 +286,7 @@ def describe_excerpt_blocks() -> list[tuple[str, int, list[str]]]:
     """
     blocks: list[tuple[str, int, list[str]]] = []
     for path in glob.glob(os.path.join(DOCS, "**", "*.mdx"), recursive=True):
-        text = open(path, encoding="utf-8").read()
+        text = read_text(path)
         for match in re.finditer(
             r"```bash\n\$ taskctl describe\n(.*?)```", text, re.DOTALL
         ):
@@ -329,6 +341,7 @@ def check_describe_excerpt() -> None:
         env=env,
         capture_output=True,
         text=True,
+        check=False,
         timeout=300,
     )
     if run.returncode != 0:

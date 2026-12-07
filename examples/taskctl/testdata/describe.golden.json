@@ -2,7 +2,7 @@
   "schema_version": "1",
   "name": "taskctl",
   "short": "A production-grade task manager CLI",
-  "version": "1.0.0",
+  "version": "dev",
   "flags": [
     {
       "name": "admin-email",
@@ -22,7 +22,14 @@
       "type": "string",
       "default": "./data",
       "usage": "Directory for task storage",
-      "env": "TASK_DATA_DIR"
+      "env": "TASKCTL_TASK_DATA_DIR"
+    },
+    {
+      "name": "debug",
+      "shorthand": "D",
+      "type": "bool",
+      "default": "false",
+      "usage": "Enable debug mode"
     },
     {
       "name": "help",
@@ -37,13 +44,20 @@
       "type": "string",
       "default": "info",
       "usage": "Log level (debug, info, warn, error) (one of: debug, info, warn, error)",
-      "env": "TASK_LOG_LEVEL"
+      "env": "TASKCTL_TASK_LOG_LEVEL"
     },
     {
       "name": "no-color",
       "type": "bool",
       "default": "false",
       "usage": "Disable colored output (also respected via NO_COLOR env var)"
+    },
+    {
+      "name": "output",
+      "shorthand": "o",
+      "type": "string",
+      "default": "table",
+      "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)"
     },
     {
       "name": "port",
@@ -104,6 +118,14 @@
           "inherited": true
         },
         {
+          "name": "debug",
+          "shorthand": "D",
+          "type": "bool",
+          "default": "false",
+          "usage": "Enable debug mode",
+          "inherited": true
+        },
+        {
           "name": "help",
           "shorthand": "h",
           "type": "bool",
@@ -123,6 +145,14 @@
           "type": "bool",
           "default": "false",
           "usage": "Disable colored output (also respected via NO_COLOR env var)",
+          "inherited": true
+        },
+        {
+          "name": "output",
+          "shorthand": "o",
+          "type": "string",
+          "default": "table",
+          "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
           "inherited": true
         },
         {
@@ -200,6 +230,14 @@
           "inherited": true
         },
         {
+          "name": "debug",
+          "shorthand": "D",
+          "type": "bool",
+          "default": "false",
+          "usage": "Enable debug mode",
+          "inherited": true
+        },
+        {
           "name": "help",
           "shorthand": "h",
           "type": "bool",
@@ -219,6 +257,14 @@
           "type": "bool",
           "default": "false",
           "usage": "Disable colored output (also respected via NO_COLOR env var)",
+          "inherited": true
+        },
+        {
+          "name": "output",
+          "shorthand": "o",
+          "type": "string",
+          "default": "table",
+          "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
           "inherited": true
         },
         {
@@ -276,6 +322,14 @@
           "inherited": true
         },
         {
+          "name": "debug",
+          "shorthand": "D",
+          "type": "bool",
+          "default": "false",
+          "usage": "Enable debug mode",
+          "inherited": true
+        },
+        {
           "name": "help",
           "shorthand": "h",
           "type": "bool",
@@ -295,6 +349,14 @@
           "type": "bool",
           "default": "false",
           "usage": "Disable colored output (also respected via NO_COLOR env var)",
+          "inherited": true
+        },
+        {
+          "name": "output",
+          "shorthand": "o",
+          "type": "string",
+          "default": "table",
+          "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
           "inherited": true
         },
         {
@@ -349,6 +411,14 @@
               "inherited": true
             },
             {
+              "name": "debug",
+              "shorthand": "D",
+              "type": "bool",
+              "default": "false",
+              "usage": "Enable debug mode",
+              "inherited": true
+            },
+            {
               "name": "help",
               "shorthand": "h",
               "type": "bool",
@@ -368,6 +438,14 @@
               "type": "bool",
               "default": "false",
               "usage": "Disable colored output (also respected via NO_COLOR env var)",
+              "inherited": true
+            },
+            {
+              "name": "output",
+              "shorthand": "o",
+              "type": "string",
+              "default": "table",
+              "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
               "inherited": true
             },
             {
@@ -423,6 +501,14 @@
               "inherited": true
             },
             {
+              "name": "debug",
+              "shorthand": "D",
+              "type": "bool",
+              "default": "false",
+              "usage": "Enable debug mode",
+              "inherited": true
+            },
+            {
               "name": "help",
               "shorthand": "h",
               "type": "bool",
@@ -442,6 +528,14 @@
               "type": "bool",
               "default": "false",
               "usage": "Disable colored output (also respected via NO_COLOR env var)",
+              "inherited": true
+            },
+            {
+              "name": "output",
+              "shorthand": "o",
+              "type": "string",
+              "default": "table",
+              "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
               "inherited": true
             },
             {
@@ -501,6 +595,14 @@
           "inherited": true
         },
         {
+          "name": "debug",
+          "shorthand": "D",
+          "type": "bool",
+          "default": "false",
+          "usage": "Enable debug mode",
+          "inherited": true
+        },
+        {
           "name": "env",
           "shorthand": "e",
           "type": "string",
@@ -534,6 +636,14 @@
           "type": "bool",
           "default": "false",
           "usage": "Disable colored output (also respected via NO_COLOR env var)",
+          "inherited": true
+        },
+        {
+          "name": "output",
+          "shorthand": "o",
+          "type": "string",
+          "default": "table",
+          "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
           "inherited": true
         },
         {
@@ -589,6 +699,14 @@
               "inherited": true
             },
             {
+              "name": "debug",
+              "shorthand": "D",
+              "type": "bool",
+              "default": "false",
+              "usage": "Enable debug mode",
+              "inherited": true
+            },
+            {
               "name": "env",
               "shorthand": "e",
               "type": "string",
@@ -622,6 +740,14 @@
               "type": "bool",
               "default": "false",
               "usage": "Disable colored output (also respected via NO_COLOR env var)",
+              "inherited": true
+            },
+            {
+              "name": "output",
+              "shorthand": "o",
+              "type": "string",
+              "default": "table",
+              "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
               "inherited": true
             },
             {
@@ -677,6 +803,14 @@
               "inherited": true
             },
             {
+              "name": "debug",
+              "shorthand": "D",
+              "type": "bool",
+              "default": "false",
+              "usage": "Enable debug mode",
+              "inherited": true
+            },
+            {
               "name": "env",
               "shorthand": "e",
               "type": "string",
@@ -710,6 +844,14 @@
               "type": "bool",
               "default": "false",
               "usage": "Disable colored output (also respected via NO_COLOR env var)",
+              "inherited": true
+            },
+            {
+              "name": "output",
+              "shorthand": "o",
+              "type": "string",
+              "default": "table",
+              "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
               "inherited": true
             },
             {
@@ -765,6 +907,14 @@
               "inherited": true
             },
             {
+              "name": "debug",
+              "shorthand": "D",
+              "type": "bool",
+              "default": "false",
+              "usage": "Enable debug mode",
+              "inherited": true
+            },
+            {
               "name": "env",
               "shorthand": "e",
               "type": "string",
@@ -798,6 +948,14 @@
               "type": "bool",
               "default": "false",
               "usage": "Disable colored output (also respected via NO_COLOR env var)",
+              "inherited": true
+            },
+            {
+              "name": "output",
+              "shorthand": "o",
+              "type": "string",
+              "default": "table",
+              "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
               "inherited": true
             },
             {
@@ -858,6 +1016,14 @@
           "inherited": true
         },
         {
+          "name": "debug",
+          "shorthand": "D",
+          "type": "bool",
+          "default": "false",
+          "usage": "Enable debug mode",
+          "inherited": true
+        },
+        {
           "name": "help",
           "shorthand": "h",
           "type": "bool",
@@ -877,6 +1043,14 @@
           "type": "bool",
           "default": "false",
           "usage": "Disable colored output (also respected via NO_COLOR env var)",
+          "inherited": true
+        },
+        {
+          "name": "output",
+          "shorthand": "o",
+          "type": "string",
+          "default": "table",
+          "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
           "inherited": true
         },
         {
@@ -934,6 +1108,14 @@
           "inherited": true
         },
         {
+          "name": "debug",
+          "shorthand": "D",
+          "type": "bool",
+          "default": "false",
+          "usage": "Enable debug mode",
+          "inherited": true
+        },
+        {
           "name": "help",
           "shorthand": "h",
           "type": "bool",
@@ -961,6 +1143,14 @@
           "type": "bool",
           "default": "false",
           "usage": "Disable colored output (also respected via NO_COLOR env var)",
+          "inherited": true
+        },
+        {
+          "name": "output",
+          "shorthand": "o",
+          "type": "string",
+          "default": "table",
+          "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
           "inherited": true
         },
         {
@@ -1018,6 +1208,14 @@
           "inherited": true
         },
         {
+          "name": "debug",
+          "shorthand": "D",
+          "type": "bool",
+          "default": "false",
+          "usage": "Enable debug mode",
+          "inherited": true
+        },
+        {
           "name": "help",
           "shorthand": "h",
           "type": "bool",
@@ -1044,6 +1242,14 @@
           "type": "bool",
           "default": "false",
           "usage": "Disable colored output (also respected via NO_COLOR env var)",
+          "inherited": true
+        },
+        {
+          "name": "output",
+          "shorthand": "o",
+          "type": "string",
+          "default": "table",
+          "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
           "inherited": true
         },
         {
@@ -1112,6 +1318,14 @@
           "inherited": true
         },
         {
+          "name": "debug",
+          "shorthand": "D",
+          "type": "bool",
+          "default": "false",
+          "usage": "Enable debug mode",
+          "inherited": true
+        },
+        {
           "name": "format",
           "shorthand": "f",
           "type": "string",
@@ -1138,6 +1352,14 @@
           "type": "bool",
           "default": "false",
           "usage": "Disable colored output (also respected via NO_COLOR env var)",
+          "inherited": true
+        },
+        {
+          "name": "output",
+          "shorthand": "o",
+          "type": "string",
+          "default": "table",
+          "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
           "inherited": true
         },
         {
@@ -1199,6 +1421,14 @@
           "inherited": true
         },
         {
+          "name": "debug",
+          "shorthand": "D",
+          "type": "bool",
+          "default": "false",
+          "usage": "Enable debug mode",
+          "inherited": true
+        },
+        {
           "name": "help",
           "shorthand": "h",
           "type": "bool",
@@ -1218,6 +1448,14 @@
           "type": "bool",
           "default": "false",
           "usage": "Disable colored output (also respected via NO_COLOR env var)",
+          "inherited": true
+        },
+        {
+          "name": "output",
+          "shorthand": "o",
+          "type": "string",
+          "default": "table",
+          "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
           "inherited": true
         },
         {
@@ -1275,6 +1513,14 @@
           "inherited": true
         },
         {
+          "name": "debug",
+          "shorthand": "D",
+          "type": "bool",
+          "default": "false",
+          "usage": "Enable debug mode",
+          "inherited": true
+        },
+        {
           "name": "format",
           "shorthand": "f",
           "type": "string",
@@ -1301,6 +1547,14 @@
           "type": "bool",
           "default": "false",
           "usage": "Disable colored output (also respected via NO_COLOR env var)",
+          "inherited": true
+        },
+        {
+          "name": "output",
+          "shorthand": "o",
+          "type": "string",
+          "default": "table",
+          "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
           "inherited": true
         },
         {
@@ -1358,6 +1612,14 @@
           "inherited": true
         },
         {
+          "name": "debug",
+          "shorthand": "D",
+          "type": "bool",
+          "default": "false",
+          "usage": "Enable debug mode",
+          "inherited": true
+        },
+        {
           "name": "help",
           "shorthand": "h",
           "type": "bool",
@@ -1377,6 +1639,14 @@
           "type": "bool",
           "default": "false",
           "usage": "Disable colored output (also respected via NO_COLOR env var)",
+          "inherited": true
+        },
+        {
+          "name": "output",
+          "shorthand": "o",
+          "type": "string",
+          "default": "table",
+          "usage": "Output format (csv, mermaid, tree, d2, dot, markdown, table, plantuml, jsonl, toml, yaml, asciidoc, tsv, json, html, xml)",
           "inherited": true
         },
         {
