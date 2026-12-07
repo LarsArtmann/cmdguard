@@ -87,6 +87,21 @@ rules := lint.AllRules()                                   // for FilterRules en
 Analysis results are memoized per directory for the process lifetime;
 long-lived processes re-linting a mutated tree must call `lint.ClearCache()`.
 
+## Known limitations
+
+Name tracing (CG003, CG004, CG006) ignores the declared type. Untraced forms:
+
+- Assigned, not declared: `var cli *v5.CLI[Config]` then `cli, _ = v5.NewCLI(...)` in
+  `init` or any function. Only the assigning file knows `cli`, so CG004 and CG006 go
+  blind in the package's other files (CG003 likewise for an `err` assigned that way).
+- Wrapped or hidden constructor: `var cli = must(v5.NewCLI(...))` or
+  `var cli *v5.CLI[Config] = buildCLI()`: untraced everywhere, CG004 and CG006 go blind.
+- Dot import: bare `NewCLI(...)` has no selector to resolve, so CG004 and CG006 go blind
+  (CG003 still sees the constructor error inside the calling function).
+
+Workaround: keep the constructor call as the direct value of the declaration:
+`var cli, err = pkg.NewCLI(...)` at package level or `cli, err := pkg.NewCLI(...)` in a function.
+
 ## Suppressions
 
 Reason-bearing, rule-scoped, in-source:
