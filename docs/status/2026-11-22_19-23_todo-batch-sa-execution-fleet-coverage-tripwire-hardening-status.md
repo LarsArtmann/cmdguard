@@ -187,7 +187,7 @@ CI & release:
 
 Docs & truth surfaces:
 
-18. SA11 execution (after §g1 answer).
+18. ~~SA11 execution (after §g1 answer).~~ done at `fed7753` (v5 wording: v4 is retired, repo is v5-only)
 19. Sweep for other "the CI does X" claims in AGENTS.md and verify each against the workflow
     source (the fleet-total lie was one of potentially several).
 20. Confirm `website/public/llms.txt` picks up nothing wrong from this session (it embeds counts?
