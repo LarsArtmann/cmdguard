@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -98,7 +99,9 @@ func newBareTestCLI(t *testing.T) *v5.CLI[AppConfig] {
 // file under $HOME, and the flight recorder are all wired at Execute time,
 // never here. Nothing reaches disk: TaskStore is in-memory (its data-dir is
 // only logged), and the recorder's output dir is a t.TempDir() from
-// newTestRecorder.
+// newTestRecorder. One cosmetic detail is normalized: the --output usage
+// string gets its format names sorted (see normalizeOutputFlagUsage),
+// because the binary itself renders them in per-process random order.
 func newEmptyTestCLI(t *testing.T) *v5.CLI[AppConfig] {
 	t.Helper()
 
@@ -107,7 +110,32 @@ func newEmptyTestCLI(t *testing.T) *v5.CLI[AppConfig] {
 		t.Fatalf("buildApp: %v", err)
 	}
 
+	normalizeOutputFlagUsage(cli)
+
 	return cli
+}
+
+// normalizeOutputFlagUsage rewrites the --output flag's usage so the
+// registered format names appear in sorted order. go-output serves them in
+// map order, which reshuffles from process to process, so the raw usage text
+// can never be pinned by a golden. The name set is identical; only the order
+// becomes deterministic, and the flag help and the contract stay in sync
+// because both render from the same flag.
+func normalizeOutputFlagUsage(cli *v5.CLI[AppConfig]) {
+	flag := cli.RootCommand().PersistentFlags().Lookup("output")
+	if flag == nil {
+		return
+	}
+
+	openIdx := strings.Index(flag.Usage, "(")
+	closeIdx := strings.LastIndex(flag.Usage, ")")
+	if openIdx < 0 || closeIdx < openIdx {
+		return
+	}
+
+	names := strings.Split(flag.Usage[openIdx+1:closeIdx], ", ")
+	slices.Sort(names)
+	flag.Usage = flag.Usage[:openIdx+1] + strings.Join(names, ", ") + flag.Usage[closeIdx:]
 }
 
 // --- CLI Construction ---
