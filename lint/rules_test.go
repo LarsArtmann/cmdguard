@@ -458,6 +458,7 @@ func TestDetectRunsAllRulesWithUniqueIDs(t *testing.T) {
 		RuleExecuteErrorReprint,
 		RuleMissingDescription,
 		RuleMissingVersion,
+		RuleOsExitLiteral,
 	}
 
 	if len(all) != len(want) {

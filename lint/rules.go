@@ -22,6 +22,7 @@ const (
 	RuleExecuteErrorReprint  = "CG006"
 	RuleMissingDescription   = "CG007"
 	RuleMissingVersion       = "CG008"
+	RuleOsExitLiteral        = "CG010"
 )
 
 // ToolName is the finding attribution for every rule in this linter.
@@ -54,8 +55,28 @@ func allRuleDefs() []ruleDef {
 
 	defs = append(defs, contractRuleDefs()...)
 	defs = append(defs, uxBaselineRuleDefs()...)
+	defs = append(defs, exitCodeRuleDefs()...)
 
 	return defs
+}
+
+// exitCodeRuleDefs protect cmdguard's exit-code contract: the process status
+// must come from one fold (ExitCode), never from a hardcoded literal.
+func exitCodeRuleDefs() []ruleDef {
+	return []ruleDef{
+		{
+			meta: linter.RuleMeta{
+				ID:   RuleOsExitLiteral,
+				Name: "hardcoded os.Exit",
+				Description: "os.Exit with a literal code bypasses cmdguard's exit-code contract, cannot be asserted " +
+					"through ExecuteToExit, and a value above 255 silently becomes a different code",
+				Cat:      linter.CategoryCorrectness,
+				Sev:      finding.SeverityWarning,
+				ToolName: ToolName,
+			},
+			check: checkOsExitLiteral,
+		},
+	}
 }
 
 // contractRuleDefs protect cmdguard's documented execution and error contract
