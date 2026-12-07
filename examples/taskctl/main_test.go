@@ -16,7 +16,7 @@ import (
 func newTestCLI(t *testing.T) *v5.CLI[AppConfig] {
 	t.Helper()
 
-	cli := newEmptyTestCLI(t)
+	cli := newBareTestCLI(t)
 	seedTasks(cli)
 
 	return cli
@@ -57,8 +57,11 @@ func expectError(t *testing.T, args ...string) {
 	}
 }
 
-// newEmptyTestCLI creates a CLI without seed tasks, for tests that need a clean store.
-func newEmptyTestCLI(t *testing.T) *v5.CLI[AppConfig] {
+// newBareTestCLI creates the minimal test CLI the command tests rely on:
+// version 1.0.0, no env prefix, no production-only flags, no seed tasks. It
+// is the shape newEmptyTestCLI had before the contract test moved to the
+// production wiring; command tests keep it so their behavior does not change.
+func newBareTestCLI(t *testing.T) *v5.CLI[AppConfig] {
 	t.Helper()
 
 	cli, err := v5.NewCLI[AppConfig](
@@ -78,6 +81,30 @@ func newEmptyTestCLI(t *testing.T) *v5.CLI[AppConfig] {
 
 	if err := buildCommands(cli); err != nil {
 		t.Fatalf("failed to build commands: %v", err)
+	}
+
+	return cli
+}
+
+// newEmptyTestCLI builds the CLI through the exact production wiring main()
+// uses (buildApp), which is what TestDescribeContract pins: the version
+// stamp, the TASKCTL_ env prefix, the debug and output flags, and every
+// registered command. The name is kept for its existing callers, but it now
+// seeds demo tasks like the binary does; command tests that need the old
+// minimal shape use newBareTestCLI (via newTestCLI).
+//
+// It only constructs the CLI, so the process-wide parts of the production
+// composition stay dormant in parallel tests: signal handlers, the config
+// file under $HOME, and the flight recorder are all wired at Execute time,
+// never here. Nothing reaches disk: TaskStore is in-memory (its data-dir is
+// only logged), and the recorder's output dir is a t.TempDir() from
+// newTestRecorder.
+func newEmptyTestCLI(t *testing.T) *v5.CLI[AppConfig] {
+	t.Helper()
+
+	cli, err := buildApp(newTestRecorder(t))
+	if err != nil {
+		t.Fatalf("buildApp: %v", err)
 	}
 
 	return cli
@@ -236,7 +263,7 @@ func TestListCommand_AliasLS(t *testing.T) {
 func TestListCommand_Empty(t *testing.T) {
 	t.Parallel()
 
-	cli := newEmptyTestCLI(t)
+	cli := newBareTestCLI(t)
 
 	err := cli.ExecuteWithArgs(context.Background(), []string{"list"})
 	if err != nil {
