@@ -4,9 +4,12 @@
 *.so
 *.dylib
 
-# Example binaries
+# Example binaries (each example builds a binary named after its directory)
 /examples/*/typed_example
 /taskctl
+/examples/config-explain/config-explain
+/examples/docs-generator/docs-generator
+/examples/taskctl/taskctl
 
 # Generated example artifacts (audit logs, exports, flight recorder traces, etc.)
 /examples/*/*.html
