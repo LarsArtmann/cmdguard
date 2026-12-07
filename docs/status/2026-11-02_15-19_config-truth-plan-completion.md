@@ -5,7 +5,7 @@
 [docs/planning/2026-11-02_05-36_config-truth-pareto-execution-plan.md](../planning/2026-11-02_05-36_config-truth-pareto-execution-plan.md)
 (28 coarse tasks, 149 fine tasks, workstreams A–F + verification gate), then
 answer: what was forgotten, what could be better, what is still improvable.
-**Predecessor report:** `docs/status/2026-11-02_10-15_config-truth-execution-mid-flight.md`
+**Predecessor report:** `docs/status/archived/2026-11-02_10-15_config-truth-execution-mid-flight.md`
 (workstreams A–E code state when the session was interrupted this morning).
 
 ---

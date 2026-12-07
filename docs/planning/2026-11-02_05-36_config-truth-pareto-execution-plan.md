@@ -573,5 +573,5 @@ its own behind the option. Nothing else blocks it.
    prints values would leak by default (finding F7).
 
 Execution status is tracked in the mid-flight report
-(`docs/status/2026-11-02_10-15_config-truth-execution-mid-flight.md`) and the
+(`docs/status/archived/2026-11-02_10-15_config-truth-execution-mid-flight.md`) and the
 CHANGELOG's Unreleased section.

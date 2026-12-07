@@ -1,5 +1,10 @@
 # Config Truth: Mid-Flight Execution Status
 
+> **Live remainder:** archived 2026-12-07 (cadence). The report carries no open
+> §f item (no §f section); every item was resolved by the completion report
+> docs/status/2026-11-02_15-19_config-truth-plan-completion.md, which supersedes
+> this snapshot.
+
 > **Superseded by:** docs/status/2026-11-02_15-19_config-truth-plan-completion.md (the completion report resolved every §f item still open here).
 
 <!-- check-rows:ledger -->
