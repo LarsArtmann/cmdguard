@@ -79,7 +79,7 @@ require (
 	github.com/larsartmann/cmdguard/flightrecorder v0.2.0
 	github.com/larsartmann/cmdguard/glamour v0.3.0
 	github.com/larsartmann/cmdguard/spinner v0.3.0
-	github.com/larsartmann/go-branded-id v0.7.1
+	github.com/larsartmann/go-branded-id v0.8.0
 	github.com/larsartmann/go-output v0.38.7
 	github.com/larsartmann/samber-do-auditlog v0.12.3
 	github.com/samber/do/v2 v2.1.0
