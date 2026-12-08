@@ -162,6 +162,108 @@ func testPatch() {
 	})
 }
 
+// TestCrossFileTracingKnownBlindSpots pins the README "Known limitations"
+// blind spots: these fixtures are exactly the untraced forms the README
+// documents, so a future improvement in cross-file name tracing flips these
+// assertions consciously (and update the README) instead of silently
+// changing behavior.
+func TestCrossFileTracingKnownBlindSpots(t *testing.T) {
+	t.Parallel()
+
+	t.Run("assigned, not declared: CG004 is blind in the other file", func(t *testing.T) {
+		t.Parallel()
+
+		findings := detectOn(t, map[string]string{
+			"setup.go": `package app
+
+import v5 "github.com/larsartmann/cmdguard/v5/pkg/cmdguard/v5"
+
+var cli *v5.CLI[cfg]
+
+type cfg struct{}
+
+func init() {
+	cli, _ = v5.NewCLI("app", "App", cfg{})
+}
+`,
+			"use.go": `package app
+
+func patchVersion() {
+	cli.SetVersion("2.0.0")
+}
+`,
+		})
+
+		if got := ruleIDsOf(t, findings); containsRule(got, "CG004") {
+			t.Errorf("rules=%v, README Known limitations says CG004 is blind for an assigned-not-declared CLI var", got)
+		}
+	})
+
+	t.Run("wrapped constructor: CG004 is blind everywhere", func(t *testing.T) {
+		t.Parallel()
+
+		findings := detectOn(t, map[string]string{
+			"setup.go": `package app
+
+import v5 "github.com/larsartmann/cmdguard/v5/pkg/cmdguard/v5"
+
+var cli = mustCLI()
+
+type cfg struct{}
+
+func mustCLI() *v5.CLI[cfg] { return nil }
+`,
+			"use.go": `package app
+
+func patchVersion() {
+	cli.SetVersion("2.0.0")
+}
+`,
+		})
+
+		if got := ruleIDsOf(t, findings); containsRule(got, "CG004") {
+			t.Errorf("rules=%v, README Known limitations says CG004 is blind everywhere for a wrapped-constructor CLI var", got)
+		}
+	})
+
+	t.Run("dot import: CG004 is blind but CG003 still reports", func(t *testing.T) {
+		t.Parallel()
+
+		findings := detectOn(t, map[string]string{
+			"setup.go": `package app
+
+import . "github.com/larsartmann/cmdguard/v5/pkg/cmdguard/v5"
+
+var cli, err = NewCLI("app", "App", cfg{})
+
+type cfg struct{}
+
+func failFast() {
+	if err != nil {
+		panic(err)
+	}
+}
+`,
+			"use.go": `package app
+
+import . "github.com/larsartmann/cmdguard/v5/pkg/cmdguard/v5"
+
+func patchVersion() {
+	cli.SetVersion("2.0.0")
+}
+`,
+		})
+
+		got := ruleIDsOf(t, findings)
+		if containsRule(got, "CG004") {
+			t.Errorf("rules=%v, README Known limitations says CG004 is blind under a dot import", got)
+		}
+		if !containsRule(got, "CG003") {
+			t.Errorf("rules=%v, README Known limitations says CG003 still reports under a dot import", got)
+		}
+	})
+}
+
 func containsRule(values []string, want string) bool {
 	return slices.Contains(values, want)
 }
