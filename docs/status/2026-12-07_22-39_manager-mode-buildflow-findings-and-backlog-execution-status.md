@@ -238,8 +238,7 @@ BuildFlow report (the pasted run):
    cobra-with-fang policy as a deliberate per-repo exception, fix the json v1 import.
 10. go-structure-linter leftovers: README installation section (real gap), `assets/` and
     `internal/` suggestions (decide), AGENTS.md size (D13, record as accepted in config).
-11. vulnix: re-run the step on the real flake outputs and triage the nixpkgs advisories (whitelist
-    or nixpkgs bump).
+11. ~~vulnix: re-run the step on the real flake outputs and triage the nixpkgs advisories (whitelist or nixpkgs bump).~~ done — 2026-12-08: the full run reports 0 and a direct devShell scan shows 21 nixpkgs toolchain derivations, a documented non-fix (see AGENTS.md)
 12. module-inventory: the local `go.work` carries fourteen go-output `use` lines; decide whether
     that stays a local-only dev shape or the step should ignore an untracked workspace.
 13. README freshness (`doc-files-age-check`): make one real README improvement (the exit-codes
