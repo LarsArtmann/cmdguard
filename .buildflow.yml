@@ -13,6 +13,15 @@ tool_options:
   # reports real copy-paste blocks; only the small sibling patterns drop out.
   art-dupl:
     threshold: 15
+  # cmdguard defers samber/lo (owner dependency-budget decision, 2026-12-07:
+  # `samber/lo` is not in the module graph). The lo coordinator (`lotidy`) is
+  # what emits the stdlib->lo suggestion noise (tool label `stdlib2lo`:
+  # suggest-lo-map/-filter/-reduce/-fromptr/-slicetomap, lo-dependency-missing),
+  # so it is the name to exclude; `-stdlib2lo` alone is a no-op because that
+  # single migrator is not in the recommended set. Every other recommended
+  # modernizer keeps running. Grammar: `recommended,-<migrator>`.
+  go-auto-upgrade:
+    selector: recommended,-lotidy
 
 # Build mode: full, fast, ci, dev, pre-commit
 build_mode: full
