@@ -296,3 +296,47 @@ func TestFindDeadSentinelsRejectsBrokenSource(t *testing.T) {
 		t.Error("FindDeadSentinels on broken source = nil error, want parse error")
 	}
 }
+
+// TestFindDeadSentinelsGroupedBlockPartiallyWired pins grouped var blocks as
+// per-member decisions: wiring one member must not shield an unreferenced
+// neighbor in the same block, for unexported and exported names alike.
+func TestFindDeadSentinelsGroupedBlockPartiallyWired(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name     string
+		wired    string
+		lonely   string
+		wantDead []string
+	}{
+		{
+			name:     "unexported pair: only the unreferenced member is dead",
+			wired:    "errWiredMember",
+			lonely:   "errLonelyMember",
+			wantDead: []string{"errLonelyMember"},
+		},
+		{
+			name:     "exported pair: only the unreferenced member is dead",
+			wired:    "ErrWiredMember",
+			lonely:   "ErrLonelyMember",
+			wantDead: []string{"ErrLonelyMember"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			dir := writeFixtureTree(t, map[string]string{
+				"sentinel.go": fixturePreamble + `
+var (
+	` + tt.wired + ` = errors.New("wired")
+	` + tt.lonely + ` = errors.New("lonely")
+)
+
+func consume() error { return ` + tt.wired + ` }
+`,
+			})
+			assertScan(t, dir, "", 2, tt.wantDead)
+		})
+	}
+}
