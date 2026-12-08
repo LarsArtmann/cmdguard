@@ -180,10 +180,10 @@ FM8's stale path repaired.
 15. A31 MDX linter on website/src.
 16. A43 CV render-goldens determinism. **→ tracked in TODO_LIST SU11**
 17. A44 nsfw `oops.Join` single-cause fix. **→ tracked in TODO_LIST SU12**
-18. A45 go-cqrs-lite doc-check path fix + tidy-drift CI check.
+18. ~~A45 go-cqrs-lite doc-check path fix + tidy-drift CI check.~~ **NOT-DO — out of this repo: owned by go-cqrs-lite (its CI already runs the doc-check step from cmd/doc-check/v4 and a per-module GOWORK=off tidy -diff job via scripts/check-modsums.sh; no cmdguard-side artifact was ever produced).**
 19. A46 crm `createDeal` helper + contact-notes re-verify. **→ tracked in TODO_LIST SU13**
-20. A47 consumer CHANGELOG/AGENTS batch (26 repos).
-21. A48 CG002 gate piloted in one consumer CI.
+20. ~~A47 consumer CHANGELOG/AGENTS batch (26 repos).~~ **NOT-DO — out of this repo: owned by the 26 consumer repos (partial: the go-credentials-store, erraudit, InboxClean and graph-features-language CHANGELOGs carry a cmdguard v5 line, AutoCart, Zlota44 and Standup-Killer do not; the cmdguard half never grew beyond `scripts/fleet-bump.sh`, which rewrites only go.mod/go.sum).**
+21. ~~A48 CG002 gate piloted in one consumer CI.~~ **NOT-DO — out of this repo: owned by google-domain-detector (the pilot landed there: CI step cmdguard-lint, commit b860922 of 2026-11-13, running the full rule set incl. CG002; go-compliance carries a cmdguard usage gate job since 000c250).**
 22. A35–A37: the 02-29 deep-annotate as the next archive batch (prose done;
     ~65 table verdicts remain), then the 04-15 report (28 items).
 23. Wire fleet-sweep as a scheduled CI job (A33 completion).
@@ -193,7 +193,7 @@ FM8's stale path repaired.
     regeneration), then remove the four pins + re-vendor.
 26. Retitle erraudit#15 / timesheets#3 to v5.1.0 and merge on green.
 27. pma: add a positive-path test for `/version` WITH a stamp.
-28. go-cqrs-lite: flag the foreign dirty files (snapshot_test.go + snapshot_shape_test.go) to the owner — not mine.
+28. ~~go-cqrs-lite: flag the foreign dirty files (snapshot_test.go + snapshot_shape_test.go) to the owner — not mine.~~ **NOT-DO — out of this repo: owned by go-cqrs-lite (both storage/v4 snapshot test files are committed and tracked there now — clean tree on 2026-12-08 — so nothing foreign is left to flag).**
 29. A52: draft DEPRECATION_POLICY.md (needs D8 answer).
 30. ROADMAP Q2/Q3 execution when D4/D6 land (branches, worktrees).
 31. ROADMAP Q7 execution when D5 lands (cv/CV canonical).
@@ -213,7 +213,7 @@ FM8's stale path repaired.
 42. cmdguard-lint: `--explain <ID>` surface for directive syntax errors.
 43. Normalize golden filenames/permissions for consumer adoption (0600 →
     0644 for shared fixtures).
-44. A24 residual: api-reference.mdx option-order parity with the guide.
+44. ~~A24 residual: api-reference.mdx option-order parity with the guide.~~ done at `0138293` (`website/src/content/docs/api-reference.mdx` lines 172-174 list the validators in the guide's order — WithNoArgs, WithStrictPositionalArgs, WithArgsPassthrough — the same sequence as the Argument Validators table in `website/src/content/docs/guides/shell-completion.mdx` lines 108-115; guide side landed in 0df8afd)
 45. Fleet-wide `cmdguard/v4` string audit for CG002 stragglers.
 46. SBOM/license artifact attached to the v5.1.0 release.
 47. check-all caching (the 8-module loop re-tests unchanged modules).
