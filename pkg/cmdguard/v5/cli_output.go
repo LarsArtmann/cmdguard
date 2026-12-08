@@ -38,6 +38,7 @@ func (cli *CLI[T]) initOutputFlag() {
 	for _, f := range formats {
 		names = append(names, string(f))
 	}
+
 	slices.Sort(names)
 
 	help := fmt.Sprintf("Output format (%s)", strings.Join(names, ", "))

@@ -207,6 +207,11 @@ func (s *Scope) Shutdown(ctx context.Context) error {
 	}
 
 	report := s.injector.ShutdownWithContext(ctx)
+	// A nil report carries no failure, so there is nothing to report; the library must never panic on a DI edge case.
+	if report == nil {
+		return nil
+	}
+
 	if report.Succeed {
 		return nil
 	}
