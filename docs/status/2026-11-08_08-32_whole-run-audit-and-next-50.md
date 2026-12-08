@@ -179,14 +179,14 @@
 11. BuildFlow: bump cmdguard input + lint require; vendorHash; wiring tests;
     `docs --check`; fleet smoke (40m).
 12. Fleet migration for real: erraudit + timesheets codemod → PRs (60m).
-13. `submodule-smoke.yml` sanity: workflow paths vs branch layout (10m).
+13. ~~`submodule-smoke.yml` sanity: workflow paths vs branch layout (10m).~~ done at `3c4d64d` (`.github/workflows/submodule-smoke.yml`: the external-resolve job pins the `cmdguard/v5` replace/require — landed 06:19 the same morning, before this report; the `glamour, prompts, spinner, telemetry` matrix matches the root layout; re-checked today with zero stale `cmdguard/v4` refs under `.github/`, and the job was green on master per docs/status/2026-11-21_07-31 line 5)
 14. Push decision for `v5-scaffold` branch + BuildFlow local commits
     (owner-gated) (5m).
 
 **Correctness / hardening**
 15. Ticket + implement strict positional-args default for cmdguard
 subcommands (the silent-ignore footgun) (30m).
-16. Race-stress test for `Builder` (parallel Add from goroutines) (20m).
+16. ~~Race-stress test for `Builder` (parallel Add from goroutines) (20m).~~ done at `e3f80dd` (`TestBuilder_ConcurrentAdds_AreRaceFree`: 16 goroutines x 8 parallel `Add` + `Check` on one `Builder`, then `Build`; pkg/cmdguard/v5/cli_args_strict_test.go:107)
 17. Race test for repeated `ExecuteWithArgs` + signal-cancel interleaving
 (20m).
 18. `KoanfLoader.LoadedPath` after empty-file skip: assert it stays empty
@@ -206,9 +206,9 @@ step) (30m).
 
 **Docs / drift guards**
 26. Website QUICKSTART/TUTORIAL v5 rewrite (M16 first slices) (2×12m).
-27. Stale-ref guard: docs/ vs website/ same-name-guide sync check (30m).
-28. README full v5 sweep (I only touched 2 lines + samples in passing) (30m).
-29. COMPARISON.md v4-claims audit (H6/D21) (30m).
+27. ~~Stale-ref guard: docs/ vs website/ same-name-guide sync check (30m).~~ done at `15b04be` (`scripts/check-guide-sync.sh`, the docs-vs-website guide guard of plan R3.4; since rebuilt on the 6-leg `scripts/check-docs-api.py` truth gate, wired at flake.nix:186)
+28. ~~README full v5 sweep (I only touched 2 lines + samples in passing) (30m).~~ done at `900fbf6` (README.md: stability note moved to v5.0.0, features-table rows flipped to default-ON, `RegisterTypeCodec`, CLI-options table, Builder example; only two historical `v4` mentions remain)
+29. ~~COMPARISON.md v4-claims audit (H6/D21) (30m).~~ done at `6e2bd5d` (docs/COMPARISON.md: header re-dated 2026-11-08 with the v5 default-ON note and the `v4.NewCommand` sample fixed to v5 — pass 1 of 3; no `v4` string left in the file)
 30. PERFORMANCE.md freshness check post-v5 (12m).
 31. `docs/QUICKSTART.md`: Builder section (the ladder-free shape) (15m).
 32. Annotate the 08-04 closing report §d residue into TODO_LIST rows
@@ -218,7 +218,7 @@ step) (30m).
 33. go-structure-linter + branching-flow: confirm they do NOT import
 cmdguard (they showed no imports) — record the evidence in TODO_LIST
 (10m).
-34. erraudit PR with codemod applied once v5.0.0 is proxy-verified (30m).
+34. ~~erraudit PR with codemod applied once v5.0.0 is proxy-verified (30m).~~ NOT-DO — erraudit-repo work (the PR lives in that repo; nothing lands in cmdguard): opened there 2026-11-08 as erraudit PR #15 with the codemod applied (docs/MIGRATION_RUNBOOK.md:5; docs/status/2026-11-08_12-25_self-critique-status-v2-execution.md line 41)
 35. timesheets: hold until owner resolves `internal/parser` WIP; leave a
 note in its TODO_LIST (5m).
 36. BuildFlow: decide lint/v0.3.0 tracking vs staying on v0.2.1 until v5
@@ -229,7 +229,7 @@ ships (decision memo, 10m).
 newlines) explicitly (5m).
 38. Coverage: bring `lint` walk.go dot/blank-import arms to green (H9/D23
 fixture) (30m).
-39. Flightrecorder: test that slow-capture survives Execute return explicitly (the WithoutCancel fix) (15m).
+39. ~~Flightrecorder: test that slow-capture survives Execute return explicitly (the WithoutCancel fix) (15m).~~ done at `e72651f` (`flightrecorder/capture_survives_test.go`: `TestMiddleware_ErrorCaptureSurvivesExecuteReturn` cancels the run context as `ExecuteWithArgs` returns and asserts the `.trace` snapshot still lands)
 40. ~~`describe` contract: fixture with `WithoutBatteries()` to pin the reduced tree (10m).~~ done at `e72651f` (`TestWithoutBatteries_DescribeTreeIsReduced`)
 41. Doctor: pin `0 passed, 0 failed` shape for a `WithoutBatteries` +
 no-services CLI (10m).
