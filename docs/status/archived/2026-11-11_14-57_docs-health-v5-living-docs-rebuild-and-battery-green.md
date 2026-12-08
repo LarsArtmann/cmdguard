@@ -1,5 +1,10 @@
 # Status Report — Docs-Health AUDIT: v5 Living-Docs Rebuild, Battery 5/5 Green
 
+> **Live remainder:** archived 2026-12-08 (cadence). Every §f item carries an inline verdict
+> (done at a hash or NOT-DO with evidence, annotate pass of 2026-12-08); the two owner
+> questions it parked (website scope, CHANGELOG backfill) live in `ROADMAP.md` Open Questions
+> and `CHANGELOG.md`.
+
 **Date:** 2026-11-11 14:57 CET (Wednesday)
 **Session scope:** execute the docs-health skill in AUDIT mode over the whole
 docs tree — view/verify the archived `2026-0*` corpus, repair the docs-gates

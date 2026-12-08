@@ -5,6 +5,9 @@ run; manager mode with z.ai `glm-5.3-flash` / `glm-5.4` subagents until the 5-ho
 dispatch at ~21:00, then the remaining small items were done by the manager directly) · describes
 `git rev-parse --short HEAD` = `9c34ea2`.
 
+**Updated:** 2026-12-09 00:40 CET — the closing full-run result replaced the "in flight"
+claim (scope line, a 20-21, b, c, f 1-2); `HEAD` at the update `6306783`.
+
 **Scope line.** VERIFIED in this continuation (fresh command output): a full `buildflow --fix
 --build-mode=full` run alone (run `20261208-131945-6486a7bb`: 245 steps, 210 passed, 30 noop, 5
 skipped, 0 failed; exit 69 came only from the findings gate: docs-gates 2, go-structure-linter 1);
@@ -20,9 +23,12 @@ live site ("31 routes 200, 2 legacy redirects 301, 404 path correct"); `ruff che
 --check` clean on that script; `shellcheck docs/migration_v4_v5/codemod.sh` clean; `go-structure-linter
 .` "No issues found"; `actionlint` + `dprint check` on the touched YAML/JSON/Markdown; a direct
 `nix run nixpkgs#vulnix` scan of the devShell closure (21 derivations with advisories); `gh run list`
-on master (red at `754b0e1`) with the failing-job logs read. NOT verified: the closing full
-BuildFlow run was still in flight when this report was written (its result is not claimed); CI on
-the current tree (57 commits unpushed, the daemon has not pushed since `754b0e1`); the website
+on master (red at `754b0e1`) with the failing-job logs read; the closing full `buildflow --fix --build-mode=full` run alone
+after every edit (11m12s: 245 steps, 219 passed, 21 noop, 5 skipped, 0 failed, exit 0; the five
+skipped are three on-demand tools plus `nix-hash-fix` and `nix-build-verify`, which the pipeline
+did not execute); the archive gates for `2026-11-11_14-57` (check-rows --strict complete,
+bare-rows clean). NOT verified: CI on
+the current tree (60 commits unpushed at 00:36, the daemon has not pushed since `754b0e1`); the website
 build after today's edits (only the smoke script and the pre-tag script changed, neither is part of
 the build); `nix run .#check-all`; the remaining 108 unharvested report items (not investigated).
 
@@ -34,7 +40,8 @@ The owner-pasted run (exit 69, 888 findings) is cleared at gate level: every ste
 three error-severity findings that kept exit 69 alive are gone (two tool-native configs and the
 docs ratchet). The report backlog went from 144 to 108 unharvested items; what remains is pinned
 as an explicit ratchet (`audit_max: 108`) instead of a silent red. The work after 21:00 was done
-without subagents because z.ai returned its 5-hour usage limit.
+without subagents because z.ai returned its 5-hour usage limit. The closing full run after every
+edit exited 0 with no failed step; 18 steps still carry non-gating findings (see (c)).
 
 ---
 
@@ -98,6 +105,13 @@ Report corpus:
 19. **vulnix triaged (BF8):** the step is `noop` without a built store path; the 33 advisories were
     the stale `result` symlink; the real devShell closure carries 21 nixpkgs toolchain derivations
     with advisories, recorded as the documented non-fix (remedy: nixpkgs bump, no whitelist).
+20. **Closing full run green.** `buildflow --fix --build-mode=full` alone after every edit:
+    11m12s, 245 steps, 219 passed, 21 noop, 5 skipped (three on-demand tools; `nix-hash-fix` and
+    `nix-build-verify` not executed), 0 failed, exit 0.
+21. **Cadence kept at 23 by the gate ritual.** `2026-11-11_14-57` (every §f item carries a
+    verdict; check-rows --strict complete, bare-rows clean) carries its `Live remainder` banner
+    and moved to `docs/status/archived/` with `git mv`; the battery is 10/10 with this report as
+    the newest.
 
 ---
 
@@ -107,15 +121,13 @@ Report corpus:
    visited (largest: 2026-11-22 17-40 with 8, 2026-11-08 03-56 with 8, 2026-11-02 00-05 with 7,
    the 2026-10-02 16-08 and 2026-11-02 04-15 table files with 8 and 7). Pinned at 108, drained as
    DC2.
-2. **Closing full BuildFlow run.** Started alone after all edits; still running at report time, so
-   "exit 0" is expected, not claimed.
-3. **Master CI.** The last run at origin (`754b0e1`) is red for three lint findings and one cadence
-   failure that are all fixed in the 57 unpushed local commits. Nobody may push without the
+2. **Master CI.** The last run at origin (`754b0e1`) is red for three lint findings and one cadence
+   failure that are all fixed in the 60 unpushed local commits. Nobody may push without the
    owner's word, so origin stays red until the daemon pushes.
-4. **The 2026-12-07 22-39 report's own next-step list.** 39 of its 40 items count as harvested only
+3. **The 2026-12-07 22-39 report's own next-step list.** 39 of its 40 items count as harvested only
    through coincidental token matches; one (vulnix) is annotated with evidence. The done ones still
    need explicit `done at` annotations.
-5. **W7 security.txt.** Routed with the exact blocker (`firebase.json` ignores `**/.*`); not built.
+4. **W7 security.txt.** Routed with the exact blocker (`firebase.json` ignores `**/.*`); not built.
 
 ---
 
@@ -127,6 +139,9 @@ Report corpus:
 - `nix run .#check-all` and `nix flake check` by hand after today's `flake.lock` bump (`f8efb51`,
   applied by the `--fix` run's nix-flake-update step); the first full run's own `nix-flake-check`
   step passed in 340 s on the bumped lock.
+- Triage of the non-gating findings the closing run still reports: branching-flow 88,
+  library-policy 27 (22 cobra accepted by the baseline), module-inventory 13, pytest-test 6,
+  bandit 5, vulture 3, go-auto-upgrade 3. None was looked at in this session.
 - A website build after today's edits.
 - Feedback to BuildFlow and docs-gates about the four tool defects listed under (e) 5 and 6.
 
@@ -195,10 +210,10 @@ Report corpus:
 
 BuildFlow and CI:
 
-1. Read the closing full run's result and triage whatever it surfaces beyond the documented
-   non-fixes. **→ routed to TODO_LIST Quality-gate findings ledger SA15 row** (watch item, same
-   closing loop).
-2. Push the 57 commits (or have the daemon push) and read the first green master CI run. **→
+1. Triage the non-gating findings the closing run still reports (see (c)): fix the real ones,
+   exclude the accepted families in the tool's own config with a reason. **→ routed to TODO_LIST
+   Quality-gate findings ledger SA15 row** (same watch loop: read the next full run).
+2. Push the 60 commits (or have the daemon push) and read the first green master CI run. **→
    routed to TODO_LIST Session follow-ups SU9 row** (first cross-repo CI watch of the same list).
 3. Attach an SBOM and license artifact to every GitHub tag. **→ routed to TODO_LIST Release & CI
    Hardening CI1 row**
@@ -246,7 +261,9 @@ Library and lint:
 28. cmdguard-lint CG009 rule idea. **→ routed to TODO_LIST Config-Truth Follow-ups CT1 row**
 29. Trace package-level bare constructors under dot imports in cmdguard-lint (the corrected README
     limitation), then flip `TestCrossFileTracingKnownBlindSpots`.
-30. go-output upstream: return a deterministic order from `RegisteredTableMarshalFormats()`.
+30. go-output upstream: make the format registry return a sorted order so the `--output` usage
+    string is deterministic without the client-side sort (the CHANGELOG entry on the
+    deterministic `--output` help describes the workaround).
 31. Evaluate the `go-health` companion question for the `samber/do` library-policy rule.
 
 Cross-repo:
