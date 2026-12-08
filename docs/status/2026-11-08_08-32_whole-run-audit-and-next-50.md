@@ -195,8 +195,7 @@ subcommands (the silent-ignore footgun) (30m).
 baseline measures domain services, not `*T`/FlagRegistry (15m).
 20. Wire samber-linter into GitHub Actions (needs flake input or install
 step) (30m).
-21. `describe` golden: review the FULL regenerated diff (I reviewed ~60 of
-108 lines) (10m).
+21. ~~`describe` golden: review the FULL regenerated diff (I reviewed ~60 of 108 lines) (10m).~~ done at `6284090`: golden re-pinned, guarded by `TestDescribe_GoldenFixtureByteStable`
 22. Add `WithConfigExplainCommand` mention to QUICKSTART config section
 (10m).
 23. Codemod round-trip test: fixture tree → codemod → build+lint green
@@ -233,8 +232,7 @@ newlines) explicitly (5m).
 fixture) (30m).
 39. Flightrecorder: test that slow-capture survives Execute return
 explicitly (the WithoutCancel fix) (15m).
-40. `describe` contract: fixture with `WithoutBatteries()` to pin the
-reduced tree (10m).
+40. ~~`describe` contract: fixture with `WithoutBatteries()` to pin the reduced tree (10m).~~ done at `e72651f` (`TestWithoutBatteries_DescribeTreeIsReduced`)
 41. Doctor: pin `0 passed, 0 failed` shape for a `WithoutBatteries` +
 no-services CLI (10m).
 

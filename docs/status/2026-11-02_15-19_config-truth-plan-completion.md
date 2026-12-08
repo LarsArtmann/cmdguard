@@ -356,8 +356,7 @@ Ranked roughly by leverage; existing TODO IDs preserved.
 
 41. P8: v5 scaffold at `/v5` + Builder + default flips (strict keys included)
     - renames T1–T5.
-42. P10: machine error codes + generated ERROR_REFERENCE (would fix the
-    catalog-drift class of problem permanently).
+42. ~~P10: machine error codes + generated ERROR_REFERENCE (would fix the catalog-drift class of problem permanently).~~ done at `5fbdb20` (`ErrorCode` + `GenerateErrorReference`, the generated ERROR_REFERENCE table)
 43. P11: validation-semantics hardening (env/config e2e, registration-time
     defaults, Duration bounds).
 44. Middleware unification (#8 in ROADMAP): collapse `Middleware[T]` +

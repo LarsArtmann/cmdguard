@@ -28,11 +28,10 @@ Source: `docs/status/2026-11-11_01-33_website-v5-docs-launch-status.md` §f.
 
 <!-- check-rows:ledger -->
 
-| #  | Task                                                               | Evidence / notes                                                                                               | Priority | Status  |
-| -- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- | -------- | ------- |
-| W2 | Fragment-level type-check harness for docs snippets                | complete Go programs already compile via `scripts/check-docs-api.py`; partial fragments are still not compiled | Medium   | 🔴 TODO |
-| W4 | Validate JSON-LD (SoftwareApplication) with a structured-data test | markup exists at `website/src/layouts/LandingLayout.astro:41`; nothing asserts its shape                       | Low      | 🔴 TODO |
-| W6 | Add a markdown/MDX linter                                          | frontmatter required, heading order, code-fence languages; no remark/markdownlint config today                 | Low      | 🔴 TODO |
+| #  | Task                                                | Evidence / notes                                                                                               | Priority | Status  |
+| -- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | -------- | ------- |
+| W2 | Fragment-level type-check harness for docs snippets | complete Go programs already compile via `scripts/check-docs-api.py`; partial fragments are still not compiled | Medium   | 🔴 TODO |
+| W6 | Add a markdown/MDX linter                           | frontmatter required, heading order, code-fence languages; no remark/markdownlint config today                 | Low      | 🔴 TODO |
 
 ---
 
@@ -45,9 +44,8 @@ Source: `docs/status/2026-11-11_08-24_cmdguard-v5-fleet-consumer-migration-statu
 
 <!-- check-rows:ledger -->
 
-| #   | Task                                               | Evidence / notes                                                                                                                                                               | Status  |
-| --- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
-| FM1 | Bump the 25 consumers + `cv` to the v5.1.0 release | UNBLOCKED 2026-11-11: v5.1.0 is Latest (F3 done); bump target is v5.1.0 (not v5.0.1 — it shipped first); the templ indirect floor story is documented in MIGRATION_v4_v5.md §3 | 🔴 TODO |
+| # | Task | Evidence / notes | Status |
+| - | ---- | ---------------- | ------ |
 
 ---
 
@@ -85,9 +83,8 @@ resolved (struck with evidence in the report itself) or routed to ROADMAP
 
 <!-- check-rows:ledger -->
 
-| #   | Task                                                  | Notes                                                                                                                                                                                                                               | Priority | Status  |
-| --- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------- |
-| H9b | Trace dot-imported bare constructors in cmdguard-lint | `isSelectorCall` requires a selector, so `NewCLI(...)` under a dot import is invisible to CG003/CG004/CG006; pinned by `lint/crossfile_imports_test.go` (flips to expect findings when fixed). Non-idiomatic pattern; Low priority. | Low      | 🔴 TODO |
+| # | Task | Notes | Priority | Status |
+| - | ---- | ----- | -------- | ------ |
 
 ---
 
@@ -128,19 +125,14 @@ has been in core since — see FEATURES.md Audit Log table.)
 
 ## Session follow-ups (2026-11-11 v5.1.0 execution pass)
 
-| #    | Task                                                                                                                                                                         | Evidence / notes                                                                                                                                       | Status  |
-| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
-| SU3  | `.agents/skills/cmdguard/SKILL.md`: document the pre-tag gate + describe-harness adoption; re-run check-skill-fanout after                                                   | consumer skill fan-out verification per the docs-health procedure (B148)                                                                               | 🔴 TODO |
-| SU9  | pingen-spike: fix its docs-gates red, then commit the staged v5.1.0 bump                                                                                                     | go.mod/go.sum staged; the repo's own hook refuses unrelated commits (no --no-verify)                                                                   | 🔴 TODO |
-| SU11 | CV: pin render-goldens determinism (fixture order; stable ×3 runs)                                                                                                           | flapping order suspected; A43 in the 15-10 plan                                                                                                        | 🔴 TODO |
-| SU12 | nsfw-classifier: `TestContainerHealthCheckJoinsAllFailures` single-cause `oops.Join` fix                                                                                     | single-cause join wraps as multi-cause; A44 in the 15-10 plan                                                                                          | 🔴 TODO |
-| SU13 | crm: restore the missing `createDeal` test helper + re-verify contact-notes fold after WIP lands                                                                             | httpapi tests affected; A46 in the 15-10 plan                                                                                                          | 🔴 TODO |
-| SU18 | Harden `scripts/check-website-smoke.py`: per-route timeout, bounded retries, clean FAIL summary                                                                              | first run today crashed with a raw TimeoutError traceback mid-run; rerun green instead of fix (20-43 report §b4)                                       | 🔴 TODO |
-| SU19 | Post-deploy freshness assertion: served release must match the just-created Hosting release (id or hash), not just 200s                                                      | the ~60s stale/503 window would pass a 200-only check on old content (20-43 report §b3)                                                                | 🔴 TODO |
-| SU20 | Commit the GitHub-Actions secret-quoting lesson to crush-config `references/lessons.md` (repo: crush-config)                                                                 | `echo "${{ secrets.X }}"` eats multiline JSON quotes; env + `printf '%s'` is the fix; proven locally (20-43 report §d1)                                | 🔴 TODO |
-| SU40 | templ-components: remediate or baseline the 55 pre-commit-blocking findings (file-size 50 + docs-gates 5) so the repo is committable (repo: templ-components)                | its pairing landed via --no-verify; the gate blocks every commit there (2026-11-20_20-15 §f3)                                                          | 🔴 TODO |
-| SU44 | Promote the describe-fixture cross-reference to a bounded task: pin machine-contract.mdx excerpt bytes to describe_golden_test.go output                                     | the excerpt is hand-maintained and was fabricated once before the live-binary check caught it (2026-11-20_20-15 §f7)                                   | 🔴 TODO |
-| SU46 | Promote the pre-push workflow smoke to a bounded task: `go run <tool>@<pin> --help` per pinned action dependency plus a job-level permissions checklist for any pushing step | today produced three authored CI failures (escaping, token permissions, retry); run 44845752228 log showed Contents: read only (2026-11-21_01-56 §f14) | 🔴 TODO |
+| #    | Task                                                                                                                                                          | Evidence / notes                                                                                                        | Status  |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------- |
+| SU9  | pingen-spike: fix its docs-gates red, then commit the staged v5.1.0 bump                                                                                      | go.mod/go.sum staged; the repo's own hook refuses unrelated commits (no --no-verify)                                    | 🔴 TODO |
+| SU11 | CV: pin render-goldens determinism (fixture order; stable ×3 runs)                                                                                            | flapping order suspected; A43 in the 15-10 plan                                                                         | 🔴 TODO |
+| SU12 | nsfw-classifier: `TestContainerHealthCheckJoinsAllFailures` single-cause `oops.Join` fix                                                                      | single-cause join wraps as multi-cause; A44 in the 15-10 plan                                                           | 🔴 TODO |
+| SU13 | crm: restore the missing `createDeal` test helper + re-verify contact-notes fold after WIP lands                                                              | httpapi tests affected; A46 in the 15-10 plan                                                                           | 🔴 TODO |
+| SU20 | Commit the GitHub-Actions secret-quoting lesson to crush-config `references/lessons.md` (repo: crush-config)                                                  | `echo "${{ secrets.X }}"` eats multiline JSON quotes; env + `printf '%s'` is the fix; proven locally (20-43 report §d1) | 🔴 TODO |
+| SU40 | templ-components: remediate or baseline the 55 pre-commit-blocking findings (file-size 50 + docs-gates 5) so the repo is committable (repo: templ-components) | its pairing landed via --no-verify; the gate blocks every commit there (2026-11-20_20-15 §f3)                           | 🔴 TODO |
 
 ## Sentinel & erraudit follow-ups (harvested 2026-11-22 17-40 report)
 
@@ -148,35 +140,16 @@ Near-term rows from the erraudit tree audit that removed 5 dead sentinels and
 added the `TestNoDeadSentinels` tripwire. The long-tail brainstorm stays in the
 report's §f (`docs/status/2026-11-22_17-40_erraudit-tree-audit-and-dead-sentinel-removal-status.md`).
 
-| #    | Task                                                                                                                                                                                                 | Evidence / notes                                                                                                                                                                                 | Status  |
-| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
-| SA1  | Extend `TestNoDeadSentinels` to the `flightrecorder` and `lint` modules                                                                                                                              | core-only today; those modules carry `ErrAlreadyStarted`/`ErrNotEnabled`/`ErrBaseline*` (2026-11-22 §b1)                                                                                         | 🔴 TODO |
-| SA2  | Add a temp-dir self-test fixture inside the tripwire test so its detection logic is regression-tested without touching source                                                                        | source-append probes dirtied the tree once today (2026-11-22 §d1)                                                                                                                                | 🔴 TODO |
-| SA3  | Pin the erraudit acceptance posture in a machine artifact (config file or CI gate), not just AGENTS.md prose                                                                                         | stdlib_constructor + generic_return accepted by prose only; a future session can re-litigate (2026-11-22 §b2; owner question pending)                                                            | 🔴 TODO |
-| SA4  | Cross-file tripwire: SKILL.md's derived sentinel count must equal the generated ERROR_REFERENCE header                                                                                               | the stored derivation `rg` pattern had already drifted from the formatter-normalized table shape once (2026-11-22 §e5)                                                                           | 🔴 TODO |
-| SA5  | Document in AGENTS.md why `tree --max` shows stdlib_constructor badges while `lint --max` shows none                                                                                                 | runner drops enforcement analyzers in lint mode; verified 0 findings there (2026-11-22 §b3)                                                                                                      | 🔴 TODO |
-| SA6  | Run `erraudit fix` dry-run + `lint --type-aware` sweep across all 8 modules; disposition every finding                                                                                               | not attempted this session (2026-11-22 §c1/§c2)                                                                                                                                                  | 🔴 TODO |
-| SA7  | Run `scripts/check-skill-fanout.sh` for today's SKILL.md edit and fold the check into the post-edit ritual                                                                                           | in-repo source edited without verifying the delivering layer (2026-11-22 §b4)                                                                                                                    | 🔴 TODO |
-| SA8  | Owner decision recorded here once made: release vehicle for the 5 removed sentinels (v5.2.0 minor vs v6)                                                                                             | exported identifiers removed; compile-time break only for direct references (2026-11-22 §f1)                                                                                                     | 🔴 TODO |
-| SA9  | Cross-file: document (or trace) `var cli CLI = <constructor>` type-decl form as unsupported (cmdguard-lint docs)                                                                                     | open since 2026-10-10 backlog §15 (audit-all replay 2026-11-22)                                                                                                                                  | 🔴 TODO |
-| SA10 | Badge self-describing tiering: README/CI alt-text + title "coverage (all modules)"                                                                                                                   | 5-min fix; open since 2026-11-21_07-31 §f9 (audit-all replay 2026-11-22)                                                                                                                         | 🔴 TODO |
-| SA11 | Fix ERROR_REFERENCE.md's stale v4 intro prose: title "cmdguard v4", facts path `pkg/cmdguard/v4`, examples use `v4.ErrRequiredFlag`, while the generated table (and repo) are v5                     | noticed 2026-11-22 during SA4 tripwire work; the generated section between the BEGIN/END markers is current — only the ~95-line hand-written head drifted                                        | 🔴 TODO |
-| SA12 | Verify the new fleet-coverage CI step on the next master push: `go work init` resolves on a real runner, coverage covers all 8 modules, badge regenerates with the "coverage (all modules)" alt-text | CI leg of SA10 is simulation-verified only (2026-11-22_19-23 §b1); first-use workspace resolution + sub-module dep downloads + 300s timeout with the flightrecorder singleton are unproven on CI | 🔴 TODO |
-| SA13 | Chase the docs-cadence counter discrepancy: it printed "0 struck DONE row(s) in TODO_LIST.md" immediately after 6 rows were struck with verdicts (gate PASS)                                         | observed 2026-11-22_19-23 §b5; counter vs reality disagreement unexplained — what does it actually count?                                                                                        | 🔴 TODO |
+| #   | Task                                                                                                         | Evidence / notes                                                                                                                      | Status  |
+| --- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| SA3 | Pin the erraudit acceptance posture in a machine artifact (config file or CI gate), not just AGENTS.md prose | stdlib_constructor + generic_return accepted by prose only; a future session can re-litigate (2026-11-22 §b2; owner question pending) | 🔴 TODO |
+| SA6 | Run `erraudit fix` dry-run + `lint --type-aware` sweep across all 8 modules; disposition every finding       | not attempted this session (2026-11-22 §c1/§c2)                                                                                       | 🔴 TODO |
+| SA8 | Owner decision recorded here once made: release vehicle for the 5 removed sentinels (v5.2.0 minor vs v6)     | exported identifiers removed; compile-time break only for direct references (2026-11-22 §f1)                                          | 🔴 TODO |
 
 ## Exit-code contract ledger (2026-12-07)
 
-| #   | Task                                                                 | Evidence                                     | Status          |
-| --- | -------------------------------------------------------------------- | -------------------------------------------- | --------------- |
-| EX1 | ExecuteToExit + ExecuteWithArgsToExit seam; ExecuteAndExit delegates | retires the re-exec workaround in cli_superb | DONE 2026-12-07 |
-| EX2 | Foreign ExitCoder codes clamped to 1..255                            | `exit 256` reads as success otherwise        | DONE 2026-12-07 |
-| EX3 | AssertExitMatrix + committed golden + a wrong-want self-check        | pkg/testutil/exitcode.go                     | DONE 2026-12-07 |
-| EX4 | Precedence ladder + per-sentinel code property sweep                 | join order is first-match depth-first        | DONE 2026-12-07 |
-| EX5 | EXIT_CODES.md contract + generated Exit column                       | no exit contract doc existed before          | DONE 2026-12-07 |
-| EX6 | Opt-in per-class exit-code option; zero value keeps prior behaviour  | class codes such as flag to 2                | DONE 2026-12-07 |
-| EX7 | Signal identity via signal.Notify + remembered signal                | 130/143/124 numbers                          | DONE 2026-12-07 |
-| EX8 | cmdguard-lint CG010 for literal os.Exit calls                        | CG009 was taken                              | DONE 2026-12-07 |
-| EX9 | examples matrix + website exit-codes guide                           | consumers copy the example                   | DONE 2026-12-07 |
+| # | Task | Evidence | Status |
+| - | ---- | -------- | ------ |
 
 ## Quality-gate findings ledger (2026-12-07)
 
