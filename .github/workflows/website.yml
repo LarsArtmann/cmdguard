@@ -53,6 +53,9 @@ jobs:
       - name: Build
         run: pnpm run build
 
+      - name: JSON-LD Validation
+        run: python3 ${{ github.workspace }}/scripts/check-jsonld.py
+
       - name: HTML Validation
         run: pnpm dlx html-validate --config .htmlvalidate.json "dist/**/*.html"
 
