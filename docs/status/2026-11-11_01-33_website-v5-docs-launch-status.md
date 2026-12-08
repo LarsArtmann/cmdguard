@@ -106,7 +106,7 @@ Before this session: 14 of 16 doc pages used `v4.` (120 occurrences), the visibl
 7. ~~Run a full `terraform plan` on `~/projects/domains` and confirm the provider merge changed nothing else.~~ NOT-DO — external state, not verifiable from this repo (a terraform plan run in ~/projects/domains printing "No changes." after the provider merge would prove it; that repo state is recorded in no cmdguard doc)
 8. Add an uptime check (or a scheduled smoke test) for `cmdguard.lars.software`.
 9. Cache-bust verification: assert hashed `_astro/` assets are immutable and HTML is not cached.
-10. Verify the legacy `/docs/:path*` redirect against a few old URLs.
+10. ~~Verify the legacy `/docs/:path*` redirect against a few old URLs.~~ done — scripts/check-website-smoke.py asserts two legacy /docs/ URLs answer 301 with the expected Location (live run 2026-12-08: 2 legacy redirects 301)
 
 **Docs correctness**
 
@@ -131,7 +131,7 @@ Before this session: 14 of 16 doc pages used `v4.` (120 occurrences), the visibl
 26. Add an FAQ (module path, v4 vs v5, Cobra compatibility, DI scope lifetime).
 27. Add a comparison page with dated, sourced claims instead of only the table.
 28. Add per-page OG images (title + one-line summary).
-29. Add a site version badge and a link to the migration guide in the header for v4 visitors.
+29. ~~Add a site version badge and a link to the migration guide in the header for v4 visitors.~~ done at `ba6a7a8` (website/src/components/RetirementBanner.astro: the v4 retirement notice above the fold links the v5 migration guide; the site documents v5 only)
 30. Add a "docs feedback" link per page (GitHub issue prefilled).
 31. Add a changelog feed (RSS or Atom) for releases.
 32. Add copy-to-clipboard verification for every code block (the hero now works).

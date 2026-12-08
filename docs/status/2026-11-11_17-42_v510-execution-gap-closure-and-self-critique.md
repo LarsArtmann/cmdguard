@@ -177,7 +177,7 @@ FM8's stale path repaired.
     ~~13. journal/pim-sync push decision (§g3).~~ **Won't implement — owner decision on external repos (journal/pim-sync); not actionable in cmdguard; question aged.**
 13. A29 fragment compile mode in check-docs-api.py.
 14. A30 JSON-LD validation test.
-15. A31 MDX linter on website/src.
+15. ~~A31 MDX linter on website/src.~~ → routed to TODO_LIST Website Follow-ups W6 row
 16. A43 CV render-goldens determinism. **→ tracked in TODO_LIST SU11**
 17. A44 nsfw `oops.Join` single-cause fix. **→ tracked in TODO_LIST SU12**
 18. ~~A45 go-cqrs-lite doc-check path fix + tidy-drift CI check.~~ **NOT-DO — out of this repo: owned by go-cqrs-lite (its CI already runs the doc-check step from cmd/doc-check/v4 and a per-module GOWORK=off tidy -diff job via scripts/check-modsums.sh; no cmdguard-side artifact was ever produced).**

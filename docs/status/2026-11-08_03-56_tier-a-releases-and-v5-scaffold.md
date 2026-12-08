@@ -273,7 +273,7 @@ split-brain (W3), `var _ do.HealthcheckerWithContext` guards (W4).
 42. D24 CT2 decision memo (schema sub-module release: ship v0.1.0 vs hold).
 43. D25 config-explain into README + website.
 44. D37 execute the §g1 thresholds decision (2026-10 batch archive vs keep).
-45. D40 quarterly ROADMAP trim calendar note.
+45. ~~D40 quarterly ROADMAP trim calendar note.~~ done — AGENTS.md carries the "ROADMAP gets a quarterly trim (D40)" bullet in its docs-gates adoption section (2026-12-08)
 46. D20 hero-code single-source guard; D21 COMPARISON.md v4 prose audit;
     D22 GH release pages v4.0.0/v4.0.1; D23 lint dot/blank-import fixtures.
 47. Tier D bundles: website ports ×8 (TUTORIAL first), marketing/infra

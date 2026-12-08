@@ -105,7 +105,7 @@ _Impact-ordered; carried items cite their existing cluster rows (SU#/A#/B#), new
 27. TF24 (NEW): AGENTS.md slim-down decision: 424 lines vs the 220-line BuildFlow warn — split API/gotcha detail into docs/ and keep AGENTS.md as the pointer file.
 28. A29: Fragment-level compile mode in `check-docs-api.py` (B83–B86 steps).
 29. A30: JSON-LD SoftwareApplication test on the landing layout.
-30. A31: MDX linter on website/src.
+30. ~~A31: MDX linter on website/src.~~ → routed to TODO_LIST Website Follow-ups W6 row
 31. A35: Deep-annotate `docs/status/2026-11-08_02-29…` — prose DONE, ~65 table verdicts remain (tables at lines 14/32/43 untouched + line-92 table 3/50 struck) — then archive per ritual (overlaps SU22; SU22 is the scheduler, A35 is the work).
 32. A36: per 15-10 plan (unstarted remainder, see plan doc §A35–A37).
 33. A37: per 15-10 plan (unstarted remainder, see plan doc §A35–A37).

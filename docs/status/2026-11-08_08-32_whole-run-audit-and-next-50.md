@@ -200,7 +200,7 @@ step) (30m).
 (10m).
 23. Codemod round-trip test: fixture tree → codemod → build+lint green
 (30m).
-24. `codemod.sh`: `chmod +x` + shellcheck pass (5m).
+24. ~~`codemod.sh`: `chmod +x` + shellcheck pass (5m).~~ done — docs/migration_v4_v5/codemod.sh is mode 100755 and shellcheck reports nothing (2026-12-08)
 25. Bounded-args footgun in dogfood CLI: add arg validators to
 `lint`/`rules` commands (10m).
 
@@ -242,8 +242,8 @@ no-services CLI (10m).
 ~~44. Schema sub-module: re-confirm hold-until-v5.0.0 decision (5m).~~ done — overtaken: the schema/ sub-module shipped in the v5 era (AGENTS.md sub-module table); the hold decision is moot
 45. Purge cadence: archive the 2026-10-02 batch (37 days old, threshold 45)
 proactively (20m).
-46. ROADMAP quarterly trim calendar note (D40) (5m).
-47. CT3: link config-explain demo from README + website (20m).
+46. ~~ROADMAP quarterly trim calendar note (D40) (5m).~~ done — AGENTS.md carries the "ROADMAP gets a quarterly trim (D40)" bullet in its docs-gates adoption section (2026-12-08)
+47. ~~CT3: link config-explain demo from README + website (20m).~~ done at `ba6a7a8` (README.md links examples/config-explain/ since 2026-11-11 and website/src/content/docs/guides/config-files.mdx carries the Config Explain section)
 48. ~~H4: website hero-code sync guard (30m).~~ done — implemented as check_hero_single_source in scripts/check-docs-api.py (hero renders heroCode from src/data/hero-code.ts; guide-sync gate leg)
 49. H6: COMPARISON.md header date + prose pass 1 of 3 (20m).
 50. Write the Fleet Migration runbook (consumers × codemod × lint ratchet)
