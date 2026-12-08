@@ -20,7 +20,7 @@ import (
 
 type AppConfig struct {
 	Timeout v4.Duration `flag:"timeout" default:"30s" help:"Request timeout"`
-	Verbose bool        `flag:"verbose" short:"v" help:"Chatty output"`
+	Verbose bool        `flag:"verbose"               help:"Chatty output"   short:"v"`
 }
 
 type RunFlags struct {
