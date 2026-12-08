@@ -90,7 +90,7 @@ python3 scripts/check-website-smoke.py
 cmdguard/
 ├── pkg/cmdguard/
 │   ├── v5/                   # v5 API (current; batteries ON by default). Entry points:
-│   │                         # cli.go (CLI[T], NewCLI, Execute, execCtx reuse invariants),
+│   │                         # cli.go (CLI[T], NewCLI, Execute, execCtx reuse invariants; reset helpers in cli_reuse.go),
 │   │                         # cli_builder.go (Builder: NewBuilder + Add/AddParent/Try/Check/Build),
 │   │                         # command.go (Command[T,F]), flags.go (FlagRegistry). Supporting:
 │   │                         # cli_*.go (options, wiring, output, accessors), command_options.go,
