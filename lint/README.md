@@ -96,8 +96,10 @@ Name tracing (CG003, CG004, CG006) ignores the declared type. Untraced forms:
   blind in the package's other files (CG003 likewise for an `err` assigned that way).
 - Wrapped or hidden constructor: `var cli = must(v5.NewCLI(...))` or
   `var cli *v5.CLI[Config] = buildCLI()`: untraced everywhere, CG004 and CG006 go blind.
-- Dot import: bare `NewCLI(...)` has no selector to resolve, so CG004 and CG006 go blind
-  (CG003 still sees the constructor error inside the calling function).
+- Dot import: bare `NewCLI(...)` has no selector to resolve. Inside the function that calls the
+  constructor the names are still traced (CG003 fires there); a package-level
+  `var cli, err = NewCLI(...)` is untraced in the package's other files, so CG004, CG006 and CG003
+  all go blind there.
 
 Workaround: keep the constructor call as the direct value of the declaration:
 `var cli, err = pkg.NewCLI(...)` at package level or `cli, err := pkg.NewCLI(...)` in a function.
