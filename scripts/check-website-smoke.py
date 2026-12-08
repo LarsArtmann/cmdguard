@@ -11,6 +11,8 @@ Asserts, with bounded retries per route (transient 5xx/429/timeouts only):
   - HTTP 200 on every route the site serves (landing, getting started,
     all guides, reference pages) and on sitemap.xml/robots.txt/llms.txt
   - a real 404 status for a path that must not exist
+  - HTTP 301 on the legacy `/docs/` prefixes, pointing at the current route
+    (the firebase.json redirect every pre-2026-07 external link relies on)
   - when --expect-commit is given: the served /deploy-meta.json carries
     THIS deploy's commit (post-deploy freshness — the served release must
     be the just-created one, not the previous one still riding out the
@@ -76,6 +78,12 @@ MUST_BE_200 = [
 
 MUST_BE_404 = ["/this-page-must-not-exist/"]
 
+# Legacy URL -> Location the 301 must carry (firebase.json: /docs/:path* -> /:path*).
+MUST_BE_301 = {
+    "/docs/getting-started/quick-start/": "/getting-started/quick-start",
+    "/docs/guides/type-safe-flags/": "/guides/type-safe-flags",
+}
+
 TRANSIENT_STATUS = {429, 500, 502, 503, 504}
 
 
@@ -107,6 +115,58 @@ def fetch(path: str) -> tuple[int | None, str]:
         if attempt < ROUTE_ATTEMPTS - 1:
             time.sleep(RETRY_BACKOFF_S * (attempt + 1))
     return code, body
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Makes every 3xx surface as an HTTPError so the caller sees the redirect."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+NO_REDIRECT_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
+def fetch_redirect(path: str) -> tuple[int | None, str]:
+    """GET without following redirects; returns (status, Location header)."""
+    for attempt in range(ROUTE_ATTEMPTS):
+        req = urllib.request.Request(
+            BASE + path,
+            method="GET",
+            headers={"User-Agent": "cmdguard-website-smoke/1"},
+        )
+        try:
+            # scheme is the fixed https BASE constant, never user input
+            with NO_REDIRECT_OPENER.open(req, timeout=ROUTE_TIMEOUT_S) as resp:  # nosec B310
+                return resp.status, resp.headers.get("Location", "")
+        except urllib.error.HTTPError as err:
+            location = err.headers.get("Location", "") if err.headers else ""
+            return err.code, location
+        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as err:
+            print(f"retry {path}: transient error: {err}")
+            if attempt == ROUTE_ATTEMPTS - 1:
+                return None, ""
+            time.sleep(RETRY_BACKOFF_S * (attempt + 1))
+    return None, ""
+
+
+def check_redirects(failures: list[str]) -> int:
+    ok_301 = 0
+
+    for path, expected_location in MUST_BE_301.items():
+        code, location = fetch_redirect(path)
+        location = location.removeprefix(BASE)
+        passed = (code, location) == (301, expected_location)
+        shown = location or "no Location"
+        print(f"{'ok ' if passed else 'FAIL'} {code} {path} -> {shown}")
+        if passed:
+            ok_301 += 1
+        else:
+            failures.append(
+                f"{path}: expected 301 -> {expected_location}, got {code} -> {shown}"
+            )
+
+    return ok_301
 
 
 def check_routes(failures: list[str]) -> int:
@@ -173,6 +233,7 @@ def main() -> int:
     failures: list[str] = []
 
     ok_200 = check_routes(failures)
+    ok_301 = check_redirects(failures)
 
     if args.expect_commit:
         check_freshness(args.expect_commit, failures)
@@ -186,7 +247,10 @@ def main() -> int:
         return 1
 
     print()
-    print(f"website smoke OK — {len(MUST_BE_200)} routes 200, 404 path correct")
+    print(
+        f"website smoke OK — {len(MUST_BE_200)} routes 200, "
+        f"{ok_301} legacy redirects 301, 404 path correct"
+    )
     return 0
 
 
