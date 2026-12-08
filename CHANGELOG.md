@@ -46,6 +46,19 @@ Dates are in YYYY-MM-DD format (ISO 8601).
 - **cmdguard-lint limitations section.** `lint/README.md` documents the
   declaration forms the cross-file tracer cannot see (assigned instead of
   declared, `NewCLI` wrapped in another call, dot-imported bare `NewCLI`).
+- **Usage-text stability tripwire.** A new test in `pkg/cmdguard/v5` builds 25
+  CLIs and requires byte-identical help text: the renderer list is sorted
+  before it is rendered.
+- **Cross-file tracing blind spots are pinned.** `lint/crossfile_test.go` asserts the
+  README "Known limitations" (assigned instead of declared, wrapped
+  constructor, dot import) so an improvement flips them consciously.
+- **Grouped-block dead-sentinel fixture.**
+  `TestFindDeadSentinelsGroupedBlockPartiallyWired` covers a `var (...)`
+  block where one member is unwired.
+- **Legacy-redirect smoke assertion.** `scripts/check-website-smoke.py`
+  asserts two legacy `/docs/` URLs answer 301 with the expected `Location`.
+- **Pre-tag JSON-LD leg.** `scripts/pre-tag-check.sh` builds the site and
+  runs `scripts/check-jsonld.py` (block 8).
 
 ### Changed
 
@@ -177,6 +190,13 @@ Dates are in YYYY-MM-DD format (ISO 8601).
 - TODO_LIST purge (2026-12-08): Run `erraudit fix` dry-run + `lint --type-aware` sweep across all 8 modules; disposition every finding — done (2026-12-07 at `4247174`: `erraudit fix ./...` dry-run reported no fixes and `erraudit lint ./... --type-aware` reported 0 findings in all 8 workspace modules)
 
 - TODO_LIST purge (2026-12-08): Run the new JSON-LD shape check everywhere the site gets built: `scripts/pre-tag-check.sh` and the hosting workflow — done (2026-12-08 at `ad53abb` (website.yml step "JSON-LD Validation" after Build) and `a0a41c2` (`scripts/pre-tag-check.sh` block 8 builds the site and runs `scripts/check-jsonld.py`))
+- **Docs battery pin moved from `v0.3.1` to `v0.6.0`.** CI now runs the
+  ten-gate battery; the battery config carries the `audit_max` ratchet
+  (110 on 2026-12-08, down from 144 unharvested report items).
+- **Tool-native lint policy.** `.go-structure-linter.yaml` excludes the
+  four deliberate-layout rules, `.buildflow.yml` narrows go-auto-upgrade
+  to `recommended,-lotidy`, and `.buildflow-baseline.json` keeps three
+  rule accepts instead of eleven.
 
 ### Removed
 
@@ -206,6 +226,8 @@ Dates are in YYYY-MM-DD format (ISO 8601).
   re-stash styled text.
 - **Master CI red trio from 2026-11-20.** The coverage-stamp commit step
   aborts no more on a dirty index (`git pull --rebase --autostash` + one
+- `Scope.Shutdown` dereferenced the DI shutdown report without a nil guard.
+
   retry + an SVG sanity grep gate); the branded-ID gate pin
   `@linter/v0.5.1` was an invalid `go run` version string and now resolves
   as `@v0.5.1`; the Codecov upload was REMOVED (repo not activated there:
