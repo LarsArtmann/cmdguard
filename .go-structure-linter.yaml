@@ -1,0 +1,26 @@
+# Repo config for go-structure-linter (auto-discovered from the project root).
+# Each exclusion mirrors a documented AGENTS.md layout decision; every entry is
+# reversible by deleting its line.
+
+exclude_patterns:
+  # AGENTS.md is deliberately long (~496 lines vs the 220 budget): it is
+  # owner-curated operational memory that must sit in EVERY AI session's
+  # context (decision D13 in AGENTS.md: trims come from prose, never from
+  # gotchas). The BuildFlow preflight [docs/agents-md-size] warning stays
+  # as the non-blocking nag.
+  - agent-config
+  # The repo layout is load-bearing: the seven public sub-modules (glamour,
+  # prompts, spinner, telemetry, flightrecorder, lint, schema) must live at
+  # the repo root because Go resolves a module path by the go.mod at the
+  # matching directory; moving code under internal/ would silently break
+  # external `go get` (see AGENTS.md "Directory layout is load-bearing").
+  - internal-directory
+  # The flagged SVGs are docs artifacts, not web assets:
+  # .github/badges/coverage.svg is the CI-generated coverage badge and
+  # docs/architecture-understanding/**.svg are generated architecture
+  # diagrams.
+  - assets-directory
+  # pkg/cmdguard/v5/describe_golden*.go are Go source files (golden helpers
+  # compiled with the package), not test fixtures; their names are
+  # intentional.
+  - testdata-directory
