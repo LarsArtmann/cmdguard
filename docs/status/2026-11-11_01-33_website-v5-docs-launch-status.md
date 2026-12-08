@@ -102,8 +102,8 @@ Before this session: 14 of 16 doc pages used `v4.` (120 occurrences), the visibl
 3. Add a deploy job on `master` using a Firebase service account secret.
 4. Record the current hosting release ID and drill `firebase hosting:rollback`.
 5. Smoke-test script: assert 200 for `/`, all sidebar routes, `/sitemap-index.xml`, `/robots.txt`, `/404.html`. **→ TODO_LIST Website follow-ups — live-domain smoke-test script**
-6. Confirm `cert` reaches `CERT_ACTIVE`; then remove the temporary-cert caveat from reports.
-7. Run a full `terraform plan` on `~/projects/domains` and confirm the provider merge changed nothing else.
+6. ~~Confirm `cert` reaches `CERT_ACTIVE`; then remove the temporary-cert caveat from reports.~~ NOT-DO — external state, not verifiable from this repo (a Firebase Hosting domain record for cmdguard.lars.software showing cert CERT_ACTIVE with a non-TEMPORARY cert type would prove it; no doc or script here records the swap — scripts/check-website-smoke.py only asserts HTTPS 200, which a temporary cert also passes)
+7. ~~Run a full `terraform plan` on `~/projects/domains` and confirm the provider merge changed nothing else.~~ NOT-DO — external state, not verifiable from this repo (a terraform plan run in ~/projects/domains printing "No changes." after the provider merge would prove it; that repo state is recorded in no cmdguard doc)
 8. Add an uptime check (or a scheduled smoke test) for `cmdguard.lars.software`.
 9. Cache-bust verification: assert hashed `_astro/` assets are immutable and HTML is not cached.
 10. Verify the legacy `/docs/:path*` redirect against a few old URLs.
@@ -138,7 +138,7 @@ Before this session: 14 of 16 doc pages used `v4.` (120 occurrences), the visibl
 
 **SEO and discovery**
 
-33. Submit the sitemap to Google Search Console and Bing.
+33. ~~Submit the sitemap to Google Search Console and Bing.~~ NOT-DO — external state, not verifiable from this repo (a Google Search Console or Bing Webmaster property with https://cmdguard.lars.software/sitemap-index.xml in submitted state would prove it; the repo only advertises the sitemap in website/public/robots.txt:4)
 34. Add `llms.txt` with links and a one-paragraph product summary. **→ TODO_LIST Website follow-ups — llms.txt**
 35. Validate JSON-LD (SoftwareApplication) with a structured-data test. **→ TODO_LIST Website follow-ups — JSON-LD SoftwareApplication validation test (markup exists at LandingLayout.astro:41)**
 36. Add canonical checks to the link gate (every page's canonical must be the live domain).
@@ -157,8 +157,8 @@ Before this session: 14 of 16 doc pages used `v4.` (120 occurrences), the visibl
 46. Add a test for the hero highlighter (keywords, strings, comments, HTML escaping).
 47. Add unit tests for `check-docs-api.py` and `check-website-links.py`.
 48. Add a visual regression snapshot once a headless browser is in the flake.
-49. Add a "docs-only" path filter so PRs that touch only `website/**` run the website jobs.
-50. Review and squash the auto-commit history around the website work before any public release.
+49. ~~Add a "docs-only" path filter so PRs that touch only `website/**` run the website jobs.~~ done at `eb3b7bc` (.github/workflows/website.yml pull_request.paths: [website/**, .github/workflows/website.yml] — a PR touching only website/** triggers the Website workflow build/typecheck/validate job; in place since 2026-07-14, before this report)
+50. ~~Review and squash the auto-commit history around the website work before any public release.~~ NOT-DO — the "before any public release" window closed the same day: tag v5.1.0 (2026-11-11, repo is public) already contains the heuristic auto-commits (20636b9 and 9c7f05e are ancestors of the tag; master was fast-forwarded with "no rebase", docs/status/2026-11-11_09-14_v4-retirement-and-v5-master-merge-status.md:17-18), so a squash now means rewriting tagged public history — daemon history stays granular per project convention (docs/status/archived/2026-07-27_01-37_config-loading-consolidation-implementation-complete-with-gaps.md:109)
 
 ## g) Three questions I cannot answer myself
 
