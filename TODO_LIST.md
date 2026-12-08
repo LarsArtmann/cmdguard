@@ -142,8 +142,6 @@ report's §f (`docs/status/2026-11-22_17-40_erraudit-tree-audit-and-dead-sentine
 
 | #   | Task                                                                                                         | Evidence / notes                                                                                                                      | Status  |
 | --- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| SA3 | Pin the erraudit acceptance posture in a machine artifact (config file or CI gate), not just AGENTS.md prose | stdlib_constructor + generic_return accepted by prose only; a future session can re-litigate (2026-11-22 §b2; owner question pending) | 🔴 TODO |
-| SA6 | Run `erraudit fix` dry-run + `lint --type-aware` sweep across all 8 modules; disposition every finding       | not attempted this session (2026-11-22 §c1/§c2)                                                                                       | 🔴 TODO |
 | SA8 | Owner decision recorded here once made: release vehicle for the 5 removed sentinels (v5.2.0 minor vs v6)     | exported identifiers removed; compile-time break only for direct references (2026-11-22 §f1)                                          | 🔴 TODO |
 
 ## Exit-code contract ledger (2026-12-07)
@@ -160,7 +158,6 @@ Harvested from `docs/status/2026-12-07_22-39_manager-mode-buildflow-findings-and
 
 | #    | Task                                                                                                                                                    | Evidence / notes                                                                    | Status  |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------- |
-| BF1  | Run the new JSON-LD shape check everywhere the site gets built: `scripts/pre-tag-check.sh` and the hosting workflow                                     | `scripts/check-jsonld.py` passes on `dist`, nothing invokes it yet (W4 wiring owed) | 🔴 TODO |
 | BF8  | vulnix: re-run the step on the real flake outputs and triage the nixpkgs advisories (whitelist or nixpkgs update)                                       | stale `result` symlink trashed 2026-12-07; 33 advisories remain                     | 🔴 TODO |
 | DG1  | Freshness quorum debt: pin `audit_max` as a ratchet at the current corpus count, move the CI pin from `v0.3.1` to `v0.6.0`, then drain report by report | corpus replay shows 152 unharvested items under the newer matcher                   | 🔴 TODO |
 | SA14 | Dead-sentinel scanner test: a grouped var block where one var of the group is dead (partially-wired)                                                    | open since the dead-sentinel tripwire session                                       | 🔴 TODO |

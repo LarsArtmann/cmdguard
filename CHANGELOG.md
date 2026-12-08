@@ -173,6 +173,11 @@ Dates are in YYYY-MM-DD format (ISO 8601).
 - **`cli.go` split.** The repeated-Execute reset functions moved verbatim to
   `cli_reuse.go` (914 to 828 lines; no API change).
 
+- TODO_LIST purge (2026-12-08): Pin the erraudit acceptance posture in a machine artifact (config file or CI gate), not just AGENTS.md prose — done (at `7d22790`: `.buildflow-baseline.json` rule_accepts pin erraudit stdlib_constructor + generic_return, consumed through `baseline:` in `.buildflow.yml`; `buildflow baseline list` shows the 13 accepted rules)
+- TODO_LIST purge (2026-12-08): Run `erraudit fix` dry-run + `lint --type-aware` sweep across all 8 modules; disposition every finding — done (2026-12-07 at `4247174`: `erraudit fix ./...` dry-run reported no fixes and `erraudit lint ./... --type-aware` reported 0 findings in all 8 workspace modules)
+
+- TODO_LIST purge (2026-12-08): Run the new JSON-LD shape check everywhere the site gets built: `scripts/pre-tag-check.sh` and the hosting workflow — done (2026-12-08 at `ad53abb` (website.yml step "JSON-LD Validation" after Build) and `a0a41c2` (`scripts/pre-tag-check.sh` block 8 builds the site and runs `scripts/check-jsonld.py`))
+
 ### Removed
 
 - **Five dead sentinel errors** that no code path ever returned:
