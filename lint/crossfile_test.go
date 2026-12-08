@@ -222,7 +222,7 @@ func patchVersion() {
 		})
 
 		if got := ruleIDsOf(t, findings); containsRule(got, "CG004") {
-			t.Errorf("rules=%v, README Known limitations says CG004 is blind everywhere for a wrapped-constructor CLI var", got)
+			t.Errorf("rules=%v, README Known limitations: CG004 is blind for a wrapped-constructor CLI var", got)
 		}
 	})
 
