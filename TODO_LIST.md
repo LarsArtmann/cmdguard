@@ -140,9 +140,9 @@ Near-term rows from the erraudit tree audit that removed 5 dead sentinels and
 added the `TestNoDeadSentinels` tripwire. The long-tail brainstorm stays in the
 report's §f (`docs/status/2026-11-22_17-40_erraudit-tree-audit-and-dead-sentinel-removal-status.md`).
 
-| #   | Task                                                                                                         | Evidence / notes                                                                                                                      | Status  |
-| --- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| SA8 | Owner decision recorded here once made: release vehicle for the 5 removed sentinels (v5.2.0 minor vs v6)     | exported identifiers removed; compile-time break only for direct references (2026-11-22 §f1)                                          | 🔴 TODO |
+| #   | Task                                                                                                     | Evidence / notes                                                                             | Status  |
+| --- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------- |
+| SA8 | Owner decision recorded here once made: release vehicle for the 5 removed sentinels (v5.2.0 minor vs v6) | exported identifiers removed; compile-time break only for direct references (2026-11-22 §f1) | 🔴 TODO |
 
 ## Exit-code contract ledger (2026-12-07)
 
@@ -156,9 +156,9 @@ Harvested from `docs/status/2026-12-07_22-39_manager-mode-buildflow-findings-and
 
 <!-- check-rows:ledger -->
 
-| #    | Task                                                                                                                                                    | Evidence / notes                                                                    | Status  |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------- |
-| BF8  | vulnix: re-run the step on the real flake outputs and triage the nixpkgs advisories (whitelist or nixpkgs update)                                       | stale `result` symlink trashed 2026-12-07; 33 advisories remain                     | 🔴 TODO |
-| DG1  | Freshness quorum debt: pin `audit_max` as a ratchet at the current corpus count, move the CI pin from `v0.3.1` to `v0.6.0`, then drain report by report | corpus replay shows 152 unharvested items under the newer matcher                   | 🔴 TODO |
-| SA14 | Dead-sentinel scanner test: a grouped var block where one var of the group is dead (partially-wired)                                                    | open since the dead-sentinel tripwire session                                       | 🔴 TODO |
-| SA15 | After the next root tag: confirm pkg.go.dev renders the testutil godoc                                                                                  | open since the dead-sentinel tripwire session                                       | 🔴 TODO |
+| #    | Task                                                                                                                                                    | Evidence / notes                                                  | Status  |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ------- |
+| BF8  | vulnix: re-run the step on the real flake outputs and triage the nixpkgs advisories (whitelist or nixpkgs update)                                       | stale `result` symlink trashed 2026-12-07; 33 advisories remain   | 🔴 TODO |
+| DG1  | Freshness quorum debt: pin `audit_max` as a ratchet at the current corpus count, move the CI pin from `v0.3.1` to `v0.6.0`, then drain report by report | corpus replay shows 152 unharvested items under the newer matcher | 🔴 TODO |
+| SA14 | Dead-sentinel scanner test: a grouped var block where one var of the group is dead (partially-wired)                                                    | open since the dead-sentinel tripwire session                     | 🔴 TODO |
+| SA15 | After the next root tag: confirm pkg.go.dev renders the testutil godoc                                                                                  | open since the dead-sentinel tripwire session                     | 🔴 TODO |
