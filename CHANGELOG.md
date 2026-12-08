@@ -35,6 +35,17 @@ Dates are in YYYY-MM-DD format (ISO 8601).
   fails when any sentinel count stated in the consumer SKILL.md drifts from
   the live generated ERROR_REFERENCE count (the stored rg derivation had
   rotted once).
+- **Structured-data gate.** `scripts/check-jsonld.py` validates the
+  `SoftwareApplication` JSON-LD of the built site (required properties, offer
+  and author shape); the website deploy workflow runs it after the site build.
+- **Guide-excerpt tripwire.** `TestMachineContractGuideExcerptMatchesGolden`
+  in `examples/taskctl` pins the website machine-contract guide's `taskctl
+  describe` excerpt to the committed golden; the taskctl contract fixture now
+  builds through the real `buildApp` wiring (version stamp, `TASKCTL_` env
+  prefix, every command).
+- **cmdguard-lint limitations section.** `lint/README.md` documents the
+  declaration forms the cross-file tracer cannot see (assigned instead of
+  declared, `NewCLI` wrapped in another call, dot-imported bare `NewCLI`).
 
 ### Changed
 
@@ -156,6 +167,11 @@ Dates are in YYYY-MM-DD format (ISO 8601).
 - TODO_LIST purge (2026-12-08): Signal identity via signal.Notify + remembered signal — done (2026-12-07 exit-code contract ledger (`08a08ad` to `809e3ab`))
 - TODO_LIST purge (2026-12-08): cmdguard-lint CG010 for literal os.Exit calls — done (2026-12-07 exit-code contract ledger (`08a08ad` to `809e3ab`))
 - TODO_LIST purge (2026-12-08): examples matrix + website exit-codes guide — done (2026-12-07 exit-code contract ledger (`08a08ad` to `809e3ab`))
+- **Deterministic `--output` help.** The usage string lists the registered
+  formats in sorted order, so help text and the `describe` flag usage are
+  byte-stable across processes (go-output serves its registry in map order).
+- **`cli.go` split.** The repeated-Execute reset functions moved verbatim to
+  `cli_reuse.go` (914 to 828 lines; no API change).
 
 ### Removed
 
@@ -194,6 +210,16 @@ Dates are in YYYY-MM-DD format (ISO 8601).
   `@emnapi/runtime@2.0.0-beta.2` with `@emnapi/core@1.11.3`, crashing
   astro's typechecker on boot ("this.bridge.setLastError is not a function");
   pnpm-workspace.yaml overrides now pin the emnapi family to 1.11.3.
+- `docs/ERROR_REFERENCE.md` head described the retired v4 line (title, facts
+  path, regenerate command, snippets); it now describes v5.
+- Two compiled example binaries (`config-explain`, `docs-generator`) were
+  tracked in git since 2026-11-08; they are untracked and ignored.
+- The website workflow's live-doc import check read its file list with a
+  `for` loop over command output (shellcheck SC2013); it now reads lines
+  one at a time.
+- `scripts/check-docs-api.py` and `scripts/check-website-links.py` are
+  ruff-clean (context-managed file reads, explicit `subprocess.run` check
+  argument, executable bits).
 
 ## [5.1.0] - 2026-11-11
 
