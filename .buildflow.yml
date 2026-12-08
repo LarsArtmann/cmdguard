@@ -7,6 +7,12 @@
 tool_options:
   brandid-lint:
     rules: BD003
+  # 15 duplicated statements (not the default 5): the provider also crawls
+  # *_test.go files, where table-driven siblings and fuzz/bench boilerplate are
+  # intentional repetition (see "Accepted clone groups" in AGENTS.md). 15 still
+  # reports real copy-paste blocks; only the small sibling patterns drop out.
+  art-dupl:
+    threshold: 15
 
 # Build mode: full, fast, ci, dev, pre-commit
 build_mode: full
@@ -29,9 +35,11 @@ max_file_size: 900 # lines
 # info = all patterns, warning = skip TODO/NOTE/OPTIMIZE, error = only FIXME/XXX/BUG, critical = BUG only
 todo_min_severity: info
 
-# Findings baseline: accepted-noise findings (from --save-baseline) that the
-# severity gate ignores. Rule-level accepts go in the baseline's rule_accepts.
-# baseline: .buildflow-baseline.json
+# Findings baseline: accepted-noise findings that the severity gate ignores.
+# Rule-level accepts go in the baseline's rule_accepts. Every accept is a
+# documented deliberate non-fix (owner decisions D13/D15-adjacent, dependency
+# budget); the per-rule rationale lives in AGENTS.md "Lint Strategy".
+baseline: .buildflow-baseline.json
 
 # Patterns to exclude from checks
 exclude:
