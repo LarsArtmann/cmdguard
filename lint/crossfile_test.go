@@ -255,7 +255,8 @@ func patchVersion() {
 		})
 
 		if got := ruleIDsOf(t, findings); containsRule(got, "CG004") || containsRule(got, "CG003") {
-			t.Errorf("rules=%v, README Known limitations: a package-level bare NewCLI(...) under a dot import is untraced in the package's other files", got)
+			t.Errorf("rules=%v, README Known limitations: a package-level bare NewCLI(...) "+
+				"under a dot import is untraced across files", got)
 		}
 	})
 
@@ -280,7 +281,8 @@ func run() {
 		})
 
 		if got := ruleIDsOf(t, findings); !containsRule(got, "CG003") {
-			t.Errorf("rules=%v, README Known limitations: CG003 still fires inside the function that calls the bare NewCLI(...) under a dot import", got)
+			t.Errorf("rules=%v, README Known limitations: CG003 still fires inside the "+
+				"function that calls a bare NewCLI(...) under a dot import", got)
 		}
 	})
 }
