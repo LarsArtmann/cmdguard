@@ -226,7 +226,7 @@ func patchVersion() {
 		}
 	})
 
-	t.Run("dot import: CG004 is blind but CG003 still reports", func(t *testing.T) {
+	t.Run("dot import, package-level constructor: CG004 and CG003 are both blind in other files", func(t *testing.T) {
 		t.Parallel()
 
 		findings := detectOn(t, map[string]string{
@@ -254,12 +254,33 @@ func patchVersion() {
 `,
 		})
 
-		got := ruleIDsOf(t, findings)
-		if containsRule(got, "CG004") {
-			t.Errorf("rules=%v, README Known limitations says CG004 is blind under a dot import", got)
+		if got := ruleIDsOf(t, findings); containsRule(got, "CG004") || containsRule(got, "CG003") {
+			t.Errorf("rules=%v, README Known limitations: a package-level bare NewCLI(...) under a dot import is untraced in the package's other files", got)
 		}
-		if !containsRule(got, "CG003") {
-			t.Errorf("rules=%v, README Known limitations says CG003 still reports under a dot import", got)
+	})
+
+	t.Run("dot import, same function: CG003 still reports", func(t *testing.T) {
+		t.Parallel()
+
+		findings := detectOn(t, map[string]string{
+			"main.go": `package app
+
+import . "github.com/larsartmann/cmdguard/v5/pkg/cmdguard/v5"
+
+type cfg struct{}
+
+func run() {
+	cli, err := NewCLI("app", "App", cfg{})
+	if err != nil {
+		panic(err)
+	}
+	cli.SetVersion("2.0.0")
+}
+`,
+		})
+
+		if got := ruleIDsOf(t, findings); !containsRule(got, "CG003") {
+			t.Errorf("rules=%v, README Known limitations: CG003 still fires inside the function that calls the bare NewCLI(...) under a dot import", got)
 		}
 	})
 }
