@@ -6,13 +6,7 @@
     "go-structure-linter:assets-directory",
     "go-structure-linter:internal-directory",
     "go-structure-linter:testdata-directory",
-    "library-policy:github.com/spf13/cobra",
-    "go-auto-upgrade:suggest-lo-filter",
-    "go-auto-upgrade:suggest-lo-map",
-    "go-auto-upgrade:suggest-lo-reduce",
-    "go-auto-upgrade:suggest-lo-fromptr",
-    "go-auto-upgrade:suggest-lo-slicetomap",
-    "go-auto-upgrade:lo-dependency-missing"
+    "library-policy:github.com/spf13/cobra"
   ],
   "schema_version": 1
 }
