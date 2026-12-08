@@ -193,8 +193,7 @@ FM8's stale path repaired.
     regeneration), then remove the four pins + re-vendor.
 26. Retitle erraudit#15 / timesheets#3 to v5.1.0 and merge on green.
 27. pma: add a positive-path test for `/version` WITH a stamp.
-28. go-cqrs-lite: flag the foreign dirty files (snapshot_test.go +
-    snapshot_shape_test.go) to the owner — not mine.
+28. go-cqrs-lite: flag the foreign dirty files (snapshot_test.go + snapshot_shape_test.go) to the owner — not mine.
 29. A52: draft DEPRECATION_POLICY.md (needs D8 answer).
 30. ROADMAP Q2/Q3 execution when D4/D6 land (branches, worktrees).
 31. ROADMAP Q7 execution when D5 lands (cv/CV canonical).

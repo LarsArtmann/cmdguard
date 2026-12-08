@@ -207,8 +207,7 @@ step) (30m).
 **Docs / drift guards**
 26. Website QUICKSTART/TUTORIAL v5 rewrite (M16 first slices) (2×12m).
 27. Stale-ref guard: docs/ vs website/ same-name-guide sync check (30m).
-28. README full v5 sweep (I only touched 2 lines + samples in passing)
-(30m).
+28. README full v5 sweep (I only touched 2 lines + samples in passing) (30m).
 29. COMPARISON.md v4-claims audit (H6/D21) (30m).
 30. PERFORMANCE.md freshness check post-v5 (12m).
 31. `docs/QUICKSTART.md`: Builder section (the ladder-free shape) (15m).
@@ -230,8 +229,7 @@ ships (decision memo, 10m).
 newlines) explicitly (5m).
 38. Coverage: bring `lint` walk.go dot/blank-import arms to green (H9/D23
 fixture) (30m).
-39. Flightrecorder: test that slow-capture survives Execute return
-explicitly (the WithoutCancel fix) (15m).
+39. Flightrecorder: test that slow-capture survives Execute return explicitly (the WithoutCancel fix) (15m).
 40. ~~`describe` contract: fixture with `WithoutBatteries()` to pin the reduced tree (10m).~~ done at `e72651f` (`TestWithoutBatteries_DescribeTreeIsReduced`)
 41. Doctor: pin `0 passed, 0 failed` shape for a `WithoutBatteries` +
 no-services CLI (10m).
