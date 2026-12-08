@@ -348,6 +348,7 @@ the handler runs. Introspection commands (`describe`, `version`, `doctor`,
 ## Rich Output (16 Formats)
 
 ```go
+// skip-validate
 import "github.com/larsartmann/go-output"
 
 // Use go-output directly for format parsing
@@ -381,6 +382,7 @@ caught at startup, not silently ignored. To accept unknown keys (a config
 file shared with other tools, for example):
 
 ```go
+// skip-validate
 v5.WithoutStrictConfigKeys(),
 ```
 
