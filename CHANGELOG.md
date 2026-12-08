@@ -192,7 +192,7 @@ Dates are in YYYY-MM-DD format (ISO 8601).
 - TODO_LIST purge (2026-12-08): Run the new JSON-LD shape check everywhere the site gets built: `scripts/pre-tag-check.sh` and the hosting workflow — done (2026-12-08 at `ad53abb` (website.yml step "JSON-LD Validation" after Build) and `a0a41c2` (`scripts/pre-tag-check.sh` block 8 builds the site and runs `scripts/check-jsonld.py`))
 - **Docs battery pin moved from `v0.3.1` to `v0.6.0`.** CI now runs the
   ten-gate battery; the battery config carries the `audit_max` ratchet
-  (110 on 2026-12-08, down from 144 unharvested report items).
+  (set to the residual count on 2026-12-08, down from 144 unharvested report items).
 - **Tool-native lint policy.** `.go-structure-linter.yaml` excludes the
   four deliberate-layout rules, `.buildflow.yml` narrows go-auto-upgrade
   to `recommended,-lotidy`, and `.buildflow-baseline.json` keeps three
