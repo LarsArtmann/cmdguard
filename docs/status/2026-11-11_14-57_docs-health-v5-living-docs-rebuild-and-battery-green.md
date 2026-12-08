@@ -264,18 +264,17 @@ the fixes, not the score, are the deliverable).
    the delivering layer (b.1).
 9. Verify `schema/v0.1.0` publish shape + proxy-serving from a scratch
    consumer (b.4).
-10. Confirm the daemon-committed doc changes are all intended (review
-    today's auto-commit messages, 10-file batches hide diffs).
+10. ~~Confirm the daemon-committed doc changes are all intended (review today's auto-commit messages, 10-file batches hide diffs).~~ NOT-DO — a one-off review of 2026-11-11's daemon auto-commit batches, not a standing task: no revert commit exists since that day and later sessions already rebuilt those living docs on top of it (TODO_LIST purges 2026-11-21, AGENTS D2 revision 2026-12-08), so the batches have no remaining object to review
 
 **CI / workflow hardening**
-11. Add `release/**` (or all branches) to `ci.yml` triggers (R2).
-12. `workflow_dispatch` dry-run path in `release.yml` (R3).
+11. ~~Add `release/**` (or all branches) to `ci.yml` triggers (R2).~~ done at `870bc1b` (.github/workflows/ci.yml:5 — push branches are [master, main, "release/**"])
+12. ~~`workflow_dispatch` dry-run path in `release.yml` (R3).~~ done at `870bc1b` (.github/workflows/release.yml:7 adds the workflow_dispatch trigger and line 41 gates "Create GitHub Release" on github.event_name == 'push', so a manual run is a dry run that stops before publishing)
 13. `scripts/pre-tag-check.sh` (R4).
 ~~14. `go vet` + `go mod verify` in `check-all` (R5).~~ done — flake.nix check-all runs go vet per module (lines 129-131) and go mod verify (line 164)
 15. Unit test for `normalizeTableSpacing` (R7).
 16. Branch protection for `master` (required checks) (09-14 item 32).
-17. Tag protection — no force-update, no deletion (09-14 item 33).
-18. GOWORK=off CI job mirroring consumers (09-14 item 48).
+17. ~~Tag protection — no force-update, no deletion (09-14 item 33).~~ NOT-DO — external state, not verifiable from this repo (proof: `gh api repos/LarsArtmann/cmdguard/rulesets/27045499` showing the tag-protection ruleset enforcement=active with rules [deletion, update] on refs/tags/v* and no bypass actors — exactly what it returned on 2026-12-08; recorded as A39 in docs/status/2026-11-11_17-30_v510-shipped-fleet-bumped-gates-mechanized.md:125-126)
+18. ~~GOWORK=off CI job mirroring consumers (09-14 item 48).~~ done at `eb8586a` (.github/workflows/ci.yml:152-166 — the gowork-off job has run GOWORK=off go build ./... since 2026-07-19, so it already existed when 09-14 item 48 and this row were written)
 19. CI test that sub-module go.mods are tidy (09-14 item 47).
 20. `golangci-lint args:` guard — grep workflows for `args: run` (09-14 #18).
 
@@ -290,10 +289,10 @@ the fixes, not the score, are the deliverable).
 guides (b.3).
 28. Website v4-retirement banner/page (09-14 item 40).
 29. Verify the migration guide resolves after redeploy (09-14 item 39).
-30. Website scope decision — v5-only vs v4 notice (ROADMAP OQ #4).
+30. ~~Website scope decision — v5-only vs v4 notice (ROADMAP OQ #4).~~ NOT-DO — owner question, parked in ROADMAP Open Questions (ROADMAP.md:94-96: "Website scope: the stale `/v4` deploy guard is FIXED and the site is live again (2026-11-11); still open: v4 retirement notice on the site, v5-as-single-documented-line"); the notice half has since shipped as website/src/components/RetirementBanner.astro, so the real remainder is the owner's v5-as-single-documented-line call
 
 **Fleet (repo:-tagged)**
-31. FM1: bump 25 consumers + `cv` to v5.0.1 (after item 2).
+31. ~~FM1: bump 25 consumers + `cv` to v5.0.1 (after item 2).~~ done at `feb5e70` (docs/planning/2026-11-11_17-18_fleet-v510-bump-sweep-and-verdicts.md, "Bump results (FM1)": 27 consumers bumped to v5.1.0 — not v5.0.1, no such tag exists — committed and pushed; the record first landed as d246592 under docs/status; all 48 ~/projects/*/go.mod requiring cmdguard/v5 pin v5.1.0 today, so the CV/cv deferral noted there has cleared — CV is bumped, the lowercase cv checkout is gone)
 32. ~~FM2: CV `TestLoadIdentityPortalsSection`.~~ done — STALE 2026-11-11: TestLoadIdentityPortalsSection PASSES at CV HEAD; the only CV red is its own TestKeywordLogoCoverage (8 keywords without icons, a CV design decision)
 33. ~~FM3: CV `crm.checkpoint_path` defaultsYAML entry.~~ done — FIXED 2026-11-11: crm.checkpoint_path added to defaultsCRMYAML (empty = in-memory-only); TestDefaultsYAMLContainsEveryConfigKey green in cv
 34. ~~FM4: pma health-probe `Routes.Version`/`WithVersion` panics.~~ done — FIXED + PUSHED 2026-11-11: pma NewServer clears routes.Version when cfg.Version is empty; go-health panics on empty stamp avoided; full suite green 10x
@@ -312,12 +311,12 @@ v0.38.7's actual API (noticed, unverified this session).
 44. H9b: dot-import bare-constructor tracing in cmdguard-lint.
 45. L6: Analyzer-bridge spike decision (gate before any build).
 46. CT1: scope CG009 (example-config truth rule) in the lint backlog.
-47. Dependabot PRs #21/#22/#24: post-rebase merge-or-close (09-14 §b.3).
+47. ~~Dependabot PRs #21/#22/#24: post-rebase merge-or-close (09-14 §b.3).~~ done at `0217974` (that commit lands PR #22's go-linter-sdk bump directly on master with "Closes #22" in its message; gh today: #22 CLOSED 2026-11-11, #24 CLOSED 2026-11-11, #21 CLOSED 2026-11-14 unmerged — pflag stays v1.0.10 in go.mod; final verdict ledgered at CHANGELOG.md:129)
 48. Branch policy: delete/repurpose `v5-scaffold`; decide `release/v2.10`
 (ROADMAP OQ #2).
 49. Staged worktrees fate: `crm-stage-t13b`, `cv-stage-crmfix`,
 `BuildFlow-pr44` (ROADMAP OQ #3).
-50. CHANGELOG `[Backfill]` folding decision (owner §g2; ROADMAP OQ).
+50. ~~CHANGELOG `[Backfill]` folding decision (owner §g2; ROADMAP OQ).~~ NOT-DO — owner question, parked at CHANGELOG.md:322 ("[Backfill] - notes never sectioned before v5 (pending owner §g2)" — entries are "preserved verbatim until the owner decides whether to fold them"; question D9 in docs/planning/2026-11-11_15-10_pareto-v51-fleet-hardening-and-truth-plan.md:365; ROADMAP Open Questions no longer lists it)
 
 ---
 
