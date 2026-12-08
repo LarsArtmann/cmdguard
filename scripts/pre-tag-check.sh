@@ -7,6 +7,7 @@
 #   3. go test ./... -race       -> step 5 below
 #   4. golangci-lint ./...       -> step 6 below
 #   5. softprops GitHub Release  -> NOT verified locally (needs the push)
+#   6. website build + JSON-LD   -> step 8 below (website.yml gate)
 # plus the v4.3.0 incident guard: never tag without a green full battery.
 #
 # Usage:
@@ -91,6 +92,14 @@ grep -q "v\*" .github/workflows/release.yml || fail "release.yml no longer trigg
 # 7b. Bounded workflow smoke: go-run pins resolve + pushing jobs carry explicit
 #     permissions (the SU46 promotion of the ad-hoc pre-push smoke).
 scripts/check-workflow-smoke.sh || fail "workflow smoke failed"
+
+# 8. Website build + JSON-LD: the hosting workflow validates the landing page's
+#    SoftwareApplication JSON-LD after every build (website.yml); the pre-tag gate
+#    must prove the same thing locally, so no tag is cut with broken structured data.
+echo "--- website build + JSON-LD validation (hosting workflow gate) ---"
+command -v pnpm >/dev/null || fail "pnpm not on PATH (enter: nix develop)"
+(cd website && pnpm install --frozen-lockfile --prefer-offline && pnpm run build) || fail "website build failed"
+python3 scripts/check-jsonld.py || fail "JSON-LD validation failed (landing page structured data)"
 
 echo ""
 echo "ALL PRE-TAG CHECKS PASSED for $TAG. Safe to: git tag -a $TAG && git push origin $TAG"
