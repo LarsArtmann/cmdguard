@@ -177,6 +177,22 @@ os.Exit(v5.ExitCode(err)) // 0 on success, ExitCoder code or 1 on failure
 
 ---
 
+## Installation
+
+```bash
+go get github.com/larsartmann/cmdguard/v5
+```
+
+Requires Go 1.27 (the version [go.mod](go.mod) declares). Optional sub-modules (glamour, prompts, spinner, telemetry, flightrecorder, lint, schema) are separate modules you install only when needed (see [Optional Sub-Modules](#optional-sub-modules)); for styled markdown help run:
+
+```bash
+go get github.com/larsartmann/cmdguard/glamour
+```
+
+Building or testing cmdguard itself? Prefix Go commands with `GOEXPERIMENT=jsonv2` as the README's verification commands do (AGENTS.md: "All `go build`/`go test` commands require this flag").
+
+---
+
 ## Quick Start
 
 ```bash
