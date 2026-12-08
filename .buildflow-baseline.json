@@ -1,12 +1,8 @@
 {
+  "schema_version": 1,
   "rule_accepts": [
     "erraudit:stdlib_constructor",
     "erraudit:generic_return",
-    "go-structure-linter:agent-config",
-    "go-structure-linter:assets-directory",
-    "go-structure-linter:internal-directory",
-    "go-structure-linter:testdata-directory",
     "library-policy:github.com/spf13/cobra"
-  ],
-  "schema_version": 1
+  ]
 }
