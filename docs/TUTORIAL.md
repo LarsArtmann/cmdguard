@@ -123,6 +123,7 @@ go run main.go add
 Register a shared task store as a DI service:
 
 ```go
+// skip-validate
 import "github.com/samber/do/v2"
 
 type TaskStore struct {
@@ -159,6 +160,7 @@ addCmd, _ := v5.NewCommand("add", &AddFlags{},
 ## Step 4: Add a List Command with Rich Output
 
 ```go
+// skip-validate
 import "github.com/larsartmann/go-output"
 
 type ListFlags struct {
@@ -236,6 +238,7 @@ Note: `WithPreRunE` and `WithPostRunE` are generic functions that return a non-g
 ## Step 6: Add Cleanup with PostRunE
 
 ```go
+// skip-validate
 v5.WithPostRunE[AppConfig, *AddFlags](
     func(ctx context.Context, cfg *AppConfig, flags *AddFlags) error {
         fmt.Println("[cleanup] flushing to disk")

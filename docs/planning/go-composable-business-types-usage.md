@@ -14,6 +14,7 @@ The `go-composable-business-types/id` package provides **phantom-type branded id
 ### Why Use This in cmdguard Applications?
 
 ```go
+// skip-validate
 // Without branded IDs - stringly-typed, error-prone:
 func GetUser(id string) error { ... }
 func GetOrder(id string) error { ... }
@@ -38,7 +39,7 @@ GetOrder(userID)  // Compile error: type mismatch
 
 Add to `go.mod`:
 
-```go
+```text
 require (
     github.com/larsartmann/go-composable-business-types/id v0.1.0
 )
