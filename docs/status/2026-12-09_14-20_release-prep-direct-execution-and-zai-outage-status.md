@@ -5,6 +5,16 @@ manager mode stopped at 02:40 when z.ai returned its 5-hour usage limit for all 
 GLM-5.4 agents, so every item below was executed by the manager directly) · describes
 `git rev-parse --short HEAD` = `e4682dc` plus the uncommitted edits listed in (b).
 
+**Updated:** 2026-12-09 16:09 CET — after this report, the 14 TODO rows (R1 to R14; a5 said
+twelve, R13 and R14 were added for the gate run and the website changelog document) and the five
+CHANGELOG bullets landed: the docs battery is 10/10 PASS under the system binary and under the CI
+pin `go run .../docs-gates@v0.6.0`, the replayed residual is 97 unharvested report items and
+`audit_max` was lowered from 108 to 97. Of that drop, ten items are bound by the wording of the
+R rows rather than by a verdict (f 25 lists the nine older ones plus the 11-08_12-25 changelog
+item). The tree is clean at `8f97b06`; 18 commits are unpushed (the daemon pushes; this session
+does not). Still not run on today's tree: the full BuildFlow battery, `golangci-lint`, the
+complete root test suite and the pre-tag gate (f 27 to f 29).
+
 **Scope line.** VERIFIED in this session (fresh command output): `git rev-list --count
 origin/master..HEAD` = 0 at 02:08 (the daemon had rebased and pushed the 60 commits at 00:44) and
 CI green on that commit `3dc1c10` (CI, Sub-module Smoke Tests, Website all `success`); the exported
