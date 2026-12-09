@@ -198,6 +198,20 @@ Dates are in YYYY-MM-DD format (ISO 8601).
   to `recommended,-lotidy`, and `.buildflow-baseline.json` keeps three
   rule accepts instead of eleven.
 
+- **Sub-module smoke tests cover all seven sub-modules.** `submodule-smoke.yml` runs the
+  build+test matrix and the external-resolve loop for flightrecorder, lint and schema
+  too (the list had stopped at the original four).
+- **`cmdguard-lint --output json` marshals with `encoding/json/v2`** (v1 formatting
+  kept: nil slices and maps still encode as `null`; the report bytes were compared
+  against the previous build and are identical). The lint CLI was the last file on
+  `encoding/json` v1.
+- **BuildFlow skips `pytest-test`**, with the rationale in `.buildflow.yml`: the repo
+  ships Python scripts, not a Python test suite, and pytest's zero-tests banner
+  surfaced as six warning findings on every run.
+- **`scripts/check-website-smoke.py` reads the legacy redirects through
+  `http.client`** instead of a no-redirect urllib opener, so the 301 check needs no
+  override of urllib's redirect handler. `scripts/check-docs-api.py` carries `# nosec`
+  directives on its fixed-argv go-toolchain subprocess calls.
 ### Removed
 
 - **Five dead sentinel errors** that no code path ever returned:
@@ -248,6 +262,9 @@ Dates are in YYYY-MM-DD format (ISO 8601).
   ruff-clean (context-managed file reads, explicit `subprocess.run` check
   argument, executable bits).
 
+- **`validateRegex` reads its regex cache with a checked type assertion**, so a
+  foreign value in the package-level cache can no longer panic (the
+  `forcetypeassert` suppression is gone).
 ## [5.1.0] - 2026-11-11
 
 ### Added
