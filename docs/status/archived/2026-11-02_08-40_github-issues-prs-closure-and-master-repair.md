@@ -1,5 +1,8 @@
 # Status: GitHub Issues/PRs Closure + Master Repair — 2026-11-02 08:40
 
+> **Live remainder:** archived 2026-12-09 (cadence). Every §f item carries an inline verdict;
+> the last one (the go-credentials-store bump) was verified closed on 2026-12-09.
+
 Session directive: "Review all open GitHub issues and PRs and fix them aka get them done!"
 Follow-up directive: "fix/git commit!" (repair the diverged/broken git state), then this report.
 
