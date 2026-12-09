@@ -428,11 +428,8 @@ func validateRegex(value string) error {
 
 	cached, loaded := regexCache.Load(pattern)
 
-	var re *regexp.Regexp
-
-	if loaded {
-		re = cached.(*regexp.Regexp) //nolint:forcetypeassert // only stores *regexp.Regexp
-	} else {
+	re, cachedOK := cached.(*regexp.Regexp)
+	if !loaded || !cachedOK {
 		var err error
 
 		re, err = regexp.Compile(pattern)
