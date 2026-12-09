@@ -212,6 +212,9 @@ Dates are in YYYY-MM-DD format (ISO 8601).
   `http.client`** instead of a no-redirect urllib opener, so the 301 check needs no
   override of urllib's redirect handler. `scripts/check-docs-api.py` carries `# nosec`
   directives on its fixed-argv go-toolchain subprocess calls.
+- TODO_LIST purge (2026-12-09): SA8 — verdict 2026-12-09: minor release 5.2.0; the five removed sentinels were never returned by any code path, the v5.1.0..HEAD API diff carries no other incompatible change, and no sibling repo names them
+- TODO_LIST purge (2026-12-09): R13 — done 2026-12-09 20:51 CET: buildflow full exit 0 at 16:32 (211/245 steps), golangci-lint 0 issues in the root module and in lint/, go test -race ok for 7 root packages, lint/ tests ok
+
 ### Removed
 
 - **Five dead sentinel errors** that no code path ever returned:
