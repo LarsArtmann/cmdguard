@@ -5,6 +5,17 @@
 describes `git rev-parse --short HEAD` = `37d01a2` (tree clean when the report was started; the
 report, two plan errata and one AGENTS.md bullet are the uncommitted edits of this pass).
 
+**Updated:** 2026-12-09 23:35 CET, same session, after the first draft. The first draft left the
+docs battery at 9/10: this report was the 24th unarchived report and tripped the cadence gate
+(threshold 23). The archive ritual followed: all ten §f items of the 2026-11-20_20-15 report carry
+inline verdicts (nine struck with evidence, one routed), the file moved to `docs/status/archived/`
+with its live-remainder banner, one TODO row was added for the routed suggestion (Delivery
+Follow-ups F8, `output.FormatJSON` in the taskctl flagship), and `audit_max` moved from 97 to the
+measured residual 95. Battery after the ritual: 10/10 PASS under the system binary. The daemon
+committed the pieces as `2a9c850` (plan errata), `dc00289` (AGENTS.md bullet), `d6e7ee7` (first
+draft of this report) and `7416645` (archive); `origin/master` was still `37d01a2` at 23:31, so
+no CI run has seen the 9/10 state. Open TODO rows are now 39.
+
 **Scope line.** VERIFIED in this session, all from fresh command output: the repo state at 20:32
 (`git status` clean, `HEAD` equal to `origin/master` = `d3b1715`, CI and Sub-module Smoke Tests
 `success` on that commit, read from `gh run list --branch master --limit 8`); the M1 quality
@@ -42,7 +53,7 @@ agents died on the z.ai 5-hour cap. Nothing of the release is cut or tagged: the
 still says `[Unreleased]`. At about 21:50 the owner asked for this report and for a wait.
 
 Plan position: 1 of 28 macro tasks complete (M1), 2 partly (M2 at 1 of 5 fine tasks, M12 at 5 of
-6 investigations and 0 of 6 strikes), 25 not started. Open TODO rows: 38 (40 minus R13 and SA8).
+6 investigations and 0 of 6 strikes), 25 not started. Open TODO rows: 39 (40, minus R13 and SA8, plus F8).
 
 ---
 
@@ -83,6 +94,14 @@ Plan position: 1 of 28 macro tasks complete (M1), 2 partly (M2 at 1 of 5 fine ta
    the docs-gates adoption conventions: the order for every strike and why.
 10. **Worker discipline held.** Seven agents, Z.ai only, one item per prompt, a 5-line report
     each; five returned usable evidence, two died on the cap (see (d)).
+11. **Archive ritual, forced by this report (23:05 to 23:20).** Every §f item of
+    `docs/status/2026-11-20_20-15_todo-list-execution-ci-repair-and-archive-batch-status.md` now
+    carries an inline verdict: items 1 and 7 `done at` `a2cc4b3` and `f8bf40b`, items 2 to 6 and 9
+    struck with the evidence checked in this session, item 8 NOT-DO as a duplicate of row R12,
+    item 10 routed to the new TODO row F8. Gates before the move: `docs-gates rows --strict` and
+    `rows --bare` clean. The file sits in `docs/status/archived/` with a live-remainder banner.
+    Side effect: row F8 also binds two older open items (2026-11-21_01-56 item 11,
+    2026-11-21_07-31 item 19), so the residual fell from 97 to 95 and `audit_max` follows.
 
 ---
 
@@ -176,6 +195,11 @@ Plan position: 1 of 28 macro tasks complete (M1), 2 partly (M2 at 1 of 5 fine ta
 8. **The box is overloaded.** Load average 82 to 113 on 32 cores for the whole session (95 when
    the battery started). The pre-tag gate's full mode and the M18 benchmarks are not realistic
    on it. Root cause: outside this session.
+9. **This report itself tripped the cadence gate on its first draft.** A 24th unarchived report
+   against the threshold 23: `docs-gates run .` came back 9/10 (cadence FAIL) at 22:50, and the
+   daemon committed that draft as `d6e7ee7` at 22:54. Severity: low (origin was still at
+   `37d01a2`, so CI never ran on it; fixed at 23:20). Root cause: I wrote the report without
+   checking the unarchived count first. Mitigation: the archive ritual in (a) 11.
 
 ---
 
