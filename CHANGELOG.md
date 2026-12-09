@@ -265,6 +265,7 @@ Dates are in YYYY-MM-DD format (ISO 8601).
 - **`validateRegex` reads its regex cache with a checked type assertion**, so a
   foreign value in the package-level cache can no longer panic (the
   `forcetypeassert` suppression is gone).
+
 ## [5.1.0] - 2026-11-11
 
 ### Added
