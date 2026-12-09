@@ -2,6 +2,7 @@
 
 **Created:** 2026-12-09 16:44 CET · Crush (`glm-5.4`) session.
 **Updated:** 2026-12-09 18:49 CET, before first use: R4 added as M11, tier sums and task counts recomputed.
+**Updated (2):** 2026-12-09 22:45 CET, after the first execution pass (M1 done, R13 and SA8 purged): errata 9 and 10 added; see `docs/status/2026-12-09_22-41_*` for what ran.
 **Question answered:** "What should we really do next? Which 20% deliver 80% of the result, which 4% deliver 64%, which 1% deliver 51%, and what is the rest?"
 **Backlog basis:** `TODO_LIST.md` (all sections, read 2026-12-09 16:30: 40 open rows in 9 live
 sections, 6 sections carry empty tables), the newest report
@@ -62,6 +63,19 @@ Every claim below was checked in this session; none is inherited from prose.
    cleanup, and `check-rows:ledger` markers must move with them.
 8. **The R rows of 2026-12-09 bind ten older report items by wording, not by verdict.** Purging or
    renaming an R row before M16 gives them explicit verdicts makes them re-surface above the pin.
+9. **Tag order for lint (found in the first execution pass).** M3 and M4 cannot both sit on the
+   `v5.2.0` commit: `lint/go.sum` cannot carry checksums for a version the proxy has not indexed,
+   and CI's `GOWORK=off` smoke job for `lint/` goes red until the tag exists. The precedent is
+   `lint/v0.4.0` (`ff6913d`, its own later commit with the real `v5.1.0` pin and the
+   version-scoped replace). Run the release lane as: M2 cut, CI green, `v5.2.0` on the cut
+   commit, wait for the proxy, then M3 (changelog section, pin, version-scoped replace,
+   workspace-aware tidy), CI green, `lint/v0.5.0` on that commit. `scripts/pre-tag-check.sh`
+   covers only the root tag (it accepts `vX.Y.Z` and reads the root changelog), so the lint tag
+   is gated by hand with the same list.
+10. **Annotate before strike (same pass).** Striking R13 and SA8 before their bound report items
+    carried verdicts flipped two items to unharvested (freshness FAIL, audit-all 99 against the
+    pin 97). Order for every strike: annotate the bound items, pre-flight the verdict words,
+    strike and purge, battery, one commit.
 
 ---
 
