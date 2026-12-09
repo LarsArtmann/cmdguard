@@ -1,5 +1,9 @@
 # Status Report — TODO-List Execution: CI Repair, Adoption Surfaces, Archive Batch (Cadence Green)
 
+> **Live remainder:** archived 2026-12-09 (cadence: a 24th report landed). Every §f item carries
+> an inline verdict (annotate pass of 2026-12-09); the one suggestion still worth doing, wiring
+> `output.FormatJSON` into the taskctl flagship, is routed to `TODO_LIST.md` Delivery Follow-ups F8.
+
 **Created:** 2026-11-20 20:15 CET · Crush (glm-5.3-flash) session · backlog basis: TODO_LIST SU22-SU37 + the live CI/Website failures of runs 44768346938/44768346539
 
 **Scope of verification.** Verified with commands/artifacts this session: full docs-gates battery 5/5 PASS (`docs-gates run .`), `nix run .#check-all` green across all 16 packages, full `golangci-lint run ./...` 0 issues, website `pnpm build` + `astro check` 0/0/0 + `html-validate` exit 0 + `check-website-links.py` OK, `check-guide-sync.sh` OK, `nix fmt` 0 changed, drift tripwires `go test -run 'TestFlagTagFieldsTrackedInDocs|TestValidateRulesTrackedInDocs'` PASS, real `taskctl describe` bytes captured and diffed against the doc excerpt, `git tag -l`/`flake.nix` greps for every archive verdict I applied personally. NOT verified: the first green master CI run (master is ahead 10, daemon has not pushed — the fixed badge workflow has never executed), the served badge URL (404s until that run), the 4 subagents' ~245 archive verdicts were spot-checked not line-by-line re-verified (gates + mangle checks passed on all four files), and nothing was pushed anywhere.
@@ -63,16 +67,16 @@
 
 Bounded, near-term (harvest candidates — TODO_LIST):
 
-1. Push master (or wait for the daemon) and WATCH the first green CI run: badge Generate/Commit steps green, SVG committed, raw badge URL resolves — closes SU24.
-2. Re-run `nix run .#check-all` after the final test-file format fix, so §b2's caveat is closed with a fresh full-suite run.
-3. templ-components: remediate or baseline the 55 pre-commit-blocking findings (file-size 50 + docs-gates 5) so that repo is committable again (repo: templ-components).
-4. Push the 3 sibling-repo commits (SKILLS adf2e80 + the cmdguard pairing 7d14347; templ-components bc369053) — fleet surfaces are only visible fleet-wide after push.
-5. annotate.go: per-row TSV validation (kind enum, raw-value rule) with row-numbered errors — extend adf2e80.
-6. Add `docs-gates purge --apply` for the 15 struck rows (one pre-flighted CHANGELOG entry) to close the strike ritual.
-7. Mechanical describe-excerpt guard: reference `describe_golden_test.go`'s fixture bytes from machine-contract.mdx (promotes ROADMAP §f32 to TODO).
-8. SKILL.md claims-table freshness: schedule re-verification of the "2026-11-20" evidence stamps at the next release cut.
-9. Verify the served badge SVG renders after the first CI push (fetch the raw URL; closes SU24 end-to-end).
-10. Wire `WithOutputFormat(output.FormatJSON)` into examples/taskctl so the flagship demonstrates the JSON error envelope live (ROADMAP §f17).
+1. ~~Push master (or wait for the daemon) and WATCH the first green CI run: badge Generate/Commit steps green, SVG committed, raw badge URL resolves — closes SU24.~~ done at `a2cc4b3`
+2. ~~Re-run `nix run .#check-all` after the final test-file format fix, so §b2's caveat is closed with a fresh full-suite run.~~ done — "full gate green since: buildflow full exit 0 on 2026-12-09 16:32, CI success on master through 37d01a2"
+3. ~~templ-components: remediate or baseline the 55 pre-commit-blocking findings (file-size 50 + docs-gates 5) so that repo is committable again (repo: templ-components).~~ done — "verified 2026-12-09: templ-components carries .buildflow-baseline.json (55 findings), buildflow pre-commit exit 0, 0 findings block a commit"
+4. ~~Push the 3 sibling-repo commits (SKILLS adf2e80 + the cmdguard pairing 7d14347; templ-components bc369053) — fleet surfaces are only visible fleet-wide after push.~~ done — "adf2e80 (SKILLS) and bc369053 (templ-components) are on origin/master; 7d14347 was rewritten by the daemon; master in sync with origin on 2026-12-09"
+5. ~~annotate.go: per-row TSV validation (kind enum, raw-value rule) with row-numbered errors — extend adf2e80.~~ done — "repair refuses a bad kind with its spec line number (repair: spec line 1: bad kind), checked 2026-12-09"
+6. ~~Add `docs-gates purge --apply` for the 15 struck rows (one pre-flighted CHANGELOG entry) to close the strike ritual.~~ done — "docs-gates purge . --apply exists and ran on 2026-12-09 (two rows purged)"
+7. ~~Mechanical describe-excerpt guard: reference `describe_golden_test.go`'s fixture bytes from machine-contract.mdx (promotes ROADMAP §f32 to TODO).~~ done at `f8bf40b`
+8. ~~SKILL.md claims-table freshness: schedule re-verification of the "2026-11-20" evidence stamps at the next release cut.~~ **NOT-DO — "DUPLICATE: carried by TODO_LIST row R12 (consumer skill sync at the v5.2.0 cut)".**
+9. ~~Verify the served badge SVG renders after the first CI push (fetch the raw URL; closes SU24 end-to-end).~~ done — "badge served: the GitHub contents API returns the SVG (779 bytes) on 2026-12-09"
+10. Wire `WithOutputFormat(output.FormatJSON)` into examples/taskctl so the flagship demonstrates the JSON error envelope live (ROADMAP §f17). **→ routed to TODO_LIST Delivery Follow-ups F8 row**
 
 Already-routed backlog (roadmap, reference — do not re-derive): ROADMAP "Adoption-surface candidates (2026-11-20)" holds the 12-29 report's §f items 17-45 (website badge placement, .gitattributes linguist-generated, README 900-line split plan, check-all umbrella line in the verify block, recovery-table anchors + error-handling mirror, external-link HEAD checker, DOMAIN_LANGUAGE ValidateRule/badge terms, trinity parity check, corpus re-baseline, SKILL deeper-truth links, site "Works with" mirror, workflow shellcheck, describe fixture cross-ref, FEATURES since-column, CG009 doc-rule idea, fleet-share of the CI-badge pattern, CHANGELOG fold at next cut, live-site guide-sync smoke, config-explain since-check, release/** badge-policy confirm) plus the new "derive sub-module test counts mechanically" line.
 

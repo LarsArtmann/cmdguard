@@ -16,8 +16,9 @@ session. The full 50-item lists live in
 
 <!-- check-rows:ledger -->
 
-| # | Task | Evidence / notes | Status |
-| - | ---- | ---------------- | ------ |
+| #  | Task                                                                                                                         | Evidence / notes                                                                                                            | Status  |
+| -- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------- |
+| F8 | Wire `WithOutputFormat(output.FormatJSON)` into `examples/taskctl` so the flagship demonstrates the JSON error envelope live | from the 2026-11-20_20-15 report f 10; the flagship renders tables only (`examples/taskctl/main.go:117`, `commands.go:161`) | 🔴 TODO |
 
 ---
 
@@ -152,8 +153,8 @@ Near-term rows from the erraudit tree audit that removed 5 dead sentinels and
 added the `TestNoDeadSentinels` tripwire. The long-tail brainstorm stays in the
 report's §f (`docs/status/2026-11-22_17-40_erraudit-tree-audit-and-dead-sentinel-removal-status.md`).
 
-| #   | Task                                                                                                     | Evidence / notes                                                                             | Status  |
-| --- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------- |
+| # | Task | Evidence / notes | Status |
+| - | ---- | ---------------- | ------ |
 
 ## Exit-code contract ledger (2026-12-07)
 
