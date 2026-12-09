@@ -125,7 +125,9 @@ def fetch_redirect(path: str) -> tuple[int | None, str]:
         # HOST is the fixed https BASE constant, never user input
         conn = http.client.HTTPSConnection(HOST, timeout=ROUTE_TIMEOUT_S)
         try:
-            conn.request("GET", path, headers={"User-Agent": "cmdguard-website-smoke/1"})
+            conn.request(
+                "GET", path, headers={"User-Agent": "cmdguard-website-smoke/1"}
+            )
             resp = conn.getresponse()
             resp.read()
             return resp.status, resp.headers.get("Location") or ""

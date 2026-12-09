@@ -21,7 +21,7 @@ import glob
 import os
 import re
 import shutil
-import subprocess  # nosec B404  fixed go-toolchain argv, never a shell
+import subprocess  # nosec B404
 import sys
 import tempfile
 
@@ -230,7 +230,7 @@ def compile_samples() -> None:
             "GOEXPERIMENT": "jsonv2",
             "GOFLAGS": "-mod=mod",
         }
-        tidy = subprocess.run(  # nosec B603  fixed argv, no shell
+        tidy = subprocess.run(  # nosec B603
             [go_bin, "mod", "tidy"],
             cwd=work,
             env=env,
@@ -250,7 +250,7 @@ def compile_samples() -> None:
             ) as handle:
                 handle.write(code)
 
-            build = subprocess.run(  # nosec B603  fixed argv, no shell
+            build = subprocess.run(  # nosec B603
                 [go_bin, "build", "-o", os.devnull, "./sample" + str(index)],
                 cwd=work,
                 env=env,
@@ -335,7 +335,7 @@ def check_describe_excerpt() -> None:
         return
 
     env = os.environ | {"GOWORK": "off", "GOEXPERIMENT": "jsonv2"}
-    run = subprocess.run(  # nosec B603  fixed argv, no shell
+    run = subprocess.run(  # nosec B603
         [go_bin, "run", "./examples/taskctl", "describe"],
         cwd=ROOT,
         env=env,
