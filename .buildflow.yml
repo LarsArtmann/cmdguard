@@ -50,6 +50,13 @@ todo_min_severity: info
 # budget); the per-rule rationale lives in AGENTS.md "Lint Strategy".
 baseline: .buildflow-baseline.json
 
+# pytest-test: the repo ships Python scripts (scripts/*.py), not a Python test
+# suite. pytest collects 0 items and its banner lines surface as six warning
+# findings on every run; the scripts are gated by ruff-check/ruff-format and
+# by their own live runs (pre-tag-check.sh, website.yml, check-guide-sync.sh).
+skip_steps:
+  - pytest-test
+
 # Patterns to exclude from checks
 exclude:
   - vendor
