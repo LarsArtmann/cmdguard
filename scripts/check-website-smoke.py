@@ -24,6 +24,7 @@ Exit code 0 means the deployment is verifiably alive and fresh.
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import sys
 import time
@@ -31,6 +32,7 @@ import urllib.error
 import urllib.request
 
 BASE = "https://cmdguard.lars.software"
+HOST = BASE.removeprefix("https://")
 
 ROUTE_TIMEOUT_S = 10
 ROUTE_ATTEMPTS = 3
@@ -117,36 +119,23 @@ def fetch(path: str) -> tuple[int | None, str]:
     return code, body
 
 
-class _NoRedirect(urllib.request.HTTPRedirectHandler):
-    """Makes every 3xx surface as an HTTPError so the caller sees the redirect."""
-
-    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa
-        return None
-
-
-NO_REDIRECT_OPENER = urllib.request.build_opener(_NoRedirect)
-
-
 def fetch_redirect(path: str) -> tuple[int | None, str]:
     """GET without following redirects; returns (status, Location header)."""
     for attempt in range(ROUTE_ATTEMPTS):
-        req = urllib.request.Request(
-            BASE + path,
-            method="GET",
-            headers={"User-Agent": "cmdguard-website-smoke/1"},
-        )
+        # HOST is the fixed https BASE constant, never user input
+        conn = http.client.HTTPSConnection(HOST, timeout=ROUTE_TIMEOUT_S)
         try:
-            # scheme is the fixed https BASE constant, never user input
-            with NO_REDIRECT_OPENER.open(req, timeout=ROUTE_TIMEOUT_S) as resp:  # nosec B310
-                return resp.status, resp.headers.get("Location", "")
-        except urllib.error.HTTPError as err:
-            location = err.headers.get("Location", "") if err.headers else ""
-            return err.code, location
-        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as err:
+            conn.request("GET", path, headers={"User-Agent": "cmdguard-website-smoke/1"})
+            resp = conn.getresponse()
+            resp.read()
+            return resp.status, resp.headers.get("Location") or ""
+        except (TimeoutError, ConnectionError, OSError) as err:
             print(f"retry {path}: transient error: {err}")
             if attempt == ROUTE_ATTEMPTS - 1:
                 return None, ""
             time.sleep(RETRY_BACKOFF_S * (attempt + 1))
+        finally:
+            conn.close()
     return None, ""
 
 
