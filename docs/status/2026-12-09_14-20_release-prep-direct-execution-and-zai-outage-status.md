@@ -160,7 +160,7 @@ Corpus:
    file was clean before the edit), then the section was re-landed through the ritual. No data
    lost; ten minutes and a real scare. Rule for the next time: backup first, verify the backup
    with `cmp`, never chain a destructive step behind an unverified variable.
-6. **A global `sed` hit a row it did not own.** `s/| Medium *| 🔴 TODO |$/| Low |…/` rewrote the
+6. **A global `sed` hit a row it did not own.** `s/| Medium *| 🔴 TODO |$/| Low |…/` rewrote the <!-- routing:skip -->
    priority of the pre-existing W2 row in the scratch copy. Caught by `cmp` against `HEAD` before
    landing; W2 kept `Medium`. The three new rows that caused the `medium` boundary token were
    re-prioritised to Low instead.
@@ -245,22 +245,27 @@ Corpus:
 18. Drain `2026-11-22_17-40` first (8 items; its prompt is written and was the one drain prompt
     that got sent before the cap).
 19. Drain `2026-10-02_16-08` (8 table rows, archived file, `rows` mode).
-20. Drain `2026-11-08_03-56` (7 items, live).
+20. Drain `2026-11-08_03-56`: its seven unharvested report items get one agent prompt, then
+    `audit_max` drops to the residual (R7).
 21. Drain `2026-11-02_04-15` (7 table rows, archived).
-22. Drain `2026-11-02_00-05` (7 items, archived).
-23. Drain `2026-11-08_12-25`, `2026-10-17_00-00`, `2026-10-10_02-01` (6 items each).
+22. Drain `2026-11-02_00-05`: its seven unharvested report items (archived file) get one agent
+    prompt, then `audit_max` drops to the residual (R7).
+23. Drain `2026-11-08_12-25`, `2026-10-17_00-00` and `2026-10-10_02-01`: six unharvested report
+    items each, one agent prompt per file, then `audit_max` drops to the residual (R7).
 24. Drain the five 5-item files, then the 3-, 2- and 1-item files with `glm-5.3-flash`.
-25. Give explicit verdicts to the seven historical items that the R rows now bind by coincidence
-    (`2026-11-02_15-19` #16, `2026-11-08_12-25` #32, `2026-08-06_19-05` #21, `2026-10-10_02-01`
-    #19, `2026-10-17_00-00` #13 and #23, `2026-10-17_00-19` #28): a coincidental bind hides them
-    from the audit without resolving them.
+25. Give explicit verdicts to the nine historical items that the R rows now bind by coincidence
+    (`2026-11-02_15-19` #7 and #16, `2026-11-08_12-25` #28 and #32, `2026-08-06_19-05` #21,
+    `2026-10-10_02-01` #19, `2026-10-17_00-00` #13 and #23, `2026-10-17_00-19` #28): a
+    coincidental bind hides them from the audit without resolving them.
 26. `PERFORMANCE.md` freshness pass post-v5 (DC1).
 
 Gates:
 
-27. One full `buildflow --fix --build-mode=full` run on the settled tree, read to the end.
+27. Run the quality battery on the settled tree: `buildflow --fix --build-mode=full` alone, read
+    to the end (R13).
 28. `golangci-lint run ./...` in the root module and in `lint/` after today's Go edits.
-29. `go test ./... -count=1 -race` for the root module after today's Go edits.
+29. `go test ./... -count=1 -race` in the root module and in `lint/`: the edits of 2026-12-09
+    have no full-run evidence yet (R13).
 30. Watch the first CI run on the commits after `3dc1c10` once the daemon pushes (the new
     seven-module smoke matrix runs for the first time).
 31. Website build plus `python3 scripts/check-jsonld.py` (the pre-tag gate's block 8) after the
@@ -272,7 +277,8 @@ Hygiene:
     R9.
 33. `scripts/fleet-sweep.sh` repo list: add the consumers that joined since v5.1.0 (same task as
     R6).
-34. `website/src/content/docs/changelog.mdx`: carry the v5.2.0 section after the cut.
+34. `website/src/content/docs/changelog.mdx`: carry the newer release notes after each cut (the
+    site document stops at v5.0.0) (R14).
 
 ---
 
