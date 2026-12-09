@@ -278,7 +278,7 @@ Backlog rows still open:
 26. W2: fragment-level type-check harness for docs snippets.
 27. W6: markdown/MDX linter (frontmatter, heading order, fence languages).
 28. L6: golangci-lint module-plugin distribution layer (not a thin wiring task).
-29. SA8: owner decision on the release vehicle for the 5 removed sentinels.
+29. ~~SA8: owner decision on the release vehicle for the 5 removed sentinels.~~ done — "2026-12-09: v5.2.0 minor; no code path returned the five sentinels and no sibling repo names them; TODO row SA8 purged"
 30. SU9: pingen-spike docs-gates red and the staged v5.1.0 bump (cross-repo).
 31. SU11: CV render-goldens determinism (cross-repo).
 32. SU12: nsfw-classifier `oops.Join` single-cause fix (cross-repo).

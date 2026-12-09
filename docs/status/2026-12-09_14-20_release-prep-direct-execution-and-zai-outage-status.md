@@ -274,8 +274,8 @@ Gates:
 27. Run the quality battery on the settled tree: `buildflow --fix --build-mode=full` alone, read
     to the end (R13).
 28. `golangci-lint run ./...` in the root module and in `lint/` after today's Go edits.
-29. `go test ./... -count=1 -race` in the root module and in `lint/`: the edits of 2026-12-09
-    have no full-run evidence yet (R13).
+29. ~~`go test ./... -count=1 -race` in the root module and in `lint/`: the edits of 2026-12-09~~ done — "2026-12-09 20:51 CET: golangci-lint 0 issues in the root module and lint/, go test -race ok (7 root packages), lint/ tests ok; TODO row R13 purged"
+    ~~have no full-run evidence yet (R13).~~
 30. Watch the first CI run on the commits after `3dc1c10` once the daemon pushes (the new
     seven-module smoke matrix runs for the first time).
 31. Website build plus `python3 scripts/check-jsonld.py` (the pre-tag gate's block 8) after the
