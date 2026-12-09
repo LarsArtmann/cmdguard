@@ -11,7 +11,14 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        module: [glamour, prompts, spinner, telemetry]
+        module:
+          - flightrecorder
+          - glamour
+          - lint
+          - prompts
+          - schema
+          - spinner
+          - telemetry
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -36,7 +43,7 @@ jobs:
           mkdir -p /tmp/smoke-test
           cd /tmp/smoke-test
           go mod init smoke-test
-          for mod in glamour prompts spinner telemetry; do
+          for mod in flightrecorder glamour lint prompts schema spinner telemetry; do
             echo "Testing $mod..."
             echo "package main" > main.go
             echo "import _ \"github.com/larsartmann/cmdguard/$mod\"" >> main.go
