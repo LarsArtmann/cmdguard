@@ -120,7 +120,7 @@ def fetch(path: str) -> tuple[int | None, str]:
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     """Makes every 3xx surface as an HTTPError so the caller sees the redirect."""
 
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa
         return None
 
 
