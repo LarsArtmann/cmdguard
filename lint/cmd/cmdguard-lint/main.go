@@ -7,7 +7,7 @@ package main
 
 import (
 	"context"
-	"encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"fmt"
 	"os"
@@ -140,7 +140,12 @@ func runLint(ctx context.Context, cfg *cliConfig, flags lintFlags) error {
 
 	switch cfg.Output {
 	case "json":
-		encoded, marshalErr := json.Marshal(report)
+		// v1 formatting (nil slices and maps encode as null): the JSON report is a
+		// machine contract consumed by tooling that predates the json/v2 defaults.
+		encoded, marshalErr := json.Marshal(report,
+			json.FormatNilSliceAsNull(true),
+			json.FormatNilMapAsNull(true),
+		)
 		if marshalErr != nil {
 			return fmt.Errorf("marshaling report: %w", marshalErr)
 		}
