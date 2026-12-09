@@ -57,7 +57,7 @@ Follow-up directive: "fix/git commit!" (repair the diverged/broken git state), t
 2. Reconcile local master (stash → rebase-skip → pop) and re-apply the parallel session's cli.go WIP as unstaged patch (see b2) so their session is whole.
    ~~3. Remove /tmp/fix-master worktree.~~ **Won't implement — ephemeral /tmp state, nothing to do in the repo.**
 3. Cut v4.2.1 (CHANGELOG [4.2.1] from Unreleased Fixed; tag; proxy + scratch-consumer verify; GitHub release) per go-release skill.
-4. After v4.2.1: bump go-credentials-store, drop its max(ExitCode,1) workaround.
+4. ~~After v4.2.1: bump go-credentials-store, drop its max(ExitCode,1) workaround.~~ verified 2026-12-09: the consumer is on cmdguard/v5 v5.1.0 (go-credentials-store go.mod, fleet pin verified 2026-12-07) and its two os.Exit sites wrap errorfamily.ExitCode from go-error-family, so the cmdguard max(ExitCode,1) workaround no longer exists; the v4.2.1 premise is obsolete since the fleet moved to v5
 5. Add CHANGELOG [Unreleased] entries for PR16/PR18 dependency bumps.
 6. lint/v0.2.0 release train (pre-existing P6: restore real pin + version-scoped replace before tagging).
 7. Pareto plan M09/M10/M11 scheduling (v5 scaffold at M11 per owner decision).
