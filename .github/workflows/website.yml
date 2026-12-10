@@ -5,11 +5,13 @@ on:
     branches: [master, main]
     paths:
       - website/**
+      - scripts/check-website-smoke.py
       - .github/workflows/website.yml
   pull_request:
     branches: [master, main]
     paths:
       - website/**
+      - scripts/check-website-smoke.py
       - .github/workflows/website.yml
   workflow_dispatch:
 
@@ -130,6 +132,10 @@ jobs:
         # error instead.
         if: env.HAS_WIF_PROVIDER == 'true'
         run: |
+          test -f dist/.well-known/security.txt || {
+            echo "::error::dist/.well-known/security.txt is missing after the artifact download (check include-hidden-files on upload-artifact)"
+            exit 1
+          }
           # pnpm refuses global installs unless its global bin is already
           # on PATH, and $GITHUB_PATH only affects LATER steps - export it
           # inline. pnpm's configured global bin is PNPM_HOME/bin on Linux.
