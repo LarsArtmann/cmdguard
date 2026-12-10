@@ -267,16 +267,16 @@ Usable where it is read:
 
 Backlog truth:
 
-12. crm: strike the row now that the missing `createDeal` test helper is restored (`282329a6`)
-    and the contact-notes httpapi tests vet clean (SU13). [Medium, S, Cleanup]
-13. crush-config: strike the row, the GitHub-Actions secret-quoting lesson is committed at
-    `3711b1e` in `references/lessons.md` (SU20). [Medium, S, Cleanup]
-14. nsfw-classifier: strike the row, `TestContainerHealthCheckJoinsAllFailures` passes three
-    times, so the single-cause `oops.Join` fix holds (SU12). [Medium, S, Cleanup]
-15. templ-components: strike the row, the 55 pre-commit-blocking findings are baselined and the
-    repo is committable (SU40). [Medium, S, Cleanup]
-16. CV: pin render-goldens determinism with two more stable runs of the golden tests (SU11).
-    [Low, S, Quality]
+12. ~~crm: strike the row now that the missing `createDeal` test helper is restored (`282329a6`)~~ done — "2026-12-10: crm commit 282329a6 restores func createDeal (internal/carddavin/projection_test.go:149); TestContactNotesProjectionAndSearchIndex and TestContactNotesKeyedBare pass and internal/carddavin is ok"
+    ~~and the contact-notes httpapi tests vet clean (SU13). [Medium, S, Cleanup]~~
+13. ~~crush-config: strike the row, the GitHub-Actions secret-quoting lesson is committed at~~ done — "2026-12-10: crush-config commit 3711b1e (2026-11-21) carries the secret-quoting lesson in references/lessons.md:2145-2147, on origin/master"
+    ~~`3711b1e` in `references/lessons.md` (SU20). [Medium, S, Cleanup]~~
+14. ~~nsfw-classifier: strike the row, `TestContainerHealthCheckJoinsAllFailures` passes three~~ done — "2026-12-10: nsfw-classifier TestContainerHealthCheckJoinsAllFailures (internal/app/app_test.go:281) passed three consecutive runs with exit 0"
+    ~~times, so the single-cause `oops.Join` fix holds (SU12). [Medium, S, Cleanup]~~
+15. ~~templ-components: strike the row, the 55 pre-commit-blocking findings are baselined and the~~ done — "2026-12-10: templ-components baselined the 55 findings in .buildflow-baseline.json (54 file-size-check, 1 binary-check) plus the docs-gates rule accept; buildflow --build-mode pre-commit exits 0 in 1m07s, so commits need no --no-verify (branch integrate/open-work)"
+    ~~repo is committable (SU40). [Medium, S, Cleanup]~~
+16. ~~CV: pin render-goldens determinism with two more stable runs of the golden tests (SU11).~~ done — "2026-12-10: CV render goldens stable across five runs of internal/render and internal/cli/platforms, three of them with -shuffle=on (13 pass, 2 Chrome PDF goldens skipped: no browser); the golden tests iterate slices, not maps"
+    ~~[Low, S, Quality]~~
 17. pingen-spike: harvest its six unharvested open items so its docs-gates run is green, then
     close the row (SU9). [Medium, M, Documentation]
 18. Settle the four dependabot PRs (#33 glamour 2.1.0, #26 spinner group, #37 root lipgloss +

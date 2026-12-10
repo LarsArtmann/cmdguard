@@ -280,12 +280,12 @@ Backlog rows still open:
 28. L6: golangci-lint module-plugin distribution layer (not a thin wiring task).
 29. ~~SA8: owner decision on the release vehicle for the 5 removed sentinels.~~ done — "2026-12-09: v5.2.0 minor; no code path returned the five sentinels and no sibling repo names them; TODO row SA8 purged"
 30. SU9: pingen-spike docs-gates red and the staged v5.1.0 bump (cross-repo).
-31. SU11: CV render-goldens determinism (cross-repo).
+31. ~~SU11: CV render-goldens determinism (cross-repo).~~ done — "2026-12-10: CV render goldens stable across five runs of internal/render and internal/cli/platforms, three of them with -shuffle=on (13 pass, 2 Chrome PDF goldens skipped: no browser); the golden tests iterate slices, not maps"
 32. SU12: nsfw-classifier `oops.Join` single-cause fix (cross-repo).
-33. SU13: crm `createDeal` test helper (cross-repo).
-34. SU20: GitHub-Actions secret-quoting lesson into crush-config `references/lessons.md`
-    (cross-repo).
-35. SU40: templ-components 55 pre-commit-blocking findings (cross-repo).
+33. ~~SU13: crm `createDeal` test helper (cross-repo).~~ done — "2026-12-10: crm commit 282329a6 restores func createDeal (internal/carddavin/projection_test.go:149); TestContactNotesProjectionAndSearchIndex and TestContactNotesKeyedBare pass and internal/carddavin is ok"
+34. ~~SU20: GitHub-Actions secret-quoting lesson into crush-config `references/lessons.md`~~ done — "2026-12-10: crush-config commit 3711b1e (2026-11-21) carries the secret-quoting lesson in references/lessons.md:2145-2147, on origin/master"
+    ~~(cross-repo).~~
+35. ~~SU40: templ-components 55 pre-commit-blocking findings (cross-repo).~~ done — "2026-12-10: templ-components baselined the 55 findings in .buildflow-baseline.json (54 file-size-check, 1 binary-check) plus the docs-gates rule accept; buildflow --build-mode pre-commit exits 0 in 1m07s, so commits need no --no-verify (branch integrate/open-work)"
 
 Watch items:
 

@@ -40,7 +40,7 @@ The website workflow is self-sufficient: every master push now deploys to Fireba
 3. **Post-deploy verification is 200-only.** The smoke proves routes respond, not that the NEW release is what's being served — the observed ~60 s stale/503 window would pass a 200-check on old content (→ SU19, SU21).
 4. **Smoke tool robustness observed, not fixed.** First smoke run crashed with a raw `TimeoutError` traceback mid-run (no per-route timeout, no retry, no clean FAIL summary); I reran it green instead of fixing it (→ SU18).
 5. **g-cluster: 1 of 3.** g1 done; g2 (cv keeper-vs-burst) and g3 (journal/pim-sync push policy) still open, owner-gated.
-6. **The cross-project lesson is recorded here but not yet committed to `references/lessons.md`** in the crush-config repo where fleet-wide lessons live (→ SU20).
+6. ~~**The cross-project lesson is recorded here but not yet committed to `references/lessons.md`** in the crush-config repo where fleet-wide lessons live (→ SU20).~~ done — "2026-12-10: crush-config commit 3711b1e (2026-11-21) carries the secret-quoting lesson in references/lessons.md:2145-2147, on origin/master"
 
 ## c) NOT STARTED
 
@@ -81,7 +81,7 @@ _Impact-ordered; carried items cite their existing cluster rows (SU#/A#/B#), new
 3. SU17 (NEW): Least-privilege the deploy SA: per-site deployer on `cmdguard` only (today it is project-wide hosting admin over ~20 sites).
 4. SU18 (NEW): Harden `scripts/check-website-smoke.py`: per-route timeout, bounded retries for the post-deploy window, clean FAIL summary, honest exit codes.
 5. SU19 (NEW): Post-deploy freshness assertion — verify the served release matches the just-created Hosting release (id or content hash), not just 200s.
-6. SU20 (NEW): Commit the GitHub-Actions secret-quoting lesson to crush-config `references/lessons.md` (echo "${{ secrets.X }}" eats multiline JSON; env + `printf '%s'` is the fix) — cross-project lesson, by commit in that repo.
+6. ~~SU20 (NEW): Commit the GitHub-Actions secret-quoting lesson to crush-config `references/lessons.md` (echo "${{ secrets.X }}" eats multiline JSON; env + `printf '%s'` is the fix) — cross-project lesson, by commit in that repo.~~ done — "2026-12-10: crush-config commit 3711b1e (2026-11-21) carries the secret-quoting lesson in references/lessons.md:2145-2147, on origin/master"
 7. SU21 (NEW): Root-cause the ~60 s post-deploy 503/stale window (edge propagation assumed, never verified); if real, document or eliminate it.
 8. SU22 (NEW): Land the 2026-11-08_02-29 archive batch (~65 table verdicts) and return `.docs-gates.json` `max_unarchived` from 23 toward 20.
 9. g2 (owner-gated): cv keeper-vs-burst decision — if burst: bump cv to v5.1.0 when its HEAD builds (pre-existing `internal/ui` break at `components.JumpTarget` is that session's WIP; backup branch `local-fork-backup-20261111` holds my fork).
@@ -96,9 +96,9 @@ _Impact-ordered; carried items cite their existing cluster rows (SU#/A#/B#), new
 18. SU8: Gitignore audit (`.crush/shell-output/`, `website/src/styles/global.out.css`).
 19. SU9: pingen-spike — fix its docs-gates red, land the staged v5.1.0 bump.
 20. SU10: Merge Dependabot #21 (green; DontMergeMeYet label allows it).
-21. SU11: CV render-goldens determinism pin (stable ×3).
+21. ~~SU11: CV render-goldens determinism pin (stable ×3).~~ done — "2026-12-10: CV render goldens stable across five runs of internal/render and internal/cli/platforms, three of them with -shuffle=on (13 pass, 2 Chrome PDF goldens skipped: no browser); the golden tests iterate slices, not maps"
 22. SU12: nsfw-classifier `oops.Join` single-cause fix.
-23. SU13: crm `createDeal` test helper restore + contact-notes fold re-verify.
+23. ~~SU13: crm `createDeal` test helper restore + contact-notes fold re-verify.~~ done — "2026-12-10: crm commit 282329a6 restores func createDeal (internal/carddavin/projection_test.go:149); TestContactNotesProjectionAndSearchIndex and TestContactNotesKeyedBare pass and internal/carddavin is ok"
 24. SU14: Parameterize `scripts/fleet-bump.sh <version>` (+ vendor/dirty-tree handling).
 25. Observe 2–3 automatic master-push deploys end-to-end (the workflow has now fired once by accident-of-fix; watch the next scheduled website-only push deploy without human intervention).
 26. TF23 (NEW): Fix the 2 pre-existing cue-vet fleet-policy findings on `.github/workflows/ci.yml` + `release.yml` (reusable-workflow jobs `lint`/`call-lint` lack `runs-on`/`steps` per the cue-policy schema — flagged by every pre-commit since the A40 refactor).

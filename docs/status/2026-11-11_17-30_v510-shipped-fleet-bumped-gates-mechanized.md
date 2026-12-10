@@ -289,7 +289,7 @@ fleet sweep 26/26 vet+lint clean; branch + tag protection rulesets active.
 12. A44: nsfw single-cause join fix in `oops.Join`.
 13. A45: go-cqrs-lite `doc-check` path fix + `GOWORK=off go mod tidy` drift
     check in its CI.
-14. A46: crm `createDeal` test helper + contact-notes fold re-verify.
+14. ~~A46: crm `createDeal` test helper + contact-notes fold re-verify.~~ done — "2026-12-10: crm commit 282329a6 restores func createDeal (internal/carddavin/projection_test.go:149); TestContactNotesProjectionAndSearchIndex and TestContactNotesKeyedBare pass and internal/carddavin is ok"
 15. A52: draft `docs/DEPRECATION_POLICY.md` (D8 scope question in §g3).
 16. A33: wire the fleet-sweep as a scheduled GitHub Actions job in cmdguard
     (fleet-bump stays manual-by-design; sweep is the evidence producer).

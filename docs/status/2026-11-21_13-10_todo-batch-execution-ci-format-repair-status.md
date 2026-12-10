@@ -64,12 +64,12 @@
 3. SU4: cut lint v0.4.0 — write lint/CHANGELOG entry (treeWalkingRule exhaustruct fix, go-linter-sdk v0.4.1), verify release shape (real pin + version-scoped replace), tag, push, proxy check.
 4. SU48: locate where taskctl's Long/Example pick up styling (check command construction and the glamour help-transform path), switch to plain text + style-at-render, re-run the byte guard (it must stay green — the contract bytes will change, so regenerate any goldens).
 5. SU42: annotate.go per-row TSV validation (docs-gates repo): kind enum check + raw-value rule, row-numbered errors, self-test cases for the 2026-11-20_20-15 §f5 failure shape.
-6. SU40: templ-components — if §g1 answer is "baseline": write `.cmdguard-lint-baseline.json` via `--write-baseline`, verify a clean commit lands WITHOUT `--no-verify`, document the ratchet in that repo's AGENTS.md.
-7. SU20: write the secret-quoting lesson to crush-config `references/lessons.md` (the 2026-11-21_01-56 §f14 evidence: unquoted token in a `run:` block; commit there, let its fan-out guards verify).
+6. ~~SU40: templ-components — if §g1 answer is "baseline": write `.cmdguard-lint-baseline.json` via `--write-baseline`, verify a clean commit lands WITHOUT `--no-verify`, document the ratchet in that repo's AGENTS.md.~~ done — "2026-12-10: templ-components baselined the 55 findings in .buildflow-baseline.json (54 file-size-check, 1 binary-check) plus the docs-gates rule accept; buildflow --build-mode pre-commit exits 0 in 1m07s, so commits need no --no-verify (branch integrate/open-work)"
+7. ~~SU20: write the secret-quoting lesson to crush-config `references/lessons.md` (the 2026-11-21_01-56 §f14 evidence: unquoted token in a `run:` block; commit there, let its fan-out guards verify).~~ done — "2026-12-10: crush-config commit 3711b1e (2026-11-21) carries the secret-quoting lesson in references/lessons.md:2145-2147, on origin/master"
 8. SU9: pingen-spike — run docs-gates there, fix the red, land the staged v5.1.0 bump.
 9. SU12: nsfw-classifier — reproduce the test failure, apply the single-cause `oops.Join` fix, run that repo's battery.
-10. SU13: crm — restore the `createDeal` test helper, re-run the contact-notes fold tests.
-11. SU11: CV — pin render-goldens determinism (fixture order, stable ×3 runs).
+10. ~~SU13: crm — restore the `createDeal` test helper, re-run the contact-notes fold tests.~~ done — "2026-12-10: crm commit 282329a6 restores func createDeal (internal/carddavin/projection_test.go:149); TestContactNotesProjectionAndSearchIndex and TestContactNotesKeyedBare pass and internal/carddavin is ok"
+11. ~~SU11: CV — pin render-goldens determinism (fixture order, stable ×3 runs).~~ done — "2026-12-10: CV render goldens stable across five runs of internal/render and internal/cli/platforms, three of them with -shuffle=on (13 pass, 2 Chrome PDF goldens skipped: no browser); the golden tests iterate slices, not maps"
 12. §e1: implement strike→purge→commit atomicity in safe-strike (docs-gates repo).
 13. §e2: SKILL.md canon amendment (active-table strike form) — one paragraph, battery-checked.
 14. §e3: propose the post-sweep formatter catch-up (crush-config or BuildFlow territory — owner-gated, §g3 adjacent).

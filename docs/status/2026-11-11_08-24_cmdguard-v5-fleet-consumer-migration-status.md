@@ -348,16 +348,16 @@ All 30 modules pass `go build ./...`:
    instead of pinning templ forever.
 8. Add the templ-pair biconditional (templ ≥ 0.1100 ⟺ templ-components ≥ 1.27.0)
    to each repo's bump tooling / AGENTS.
-9. Fix crm's missing `createDeal` test helper so `internal/httpapi` tests
-   compile.
+9. ~~Fix crm's missing `createDeal` test helper so `internal/httpapi` tests~~ done — "2026-12-10: crm commit 282329a6 restores func createDeal (internal/carddavin/projection_test.go:149); TestContactNotesProjectionAndSearchIndex and TestContactNotesKeyedBare pass and internal/carddavin is ok"
+   ~~compile.~~
 10. Verify the crm contact-notes fold nil-pointer after the concurrent
     workstream lands (its BDD suite is red for that reason).
 11. Fix CV `TestLoadIdentityPortalsSection`. **→ TODO_LIST Fleet follow-ups FM2 (repo: CV)**
-12. Make CV's render goldens deterministic (fixture ordering) or regenerate them
-    deliberately.
+12. ~~Make CV's render goldens deterministic (fixture ordering) or regenerate them~~ done — "2026-12-10: CV render goldens stable across five runs of internal/render and internal/cli/platforms, three of them with -shuffle=on (13 pass, 2 Chrome PDF goldens skipped: no browser); the golden tests iterate slices, not maps"
+    ~~deliberately.~~
 13. Fix CV `crm.checkpoint_path` missing defaultsYAML entry. **→ TODO_LIST Fleet follow-ups FM3 (repo: CV)**
-14. Fix nsfw `TestContainerHealthCheckJoinsAllFailures` (single-failure join
-    shape).
+14. ~~Fix nsfw `TestContainerHealthCheckJoinsAllFailures` (single-failure join~~ done — "2026-12-10: nsfw-classifier TestContainerHealthCheckJoinsAllFailures (internal/app/app_test.go:281) passed three consecutive runs with exit 0"
+    ~~shape).~~
 15. Fix pma's health-probe panics (`Routes.Version` without `WithVersion`). **→ TODO_LIST Fleet follow-ups FM4 (repo: projects-management-automation)**
 16. Fix go-cqrs-lite `doc-check` path resolution (module lives at `cmd/…/v4`).
 17. Fix/skip the two hanging `cqrs-lint` `go/packages` tests in offline CI. **→ TODO_LIST Fleet follow-ups FM5 (repo: go-cqrs-lite)**

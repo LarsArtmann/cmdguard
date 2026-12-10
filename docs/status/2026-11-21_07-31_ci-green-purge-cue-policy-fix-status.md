@@ -54,7 +54,7 @@
 4. SU47: add website-guide links to SKILL.md "Where deeper truth lives" (plan T20.1, 10 min) — closes the newest TODO row.
 5. SU44: describe-fixture byte guard for machine-contract.mdx (plan T7, 30 min) — prevents describe-excerpt rot.
 6. SU42: annotate.go per-row TSV validation with row-numbered errors (plan T6; repo: docs-gates, 30–60 min).
-7. SU40: templ-components — baseline or fix the 55 findings so commits stop needing --no-verify (half a session; repo: templ-components).
+7. ~~SU40: templ-components — baseline or fix the 55 findings so commits stop needing --no-verify (half a session; repo: templ-components).~~ done — "2026-12-10: templ-components baselined the 55 findings in .buildflow-baseline.json (54 file-size-check, 1 binary-check) plus the docs-gates rule accept; buildflow --build-mode pre-commit exits 0 in 1m07s, so commits need no --no-verify (branch integrate/open-work)"
 8. SU46: promote the pre-push workflow smoke (`go run <tool>@<pin> --help` per pinned action + job-permissions checklist) into a bounded script (plan-adjacent, 45 min).
 9. Badge self-describing tiering: alt-text/title "coverage (all modules)" (5 min; f5).
 10. README FLAGS_REFERENCE split plan (ROADMAP row; execute when the 900-line gate nears — check current line count first).

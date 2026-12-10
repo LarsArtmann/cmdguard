@@ -59,7 +59,7 @@
 5. ~~Run the fresh full `nix run .#check-all` (T2/SU39) on the final tree; strike the row.~~ done — full check-all green 2026-11-21 (EXIT=0) after treeWalkingRule construction fix (lint/rules.go, exhaustruct_v5 toolchain drift) and AGENTS dep-budget 14→15 (go-branded-id direct for BD003)
 6. ~~`docs-gates purge --apply` for the 15+ struck rows (T4/SU43); battery green.~~ done — docs-gates purge --apply purged 47 struck rows into the CHANGELOG entry; battery green after annotating the dissolved-harvest items at their sources (16 + 21 + 23 + 32-35)
 7. cue-policy: exempt reusable-call jobs from required runs-on/steps in ci_workflow.cue + release_workflow.cue; re-vet cmdguard's workflows; end the --no-verify era (T27).
-8. templ-components: baseline or fix the 55 findings; make it committable without --no-verify (T5/SU40).
+8. ~~templ-components: baseline or fix the 55 findings; make it committable without --no-verify (T5/SU40).~~ done — "2026-12-10: templ-components baselined the 55 findings in .buildflow-baseline.json (54 file-size-check, 1 binary-check) plus the docs-gates rule accept; buildflow --build-mode pre-commit exits 0 in 1m07s, so commits need no --no-verify (branch integrate/open-work)"
 9. annotate.go per-row TSV validation with row-numbered errors (T6/SU42, repo: docs-gates).
 10. Describe-fixture byte guard for machine-contract.mdx (T7/SU44).
 11. Wire `WithOutputFormat(output.FormatJSON)` into examples/taskctl (T8/ROADMAP §f17).
