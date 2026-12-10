@@ -144,14 +144,14 @@ Sentinel & error system:
    detection logic is regression-tested without touching real source.
 6. Confirm the tripwire handles future typed sentinels (`var X error = dashError(...)`)
    — parser path supports it; add the fixture to prove it.
-7. Decide: wrap the 3 plain-return sentinels in `%w` for erraudit visibility, or accept
-   the permanent `unreferenced` badges (current: accept).
+7. ~~Decide: wrap the 3 plain-return sentinels in `%w` for erraudit visibility, or accept~~ **NOT-DO — decision stands at accept, no %w wrapping: the AGENTS.md entry audit surface, not a gate (AGENTS.md:457 as of 2026-12-10) records that unreferenced only means no inline wrap site, that plain return ErrX is invisible to that count and that a badge must be verified with rg before acting; the 3 sentinels are still plain returns at flightrecorder/recorder.go:230,283 and pkg/cmdguard/v5/koanf_loader.go:134, and the erraudit repo since cd2e1f8b (2026-12-02, untagged) documents a bare return ErrX as a reference (erraudit README.md:446-448).**
+   ~~the permanent `unreferenced` badges (current: accept).~~
 8. Audit the 286 inline wrap sites for `errors.Is`-chain consistency (151 attributed —
    the rest wrap runtime values; spot-check the unattributed tail for lost sentinels).
 9. Run `erraudit fix` dry-run across all 8 modules (`errors.As`→`AsType` sweep).
 10. Run `erraudit lint ./... --type-aware` per module and disposition every `errors.Is`
     advisory (sentinel vs migrate).
-11. Run `nolint-audit` per module; confirm no stale `//nolint:erraudit` tokens.
+11. ~~Run `nolint-audit` per module; confirm no stale `//nolint:erraudit` tokens.~~ **NOT-DO — superseded by direct verification (2026-12-10): rg finds zero `//nolint:erraudit` tokens in any Go file, ignored and hidden directories included (73 Go lines carry other `//nolint` text, none naming erraudit), so the per-module nolint-audit run had nothing to confirm and no session on record ran it.**
 12. Consider carrying the envelope class into the JSON error envelope (currently only
     `error_code` + `hint`) — or reject as YAGNI explicitly.
 13. Note the flat-by-design hierarchy in ERROR_REFERENCE intro prose (one sentence), so
@@ -201,7 +201,7 @@ unchanged by sentinel removal — verified via full test suite).
 Process & tooling:
 33. Pre-flight ritual: `docs-freshness --pre-flight` before ANY living-doc edit, battery
 before commit — make it the default first step.
-34. Replace source-append probes with temp-dir package copies everywhere.
+34. ~~Replace source-append probes with temp-dir package copies everywhere.~~ done — probes replaced by temp-dir fixture packages: `writeFixtureTree` (`pkg/testutil/dead_sentinels_test.go:22`, `t.TempDir()` at :25) regression-tests the scanner on throwaway mini-packages instead of probing real source, the rule is recorded in AGENTS.md:456 as of 2026-12-10 (never probe real source, the 2026-11-22 §d1 lesson), and the shared scanner backs core, flightrecorder and lint; landed at `7a6d444`, `c71f028`, `1e5e706`
 35. Run `nix run .#check-all` as the single closing verification next session.
 36. Run `scripts/check-skill-fanout.sh` after SKILL.md edits.
 37. Consider letting BuildFlow auto-fix gci/golines/nlreturn so 8-finding lint fallout
@@ -213,7 +213,7 @@ for sentinels; document in the test godoc if it ever matters.
 and bump the SKILL derivation date in the same change (AGENTS gotcha now says both).
 
 Longer-term / ROADMAP candidates:
-41. go-error-family adoption spike (one module first, e.g. flightrecorder) — parked.
+41. ~~go-error-family adoption spike (one module first, e.g. flightrecorder) — parked.~~ **NOT-DO — parked by decision, not omission: the AGENTS.md entry audit surface, not a gate (AGENTS.md:457 as of 2026-12-10) keeps go-error-family adoption ROADMAP-parked (D15-adjacent decision of 2026-11-22) and says do not migrate sentinels, and `.buildflow-baseline.json:4-5` pins `erraudit:stdlib_constructor` + `erraudit:generic_return` as accepted rule accepts (AGENTS.md:306 as of 2026-12-10).**
 42. Evaluate whether the 0-relationship flat hierarchy deserves a packaged "hierarchy
 explainer" (describe-side or docs-side) for consumers auditing their own trees.
 43. Consider a fleet-wide erraudit-inventory script (cqrs-htmx pattern:
@@ -226,8 +226,8 @@ sentinel detection), feeding back the tripwire idea upstream to cmdguard-lint.
 past 1.26 (AGENTS already mandates it; verify no stragglers).
 47. Consider extending the JSON envelope's `error_code` stability test to the generated
 reference (byte-stable codes already tested; cross-check doc codes vs runtime map).
-48. Review `coverage_improvement_test.go` SA1012 (nil context) gopls warning —
-pre-existing, untouched this session.
+48. ~~Review `coverage_improvement_test.go` SA1012 (nil context) gopls warning —~~ **NOT-DO — duplicate of a review already closed as deliberate (2026-07-19 and 2026-09-20): the nil context at `pkg/cmdguard/v5/coverage_improvement_test.go:78` is the deliberate subtest at :75 (returns zero and false for nil context) pinning the nil guard at `pkg/cmdguard/v5/flow_context_access.go:35`, carrying an inline-reasoned `//nolint:staticcheck`; closed in `docs/status/archived/2026-07-19_01-41_post-audit-closure-interrupted-status.md:189` and `docs/status/archived/2026-09-20_17-26_samber-linter-hw2-context-aware-healthcheck-fix.md:86`.**
+~~pre-existing, untouched this session.~~
 49. Re-run the tree audit after the next few features land; keep the 65-count visible
 in the next status report.
 50. Close the loop on this session's SKILL.md pattern fix: re-run the corrected `rg`
