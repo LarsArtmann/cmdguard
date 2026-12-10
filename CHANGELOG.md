@@ -7,8 +7,33 @@ Dates are in YYYY-MM-DD format (ISO 8601).
 
 ## [Unreleased]
 
+### Changed
+
+## [5.2.0] - 2026-12-09
+
 ### Added
 
+- **Opt-in exit-code policy.** `WithExitCodePolicy(ExitCodePolicy{...})` maps a failing
+  run to a distinct process exit code per JSON error-envelope class (`ByClass`), per
+  cancelling signal (`OnCancel`, normally the shell's 128+signal convention) and for a
+  run whose deadline expired (`OnTimeout`). The zero value is the default policy and
+  keeps every failure at exit code 1, exactly the behaviour cmdguard had before, so
+  installing a policy cannot change a code a consumer did not ask for. Precedence is
+  first match wins: a usable `ExitCoder` code beats the policy. `docs/EXIT_CODES.md`
+  is the contract.
+- **Testable exit seam.** `ExecuteToExit(ctx, exit)` and `ExecuteWithArgsToExit(ctx,
+  args, exit)` call the hook at most once, only when `Execute` returns an error, with
+  the CLI's mapped code; `ExecuteAndExit` is a one-line delegate passing `os.Exit`.
+  Foreign `ExitCoder` values are clamped to the portable 1..255 range: `os.Exit` keeps
+  only the low 8 bits of the status, so a code of 256 would make a failing CLI exit 0.
+  SIGINT and SIGTERM are remembered rather than discarded: the policy needs the signal
+  identity to tell 130 from 143.
+- **`pkg/testutil` exit and contract harness.** `AssertExitMatrix` and
+  `AssertExitMatrixGolden` (the package cannot import `pkg/cmdguard/v5`, so callers
+  pass `v5.ExitCode` as the mapper), `AssertFailureModesExitNonZero` for the process
+  layer, `AssertDescribeContract` and `RegisterUpdateGoldensFlag` for pinning the
+  `describe` output to a golden file, and the tripwire's own scanner,
+  `FindDeadSentinels` (an AST scan for declared-but-unwired sentinel errors).
 - **Doc-table drift tripwires.** `docs_tables_drift_test.go` pins the root
   validate-verb table to the live `registerBuiltins()` registry, the 13-tag
   table and the `.agents` tag-set line to the `FlagTag` fields, and the
@@ -243,13 +268,12 @@ Dates are in YYYY-MM-DD format (ISO 8601).
   re-stash styled text.
 - **Master CI red trio from 2026-11-20.** The coverage-stamp commit step
   aborts no more on a dirty index (`git pull --rebase --autostash` + one
-- `Scope.Shutdown` dereferenced the DI shutdown report without a nil guard.
-
   retry + an SVG sanity grep gate); the branded-ID gate pin
   `@linter/v0.5.1` was an invalid `go run` version string and now resolves
   as `@v0.5.1`; the Codecov upload was REMOVED (repo not activated there:
   tokenless uploads rejected, its external SVG served "unknown" — the
   CI-committed SVG stays the source of truth).
+- `Scope.Shutdown` dereferenced the DI shutdown report without a nil guard.
 - **Website builds again.** A dependency-bump re-resolution paired
   `@emnapi/runtime@2.0.0-beta.2` with `@emnapi/core@1.11.3`, crashing
   astro's typechecker on boot ("this.bridge.setLastError is not a function");
