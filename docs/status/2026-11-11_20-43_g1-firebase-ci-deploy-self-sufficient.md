@@ -107,12 +107,12 @@ _Impact-ordered; carried items cite their existing cluster rows (SU#/A#/B#), new
 29. A30: JSON-LD SoftwareApplication test on the landing layout.
 30. ~~A31: MDX linter on website/src.~~ → routed to TODO_LIST Website Follow-ups W6 row
 31. A35: Deep-annotate `docs/status/2026-11-08_02-29…` — prose DONE, ~65 table verdicts remain (tables at lines 14/32/43 untouched + line-92 table 3/50 struck) — then archive per ritual (overlaps SU22; SU22 is the scheduler, A35 is the work).
-32. A36: per 15-10 plan (unstarted remainder, see plan doc §A35–A37).
-33. A37: per 15-10 plan (unstarted remainder, see plan doc §A35–A37).
-34. A43→SU11 (tracked), A44→SU12 (tracked), A45: per 15-10 plan remainder.
+32. A36: per 15-10 plan (unstarted remainder, see plan doc §A35–A37). **→ "routed to TODO_LIST Drain backlog DC2 row: the 2026-11-02 batch is still being drained"**
+33. A37: per 15-10 plan (unstarted remainder, see plan doc §A35–A37). **→ "routed to TODO_LIST Drain backlog DC2 row: the 2026-11-08 and 2026-11-11 batch is still being drained"**
+34. ~~A43→SU11 (tracked), A44→SU12 (tracked), A45: per 15-10 plan remainder.~~ done — "2026-12-10: A43 and A44 closed as SU11 and SU12 (CV goldens stable across five runs, nsfw-classifier test passes three times); A45 is NOT-DO per the 2026-11-11_17-42 report f 18 (owned by go-cqrs-lite)"
 35. A46→SU13 (tracked), A47: consumer CHANGELOG `[Unreleased]` rows + AGENTS v5 notes across the 26 bumped repos (uniform migration story, scriptable).
 36. A48: Pilot one consumer CI with cmdguard-lint CG002 (io-surface or mr-sync — both green post-bump).
-37. B153: per 15-10 plan remainder.
+37. ~~B153: per 15-10 plan remainder.~~ done — "2026-12-10: no repo-side work left: the docs battery runs in CI on every push (dogfood job in ci.yml) and harvests ran on 2026-12-07, 12-08, 12-09 and 12-10; the calendar entry is owner-side"
 38. GO-2026-6859: bump flake `go_1_27` when nixpkgs ships 1.27.4; re-run govulncheck for the clean zero.
 39. Verify `release/v4` branch CI + ruleset interaction still green (rulesets landed today; the frozen branch's next push — e.g. a v4.3.2 emergency — has never been exercised against them).
 40. Rewrite `website.yml`'s stale "Skip cleanly until the repo has the secret" deploy-step comment (secret exists; guard stays as belt-and-suspenders) + add explicit `--non-interactive` (§e11).
