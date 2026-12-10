@@ -2,7 +2,14 @@
   "hosting": {
     "target": "cmdguard",
     "public": "dist",
-    "ignore": ["firebase.json", "**/.*", "**/node_modules/**", "**/src/**"],
+    "ignore": [
+      "firebase.json",
+      "**/.DS_Store",
+      "**/.git",
+      "**/.git/**",
+      "**/node_modules/**",
+      "**/src/**"
+    ],
     "cleanUrls": true,
     "trailingSlash": true,
     "redirects": [
