@@ -5,6 +5,18 @@
 describes `git rev-parse --short HEAD` = `8a002e6` (tree clean at 05:39; this report is the
 uncommitted edit of this pass).
 
+**Updated:** 2026-12-10 06:05 CET, same session, after the first draft. The first draft left the
+docs battery at 7/10: this report was the 24th unarchived report (cadence FAIL), its §f item 16
+had no row to bind to (freshness FAIL), and the audit-all residual was 96 against a pin of 95.
+The ritual that followed: all 19 ledger rows of the 2026-11-21_23-10 report carry inline verdicts
+(eight done with evidence, one won't-implement, ten routed) and the file moved to
+`docs/status/archived/` with its live-remainder banner; five TODO rows and one ROADMAP question
+were harvested through the pre-flight, land, parity cycle (SU49 crm catalog gap, SU50 BuildFlow
+lint pin, SU51 safe-strike hardening, SU52 nsfw BuildFlow step, SU53 pristine-help terminal guard,
+ROADMAP Open Questions 8); `audit_max` moved from 95 to the measured residual 94. Section (d) 2
+was corrected in the same pass: the `~~~~` shape was a second strike over already-struck lines,
+not a formatter pass. Battery after the ritual: 10/10 PASS. Open TODO rows are now 44 (39 + 5).
+
 **Scope line.** VERIFIED in this session, all from fresh command output: the repo state at
 23:54 on 2026-12-09 (`git status` clean, `HEAD` = `4afc7e7`, `origin/master` = `37d01a2`, CI and
 Sub-module Smoke Tests `success` on `37d01a2`, run `48403305005`); the v5.2.0 changelog cut
@@ -128,16 +140,16 @@ Plan position: 2 of 28 macro tasks complete (M1, M2), 2 partly (M5 at 1 of 5 fin
 
 ## c) NOT STARTED
 
-| Plan task | What | Why not |
-| --------- | ---- | ------- |
-| M3 | `lint/CHANGELOG.md` `[0.5.0]`, pin and replace to v5.2.0 | needs v5.2.0 on the module proxy (plan erratum 9) |
-| M4 | pre-tag gate, `v5.2.0` and `lint/v0.5.0` tags | waits for the explicit "tag it" (plan O2); no rehearsal run either |
-| M5.2, M5.3, M5.5 | publish the two note files, strike R3 | waits for M4 |
-| M6 to M9 | post-release checks, skill sync, fleet bump, fleet sweep | wait for M4 |
-| M10 | website changelog (v5.1.0 and v5.2.0 sections) | unblocked since the cut; not reached |
-| M11 | six sub-module changelogs | not reached |
-| M13 to M16 | drain the report backlog (95 unharvested items) | z.ai capped all session; four pointer items of M12.7 are the first ones |
-| M17 to M28 | config truth, benchmarks, dependabot, security.txt, MDX linter, link check, SBOM, ruleset, decisions record, website polish, L6 spike | not reached; M19, M22, M24, M25, M26 also wait on owner decisions O4 to O6 |
+| Plan task        | What                                                                                                                                  | Why not                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| M3               | `lint/CHANGELOG.md` `[0.5.0]`, pin and replace to v5.2.0                                                                              | needs v5.2.0 on the module proxy (plan erratum 9)                          |
+| M4               | pre-tag gate, `v5.2.0` and `lint/v0.5.0` tags                                                                                         | waits for the explicit "tag it" (plan O2); no rehearsal run either         |
+| M5.2, M5.3, M5.5 | publish the two note files, strike R3                                                                                                 | waits for M4                                                               |
+| M6 to M9         | post-release checks, skill sync, fleet bump, fleet sweep                                                                              | wait for M4                                                                |
+| M10              | website changelog (v5.1.0 and v5.2.0 sections)                                                                                        | unblocked since the cut; not reached                                       |
+| M11              | six sub-module changelogs                                                                                                             | not reached                                                                |
+| M13 to M16       | drain the report backlog (95 unharvested items)                                                                                       | z.ai capped all session; four pointer items of M12.7 are the first ones    |
+| M17 to M28       | config truth, benchmarks, dependabot, security.txt, MDX linter, link check, SBOM, ruleset, decisions record, website polish, L6 spike | not reached; M19, M22, M24, M25, M26 also wait on owner decisions O4 to O6 |
 
 Also not started: the archive ritual this report forces (see d 10) and the new AGENTS.md gotcha
 for the strike trap (see e 1).
@@ -224,9 +236,9 @@ for the strike trap (see e 1).
    A45, B153 of the 15-10 plan) with explicit verdicts, then strike and purge SU11, SU12, SU13,
    SU20 and SU40 in one `safe-strike.sh --apply --batch --purge` run (no `--battery`) and lower
    `audit_max` from 95 to the measured residual. [High, S, Quality]
-2. Archive the 2026-11-21_23-10 report (18 open §f items) with inline verdicts, a live-remainder
-   banner and the manifest row, so the cadence gate is green again with this report as the 24th
-   file. [High, M, Quality]
+2. ~~Archive the 2026-11-21_23-10 report (18 open §f items) with inline verdicts, a live-remainder~~ done — "2026-12-10 06:00 CET: archived with 19 verdicts (8 done with evidence, 1 won't-implement, 10 routed); battery 10/10, 23 unarchived reports"
+   ~~banner and the manifest row, so the cadence gate is green again with this report as the 24th~~
+   ~~file. [High, M, Quality]~~
 3. Rewrite the SU9 row to "pingen-spike: fix its docs-gates red" through the pre-flight replace
    mode; the staged v5.1.0 bump is committed. [Medium, S, Cleanup]
 4. On the owner's "tag it": set the `## [5.2.0]` date to the tag date, run
@@ -255,7 +267,7 @@ for the strike trap (see e 1).
 15. Decide the fate of the two unpushed intermediate commits `7abde65` and `dc9b5a4` (struck and
     mangled list states): drop them before the next push, or leave them as history. [Low, S,
     Cleanup]
-16. Report the crm catalog gap to its owning session: `TestCatalogCoversEveryRegisteredCommand`
+16. Report the crm catalog gap to its owning session: `TestCatalogCoversEveryRegisteredCommand` **→ "routed to TODO_LIST Session follow-ups SU49 row"**
     is red on crm master (d 8). [Medium, S, Bug]
 17. Config truth: accept the four go-health baseline findings, delete the dead policy file, record
     the branching-flow classes, file the two upstream tool issues (R8 to R11, M17). [Medium, M,
