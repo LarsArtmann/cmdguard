@@ -189,6 +189,11 @@ allowBuilds:
 
 Without this, `pnpm install` prints `[ERR_PNPM_IGNORED_BUILDS] Ignored build scripts: esbuild` and `astro build` fails on a missing esbuild binary. (A prior iteration of this file carried the scaffold placeholder `esbuild: set this to true or false`, which pnpm silently ignores — the value must be a real `true`.) Machine-local `pnpm config set verify-deps-before-run false` is NOT a substitute: it does not travel with the repo or CI.
 
+### Website dot paths: security.txt and the deploy artifact
+
+- `website/public/.well-known/security.txt` is the security contact (RFC 9116). `scripts/check-website-smoke.py` asserts it live (200, a `Contact` field, an `Expires` at least 30 days ahead), so renew `Expires` before that window closes (it reads 2027-06-10 today).
+- **Two silent droppers sit between `public/` and the live URL (run 48597004481).** (1) `actions/upload-artifact` v7 defaults `include-hidden-files: false`: the build job uploaded 102 of 103 entries and the deploy went live without the file (`FAIL 404 /.well-known/security.txt`). The upload step now passes `include-hidden-files: true`, and the deploy step refuses to deploy when the file is missing after the artifact download. (2) `website/firebase.json` `hosting.ignore` names its exclusions (`**/.DS_Store`, `**/.git*`, `**/.git/**`, `**/node_modules/**`, `**/src/**`) instead of the Astro-default blanket `"**/.*"`. firebase-tools resolves that list with `glob` (`lib/listFiles.js`; glob 10.5.0 in both 15.22.4 and the CI pin 15.37.0), where `**/.*` matches only single-segment dot names: it never blocked `.well-known/`, and it never protected a dot directory either (`.git/HEAD` deploys under it). Verify a change to either file with the pinned tool rather than by reading the glob: `node -e 'console.log(require("<firebase-tools>/lib/listFiles.js").listFiles("website/dist", require("./website/firebase.json").hosting.ignore))'`.
+
 ### Website deploy auth (WIF, since 2026-11-21)
 
 - GitHub OIDC → WIF pool `github` / provider `cmdguard` in `lars-software` (project number 132045829579). The provider REQUIRES an attribute condition (`assertion.repository == 'LarsArtmann/cmdguard'`): creation without one fails with "The attribute condition must reference one of the provider's claims" even when NO condition was sent (org-enforced; observed on gcloud 593.0.0).
