@@ -102,6 +102,9 @@ tasks — do not convert them to TODO rows without an owner answer.
 7. **`cv` vs `CV`:** two GitHub repos carrying the same codebase — reconcile
    (merge, redirect, or declare one canonical), per the 2026-11-11 fleet report
    question 1.
+8. **`describe` help style:** should the machine contract carry an explicit
+   `help_style: "plain"` marker (an additive schema field), or is the implicit
+   pristine-text rule enough? Carried from the 2026-11-21_23-10 report §f 17.
 
 Also answered 2026-11-11 (encoded in AGENTS.md "Owner decisions"): D2
 struck-done TODO rows stay as ledger; D3 archive-by-gate cadence; D12 root
