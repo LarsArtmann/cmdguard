@@ -15,6 +15,8 @@ Dates are in YYYY-MM-DD format (ISO 8601).
 - TODO_LIST purge (2026-12-10): SU20 — done 2026-12-10: crush-config commit 3711b1e (2026-11-21) carries the secret-quoting lesson in references/lessons.md:2145-2147, on origin/master
 - TODO_LIST purge (2026-12-10): SU40 — done 2026-12-10: templ-components baselined the 55 pre-commit-blocking findings in .buildflow-baseline.json (all 55 entries plus the docs-gates rule accept); the pre-commit gate exits 0 in 1m07s, so the repo is committable without --no-verify (branch integrate/open-work)
 
+- TODO_LIST purge (2026-12-10): W7 — done 2026-12-10: https://cmdguard.lars.software/.well-known/security.txt serves 200 with Contact and Expires 2027-06-10, asserted live by scripts/check-website-smoke.py (200, a Contact field, Expires at least 30 days ahead); the real dropper was upload-artifact omitting dot paths, fixed with include-hidden-files plus a pre-deploy guard in 5597a6f, and website/firebase.json now names its ignores explicitly; Website run 48628885658 green
+
 ## [5.2.0] - 2026-12-09
 
 ### Added
