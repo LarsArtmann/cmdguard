@@ -349,15 +349,15 @@ Core has zero dependencies on these. Each lives at the repo root and imports as
 `github.com/larsartmann/cmdguard/<name>` — directory placement is load-bearing
 (moving one under `pkg/` breaks downstream `go get` while local builds still pass).
 
-| Sub-module       | Purpose                                                       | Key API                                         |
-| ---------------- | ------------------------------------------------------------- | ----------------------------------------------- |
-| `glamour`        | Markdown help rendering for `WithHelpTransform[T]`            | `RenderWithEnvironmentConfig` (`GLAMOUR_STYLE`) |
-| `prompts`        | huh/v2 interactive prompts for `prompt:"..."` tags            | `HuhPrompter` wired via `SetPromptRunner()`     |
-| `spinner`        | Terminal spinner middleware (auto-skips non-TTY stderr)       | `SpinnerMiddleware[T]`                          |
-| `telemetry`      | OpenTelemetry span per command                                | `TelemetryMiddleware[T]`                        |
-| `flightrecorder` | Go 1.25+ `runtime/trace` flight recorder, zero external deps  | `WithFlightRecorder[T](cfg)`                    |
-| `lint`           | cmdguard usage linter (go-finding; BuildFlow provider + CLI)  | `cmdguard-lint`, rules CG001-CG010              |
-| `schema`         | JSON Schema 2020-12 emitter for config structs (experimental) | `schema.FromConfig`/`FromCLI`/`Emit`            |
+| Sub-module       | Purpose                                                       | Key API                                           |
+| ---------------- | ------------------------------------------------------------- | ------------------------------------------------- |
+| `glamour`        | Markdown help rendering for `WithHelpTransform[T]`            | `WithHelp()`, `WithHelpTheme(theme)`              |
+| `prompts`        | huh/v2 interactive prompts for `prompt:"..."` tags            | `Register()` (wires `HuhPrompter`)                |
+| `spinner`        | Terminal spinner middleware (auto-skips non-TTY stderr)       | `Middleware[T](title)`, `MiddlewareWithConfig[T]` |
+| `telemetry`      | OpenTelemetry span per command                                | `Middleware[T](tracer)`, `WithTelemetry[T]`       |
+| `flightrecorder` | Go 1.25+ `runtime/trace` flight recorder, zero external deps  | `WithFlightRecorder[T](cfg)`                      |
+| `lint`           | cmdguard usage linter (go-finding; BuildFlow provider + CLI)  | `cmdguard-lint`, rules CG001-CG010                |
+| `schema`         | JSON Schema 2020-12 emitter for config structs (experimental) | `schema.FromConfig`/`FromCLI`/`Emit`              |
 
 cmdguard-lint rules worth knowing while writing consumers (repo-documented): CG001
 execute bypass (`Execute` without exit handling), CG002 stale major version (imports
