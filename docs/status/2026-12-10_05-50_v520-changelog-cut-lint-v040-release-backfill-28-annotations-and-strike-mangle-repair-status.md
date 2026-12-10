@@ -276,7 +276,7 @@ for the strike trap (see e 1).
     05:45, the first quiet window of the session. [Medium, M, Documentation]
 19. Settle the four dependabot PRs (#37, #36, #33, #26) once O4 is answered (R5, M19). [Medium,
     S, Dependencies]
-20. Serve `/.well-known/security.txt` (W7, M20). [High, S, Documentation]
+20. ~~Serve `/.well-known/security.txt` (W7, M20). [High, S, Documentation]~~ done — "2026-12-10: done; https://cmdguard.lars.software/.well-known/security.txt answers 200 with Contact and Expires 2027-06-10 (live fetch; scripts/check-website-smoke.py green locally and in Website run 48628885658); the dropper was upload-artifact omitting dot paths (include-hidden-files false by default), fixed in 5597a6f with a pre-deploy guard, and website/firebase.json names its ignores explicitly"
 21. MDX linter over the website content, wired into the website workflow (W6, M21). [Medium, M,
     Quality]
 22. Scheduled external-link check with lychee and a Lighthouse budget for `/` (W11, W12, M22; O5).

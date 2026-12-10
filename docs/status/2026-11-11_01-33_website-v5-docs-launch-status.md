@@ -143,7 +143,7 @@ Before this session: 14 of 16 doc pages used `v4.` (120 occurrences), the visibl
 35. Validate JSON-LD (SoftwareApplication) with a structured-data test. **→ TODO_LIST Website follow-ups — JSON-LD SoftwareApplication validation test (markup exists at LandingLayout.astro:41)**
 36. Add canonical checks to the link gate (every page's canonical must be the live domain).
 37. Add `hreflang`/locale only if a second language is planned; otherwise document English-only. **→ TODO_LIST Website follow-ups — hreflang/locale or English-only note**
-38. Add a `humans.txt` or security.txt only if there is an actual reporting address.
+38. ~~Add a `humans.txt` or security.txt only if there is an actual reporting address.~~ done — "2026-12-10: done; https://cmdguard.lars.software/.well-known/security.txt answers 200 with Contact and Expires 2027-06-10 (live fetch; scripts/check-website-smoke.py green locally and in Website run 48628885658); the dropper was upload-artifact omitting dot paths (include-hidden-files false by default), fixed in 5597a6f with a pre-deploy guard, and website/firebase.json names its ignores explicitly; no humans.txt was added, the reporting address is the one case the item allowed"
 39. Check that 404 returns the custom page and a 404 status on the custom domain.
 40. Add external-link checking on a schedule (not per PR).
 
