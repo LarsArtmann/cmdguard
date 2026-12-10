@@ -32,7 +32,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 BASE = "https://cmdguard.lars.software"
 HOST = BASE.removeprefix("https://")
@@ -219,12 +219,10 @@ def check_security_txt(failures: list[str]) -> bool:
         expiry = datetime.fromisoformat(expires.replace("Z", "+00:00"))
     except ValueError:
         print(f"FAIL {SECURITY_TXT}: Expires is not an RFC 3339 date: {expires!r}")
-        failures.append(
-            f"{SECURITY_TXT}: Expires is not an RFC 3339 date: {expires!r}"
-        )
+        failures.append(f"{SECURITY_TXT}: Expires is not an RFC 3339 date: {expires!r}")
         return False
 
-    remaining = (expiry - datetime.now(timezone.utc)).days
+    remaining = (expiry - datetime.now(UTC)).days
     if remaining < SECURITY_TXT_MIN_DAYS:
         print(f"FAIL {SECURITY_TXT}: Expires in {remaining} day(s)")
         failures.append(
