@@ -43,8 +43,9 @@ under the z.ai cap: it cut the v5.2.0 section, drafted the release notes, backfi
 lint/v0.4.0 release page, finished the cross-repo evidence for CV and crm, and gave 28 report
 items the inline verdicts that five stale rows had only been harvesting by coincidence. The
 strike of those five rows did not land: the first attempt left struck rows in the tree long
-enough for the auto-commit daemon to commit them and for the pre-commit formatter to mangle them;
-the second attempt purged cleanly but turned the docs battery red (four pointer items lost their
+enough for the auto-commit daemon to commit them; my repair restored them from the wrong
+commit and the next strike doubled the markers (`~~~~`);
+the later attempt purged cleanly but turned the docs battery red (four pointer items lost their
 coincidental binding), so the script restored the list. At 05:39 the tree is clean and green on
 `8a002e6`, the five rows are back in their unstruck form, and nothing is tagged.
 
@@ -152,10 +153,12 @@ for the strike trap (see e 1).
    "struck TODO list must never survive into a commit" mangle the canon warns about; final state
    is correct (a 9), but two wrong intermediate commits are in local history. Root cause: my
    flag choice plus a 3 minute gap between strike and repair.
-2. **Second mangle, my own restore.** I "restored" the list with `git show HEAD:TODO_LIST.md`
-   when HEAD was already the struck commit, so the struck lines came back; the daemon committed
-   them after its pre-commit formatter rewrote the strike into `~~~~| SU11 |` (`dc9b5a4`, 05:21).
-   Root cause: restoring from HEAD instead of from the pre-strike commit. Both commits are
+2. **Second mangle, my own restore and re-strike.** I "restored" the list with
+   `git show HEAD:TODO_LIST.md` when HEAD was already the struck commit, so the struck lines came
+   back; the next strike then struck them a second time, because `safe-strike.sh` does not refuse
+   a line that already carries a marker (`~~~~| SU11 |`, verified with `git show
+   dc9b5a4:TODO_LIST.md`), and the daemon committed that shape (`dc9b5a4`, 05:21). Root cause:
+   restoring from HEAD instead of from the pre-strike commit, then re-striking. Both commits are
    unpushed.
 3. **Three attempts for one pre-flight.** The first changelog wording was UNSAFE twice (the
    words "failed" and "binary" sit one line under the generic boundary and would have flipped
@@ -190,8 +193,10 @@ for the strike trap (see e 1).
    Fix: strike, purge and the by-hand battery in ONE shell command that restores the pre-strike
    file on any failure (the shape of `m12/repair.sh`); propose to docs-gates that the script
    purges before it runs a gate leg, or refuses the combination; add the gotcha to AGENTS.md.
-2. **Restore from the pre-strike commit, never from HEAD.** Impact: (d 2). Fix: name the base
-   commit in the repair script before the first strike.
+2. **Restore from the pre-strike commit, never from HEAD, and never re-strike.** Impact: (d 2).
+   Fix: name the base commit in the repair script before the first strike, and require
+   `grep -c '^~~' TODO_LIST.md` to print 0 before any strike. `safe-strike.sh` should refuse an
+   already-marked line itself (now TODO row SU51).
 3. **Diff the unharvested set before every purge.** Impact: (d 4). Fix: run
    `docs-gates freshness . --audit-all --audit-max=1000` before the strike, repeat it in a
    scratch copy after the purge, and `comm` the two lists; resolve every item that would flip
@@ -292,5 +297,4 @@ for the strike trap (see e 1).
    is reporting the limit?
 3. **The hook convention (carried over).** Keep the tracked `.githooks/pre-commit` and restore
    `core.hooksPath=.githooks`, or delete it and document the hard `.git/hooks/pre-commit` as the
-   only hook? Today's mangle came from the hard hook's formatter pass; two hooks with different
-   behaviour is the thing to end.
+   only hook? Two hooks with different behaviour is the thing to end.
