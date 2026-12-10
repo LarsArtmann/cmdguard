@@ -30,6 +30,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from datetime import datetime, timezone
 
 BASE = "https://cmdguard.lars.software"
 HOST = BASE.removeprefix("https://")
@@ -79,6 +80,12 @@ MUST_BE_200 = [
 ]
 
 MUST_BE_404 = ["/this-page-must-not-exist/"]
+
+# RFC 9116 security file: served from website/public/.well-known/, deployed with
+# an ignore exception in firebase.json. Expires must stay under a year ahead;
+# the renewal tripwire fires at 30 days of remaining headroom.
+SECURITY_TXT = "/.well-known/security.txt"
+SECURITY_TXT_MIN_DAYS = 30
 
 # Legacy URL -> Location the 301 must carry (firebase.json: /docs/:path* -> /:path*).
 MUST_BE_301 = {
@@ -182,6 +189,52 @@ def check_routes(failures: list[str]) -> int:
     return ok_200
 
 
+def check_security_txt(failures: list[str]) -> bool:
+    """security.txt must be served, carry a Contact, and not be near expiry."""
+    code, body = fetch(SECURITY_TXT)
+    if code != 200:
+        print(f"FAIL {code} {SECURITY_TXT}")
+        failures.append(f"{SECURITY_TXT}: expected 200, got {code}")
+        return False
+
+    expires = ""
+    contacts = 0
+    for line in body.splitlines():
+        field, _, value = line.partition(":")
+        field = field.strip().lower()
+        if field == "expires":
+            expires = value.strip()
+        elif field == "contact":
+            contacts += 1
+
+    if contacts == 0:
+        print(f"FAIL {SECURITY_TXT}: no Contact field")
+        failures.append(f"{SECURITY_TXT}: no Contact field")
+        return False
+
+    try:
+        # RFC 3339 timestamp; the trailing Z means UTC
+        expiry = datetime.fromisoformat(expires.replace("Z", "+00:00"))
+    except ValueError:
+        print(f"FAIL {SECURITY_TXT}: Expires is not an RFC 3339 date: {expires!r}")
+        failures.append(
+            f"{SECURITY_TXT}: Expires is not an RFC 3339 date: {expires!r}"
+        )
+        return False
+
+    remaining = (expiry - datetime.now(timezone.utc)).days
+    if remaining < SECURITY_TXT_MIN_DAYS:
+        print(f"FAIL {SECURITY_TXT}: Expires in {remaining} day(s)")
+        failures.append(
+            f"{SECURITY_TXT}: Expires in {remaining} day(s); "
+            "renew website/public/.well-known/security.txt"
+        )
+        return False
+
+    print(f"ok  {code} {SECURITY_TXT} (Expires in {remaining} day(s))")
+    return True
+
+
 def check_freshness(expect_commit: str, failures: list[str]) -> None:
     """Assert the CDN serves THIS deploy's commit within a bounded window."""
     deadline = time.monotonic() + FRESHNESS_WINDOW_S
@@ -225,6 +278,7 @@ def main() -> int:
 
     ok_200 = check_routes(failures)
     ok_301 = check_redirects(failures)
+    check_security_txt(failures)
 
     if args.expect_commit:
         check_freshness(args.expect_commit, failures)
@@ -240,7 +294,8 @@ def main() -> int:
     print()
     print(
         f"website smoke OK — {len(MUST_BE_200)} routes 200, "
-        f"{ok_301} legacy redirects 301, 404 path correct"
+        f"{ok_301} legacy redirects 301, 404 path correct, "
+        "security.txt served and current"
     )
     return 0
 
