@@ -5,7 +5,7 @@
     "ignore": [
       "firebase.json",
       "**/.DS_Store",
-      "**/.git",
+      "**/.git*",
       "**/.git/**",
       "**/node_modules/**",
       "**/src/**"
