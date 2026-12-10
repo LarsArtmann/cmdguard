@@ -305,8 +305,8 @@ fleet sweep 26/26 vet+lint clean; branch + tag protection rulesets active.
 20. A35–A37: archive-ritual batches when cadence drifts past threshold
     (oldest candidate: 2026-10-04 lint-sub-module-build, 38 days, 60 bare
     prose items needing verdicts).
-21. B153: schedule the next docs-gates harvest + status report (owner
-    calendar).
+21. ~~B153: schedule the next docs-gates harvest + status report (owner~~ done — "2026-12-10: no repo-side work left: the docs battery runs in CI on every push (dogfood job in ci.yml) and harvests ran on 2026-12-07, 12-08, 12-09 and 12-10; the calendar entry is owner-side"
+    ~~calendar).~~
 22. Dependabot #21: verify green after the tidy commit and merge.
 23. Re-check PR #22's auto-close landed (commit message had `Closes #22`).
 24. ROADMAP Q2/Q3 (D4/D6): branch + worktree policy decisions still owner-

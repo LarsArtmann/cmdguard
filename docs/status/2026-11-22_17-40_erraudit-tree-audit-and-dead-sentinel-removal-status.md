@@ -160,8 +160,8 @@ Sentinel & error system:
     (counts live in ERROR_REFERENCE only; likely leave loose).
 
 erraudit posture:
-15. Decide: make erraudit a real CI gate (pinned `go run …@v1` like docs-gates) or keep
-it audit-only.
+15. ~~Decide: make erraudit a real CI gate (pinned `go run …@v1` like docs-gates) or keep~~ done — "2026-12-10: decided audit-only: AGENTS.md says erraudit is an audit surface, not a gate, and the acceptance posture is pinned in .buildflow-baseline.json (rule_accepts) at 7d22790"
+~~it audit-only.~~
 16. If gated: pin the exact invocation (`lint ./... --max --disable generic_return`,
 per module) in ci.yml.
 17. If not gated: write the acceptance into an erraudit config file so findings are

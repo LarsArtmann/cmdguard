@@ -93,7 +93,7 @@
 43. Consider splitting the CI test job's badge steps into a separate needs:-chained job so master pushes don't serialize the whole test job on git operations (design question; 30 min to spec).
 44. Schedule the archive ritual for the 4 fleet-audit reports' unarchived siblings before cadence threshold trips (see f26).
 45. ROADMAP: add "CUE policy: migrate `_|_` discriminators to `never` if/when CUE adds it" (2 min).
-46. ROADMAP: add "docs-gates purge: verdict-preserving CHANGELOG entries" (2 min).
+46. ~~ROADMAP: add "docs-gates purge: verdict-preserving CHANGELOG entries" (2 min).~~ **NOT-DO — "NOT-DO: the canon already has one home, the AGENTS.md bullet Living-doc edit ritual (purge bullets keep the verdict text and audit-all binds report items to those lines); a ROADMAP entry would be a second copy".**
 47. Sweep `--no-verify` mentions in fleet docs (AGENTS.md pre-commit section, lint pairing notes, templ-components skill) — several now claim the --no-verify era is current; it ended (30 min).
 48. Verify the 86.3→86.2 badge drift cause (docs_tables_drift_test.go additions changed the root-module denominator; confirm and note in AGENTS if stable) (15 min).
 49. Add a CI job (or extend dogfood) to run `scripts/check-guide-sync.sh` — currently a Quick Start command + check-all step; CI doesn't run it (verify claim, then 10 min).
