@@ -193,7 +193,7 @@ edits uncommitted, 2 known red tests (both understood, fixes queued — see b).
 **Immediate (unblock the branch):**
 
 1. Regenerate `docs/ERROR_REFERENCE.md` on the branch (fix b1).
-2. Diagnose + fix lint sub-module typecheck failure (b2).
+2. ~~Diagnose + fix lint sub-module typecheck failure (b2).~~ done — "2026-12-10: fixed in 3c4d64d — the red was stale v4 expectations in lint/walk_test.go (TestMajorOf), not a typecheck error; at HEAD GOWORK=off go test ./... in lint/ is green (53 tests) and root go vet ./... exits 0"
 3. Rename `TestHuhRunner_*` → `TestHuhPrompter_*` (b3).
    <!-- ✅ DONE 2026-11-08: renamed on v5-scaffold (TestHuhPrompter_*). -->
 4. ~~Commit the scaffold as one reviewed commit (b4).~~ done — scaffold committed on v5-scaffold (bulk 9c7f05e + follow-ups); merged to master 359feb3
@@ -224,7 +224,7 @@ SetConfig/RegisterInScope fixups).
 17. B2.3 dry-run codemod on erraudit; diff review.
 18. B2.4 dry-run codemod on timesheets; diff review.
 19. B2.5 `MIGRATION_v4_v5.md`: flips + renames + codemod usage.
-20. B2.6 migration guide worked example (taskctl before/after).
+20. ~~B2.6 migration guide worked example (taskctl before/after).~~ done — "2026-12-10: done — docs/MIGRATION_v4_v5.md:163 carries section 7, Worked example: taskctl (before: 14 error-ladder stanzas; after: one Builder sequence, see examples/taskctl/commands.go:31); added in d83b8f6"
 21. Docs sweep: the ~100 non-Go `cmdguard/v4` references (README, AGENTS,
 docs/, website) — decide v4-vs-v5 split per file.
 22. Root CHANGELOG `[Unreleased]` → v5.0.0 section skeleton.
@@ -243,7 +243,7 @@ empty file).
 30. C8 HealthCheck cluster: dedupe `HealthCheckWithContext` (W2), Scope
 split-brain (W3), `var _ do.HealthcheckerWithContext` guards (W4).
 31. C10/W5 cancellation tests for the healthcheck path.
-32. C9 ERROR_REFERENCE `-update-golden` verification wired into CI.
+32. ~~C9 ERROR_REFERENCE `-update-golden` verification wired into CI.~~ done — "2026-12-10: done — drift test already runs in CI: .github/workflows/ci.yml:45 go test ./... includes TestErrorReferenceDoc (pkg/cmdguard/v5/errors_reference_test.go:16, fails on drift without -update-golden); local run green"
 33. C1 consumer proof: erraudit + timesheets full suites vs HEAD.
 34. W7 README/doc.go healthcheck docs refresh (D18).
 
@@ -265,13 +265,13 @@ split-brain (W3), `var _ do.HealthcheckerWithContext` guards (W4).
     exists).
 39. D36 script to derive FEATURES/AGENTS dep tables + test counts from
     go.mod/go test.
-40. D39 archive the 2026-11-02_00-11 HTML with its .md siblings.
+40. ~~D39 archive the 2026-11-02_00-11 HTML with its .md siblings.~~ done — "2026-12-10: done — f541389 moved the 00-11 HTML and its 00-33 sibling into docs/status/archived/ (00-05 sibling in 7d5b53a); at HEAD git ls-files lists all three under archived/, none in the live folder"
 41. ~~D38 eyeball re-rendered `architecture.svg` + examples/README loop.~~ done — docs/architecture.svg re-rendered 2026-11-08; examples/README covers taskctl/docs-generator/config-explain
 
 <!-- ✅ DONE 2026-11-08: svg re-rendered 2026-11-08 01:34 (fresh); examples/README.md documents the test loop (go test ./examples/taskctl/... -count=1 -race). -->
 
 42. D24 CT2 decision memo (schema sub-module release: ship v0.1.0 vs hold).
-43. D25 config-explain into README + website.
+43. ~~D25 config-explain into README + website.~~ done — "2026-12-10: done — README.md:643 documents config explain (commit 6e2bd5d) and the website has a Config Explain section at guides/config-files.mdx:113 (commit 872ace1) plus related-tools.mdx:34"
 44. D37 execute the §g1 thresholds decision (2026-10 batch archive vs keep).
 45. ~~D40 quarterly ROADMAP trim calendar note.~~ done — AGENTS.md carries the "ROADMAP gets a quarterly trim (D40)" bullet in its docs-gates adoption section (2026-12-08)
 46. D20 hero-code single-source guard; D21 COMPARISON.md v4 prose audit;
