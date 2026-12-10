@@ -6,6 +6,28 @@ description: Notable changes to cmdguard, major by major.
 For the full, itemized change list see the
 [CHANGELOG.md on GitHub](https://github.com/larsartmann/cmdguard/blob/master/CHANGELOG.md).
 
+## v5.1.0, 2026-11-11
+
+A small minor release: positional args become controllable and the Builder
+becomes safe to use from several goroutines.
+
+### Added
+
+- **Strict positional-args control.** `WithStrictPositionalArgs()` makes a
+  command reject undeclared positional args (it does nothing when an explicit
+  validator such as `WithExactArgs` is set); `WithArgsPassthrough()` explicitly
+  accepts and ignores extras.
+
+### Fixed
+
+- **`Builder` is safe for concurrent use.** `Add`, `AddParent`, `Try`, `Check`
+  and `Build` serialize on a mutex, so queueing commands from several
+  goroutines and calling `Build()` once no longer races.
+- The `doctor` schema-validator example referenced a removed `schema` API; it
+  now shows `schema.FromConfig` plus `Emit`.
+- The release workflow's lint step passed `run` twice, which made every `v*`
+  release check exit 7 since v4.1.0.
+
 ## v5.0.0, 2026-11-08
 
 The paved-road major: production batteries become the default, the error ladder
