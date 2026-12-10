@@ -74,7 +74,7 @@
 20. SKILL deeper-truth site links (T20/§f29).
 21. FEATURES since-column concept (T21/§f33) then CG009 evaluation (T22/§f34).
 22. Live-site guide-sync smoke (T23/§f37).
-23. release/** badge policy doc line (T25/§f39 — conditions already in ci.yml; add one sentence to the plan/AGENTS).
+23. ~~release/** badge policy doc line (T25/§f39 — conditions already in ci.yml; add one sentence to the plan/AGENTS).~~ done — "2026-12-10: AGENTS.md carries the badge policy in its status line and in the One fact one home bullet (coverage number: the CI-generated badge, fleet-total by owner decision 2026-11-21)"
 24. Mechanical test counts (T26).
 25. Start T27 follow-up: audit other fleet repos for `uses:` jobs the cue policy wrongly rejects.
 

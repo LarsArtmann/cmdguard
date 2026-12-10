@@ -49,7 +49,7 @@
 ## f) Up to 50 things we should get done next (ordered by impact)
 
 1. Repair SU45's partial struck row (repair-partial + set-cell verdict `done (cue-policy c1482c8 …)`); re-run check-rows + battery (≤12 min).
-2. Add the check-rows-shape gate for TODO_LIST struck rows (red = b1) to docs-gates (30–60 min; repo: docs-gates).
+2. ~~Add the check-rows-shape gate for TODO_LIST struck rows (red = b1) to docs-gates (30–60 min; repo: docs-gates).~~ done — "2026-12-10: shipped: the docs-gates cadence gate reports SHIFTED STRIKE lines (seen on 2026-12-10: strike swallows the leading pipe, the row is invisible to the struck count)"
 3. Re-land the SU45 commit message loss: fold the evidence into the next real commit's message or amend the row verdict (5 min; bundle with f1).
 4. SU47: add website-guide links to SKILL.md "Where deeper truth lives" (plan T20.1, 10 min) — closes the newest TODO row.
 5. SU44: describe-fixture byte guard for machine-contract.mdx (plan T7, 30 min) — prevents describe-excerpt rot.
