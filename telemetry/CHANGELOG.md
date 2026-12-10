@@ -46,7 +46,7 @@ section [5.0.0].
   replaced the development-time shape (placeholder
   `v5.0.0-00010101000000-000000000000` plus an unversioned `replace`) with
   the published pin.
-- go.mod also gains `replace` directives for the sibling sub-modules
+- `go.mod` also gains `replace` directives for the sibling sub-modules
   `flightrecorder`, `glamour` and `spinner` (`=> ../<name>`, unversioned).
 - No `telemetry` release was tagged for the core v4.0.2, v4.1.0, v4.2.0 and
   v4.2.1 releases in between; untagged commits of this directory tracked
@@ -151,7 +151,7 @@ phase. The tag (`22c25cb`) sits six commits after the core `v3.0.0` tag
 
 - **The module path resolves for external consumers.** The module declared
   `github.com/larsartmann/cmdguard/telemetry` but lived at
-  `pkg/cmdguard/telemetry/`. Commit 9768db9 moved the directory to the repo
+  `pkg/cmdguard/telemetry/`. Commit `9768db9` moved the directory to the repo
   root `telemetry/` (a `git mv`, history preserved).
 - **Real `v3.0.0` requirement, `replace` directive dropped.** `go.mod`
   required `cmdguard/v3` at the placeholder
