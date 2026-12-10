@@ -13,6 +13,8 @@ Asserts, with bounded retries per route (transient 5xx/429/timeouts only):
   - a real 404 status for a path that must not exist
   - HTTP 301 on the legacy `/docs/` prefixes, pointing at the current route
     (the firebase.json redirect every pre-2026-07 external link relies on)
+  - `/.well-known/security.txt` is served, carries a Contact field, and its
+    Expires date is still at least 30 days ahead (the renewal tripwire)
   - when --expect-commit is given: the served /deploy-meta.json carries
     THIS deploy's commit (post-deploy freshness — the served release must
     be the just-created one, not the previous one still riding out the
