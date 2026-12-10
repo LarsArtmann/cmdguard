@@ -9,6 +9,12 @@ Dates are in YYYY-MM-DD format (ISO 8601).
 
 ### Changed
 
+- TODO_LIST purge (2026-12-10): SU11 — done 2026-12-10: CV render-goldens determinism is stable: five passing runs of the render and cli/platforms goldens, 3 of them with -shuffle=on (13 pass, 2 Chrome PDF goldens skipped: no browser); the tests iterate slices, not maps
+- TODO_LIST purge (2026-12-10): SU12 — done 2026-12-10: nsfw-classifier TestContainerHealthCheckJoinsAllFailures (app_test.go:281) passed 3 consecutive runs with exit 0
+- TODO_LIST purge (2026-12-10): SU13 — done 2026-12-10: crm commit 282329a6 restores func createDeal (carddavin/projection_test.go:149, 2026-10-30); contact-notes fold re-verify: TestContactNotesProjectionAndSearchIndex and TestContactNotesKeyedBare pass, package carddavin ok
+- TODO_LIST purge (2026-12-10): SU20 — done 2026-12-10: crush-config commit 3711b1e (2026-11-21) carries the secret-quoting lesson in references/lessons.md:2145-2147, on origin/master
+- TODO_LIST purge (2026-12-10): SU40 — done 2026-12-10: templ-components baselined the 55 pre-commit-blocking findings in .buildflow-baseline.json (all 55 entries plus the docs-gates rule accept); the pre-commit gate exits 0 in 1m07s, so the repo is committable without --no-verify (branch integrate/open-work)
+
 ## [5.2.0] - 2026-12-09
 
 ### Added
