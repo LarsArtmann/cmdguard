@@ -64,7 +64,7 @@ Both options need the same plugin. `WithAuditMiddleware` only records; `WithAudi
 ## Recording health checks
 
 ```go
-results := cli.RecordAuditHealthCheck(ctx) // map[string]error
+results := v5.RecordAuditHealthCheck(cli, ctx) // map[string]error
 for name, err := range results {
     if err != nil {
         fmt.Fprintf(os.Stderr, "%s: %v\n", name, err)
@@ -78,11 +78,11 @@ This runs the scope's health checks with `ctx` and records each result as an aud
 
 | Call | Returns | Audit logging off |
 | ---- | ------- | ----------------- |
-| `cli.AuditLog()` | `*auditlog.Plugin` | nil |
-| `cli.AuditLogReport()` | `*auditlog.Report` snapshot | nil |
+| `v5.AuditLog(cli)` | `*auditlog.Plugin` | nil |
+| `v5.AuditLogReport(cli)` | `*auditlog.Report` snapshot | nil |
 | `v5.AuditLogServiceByName[T](cli, name)` | `*auditlog.ServiceInfo`, nil when absent | nil |
 | `v5.AuditLogFailedServices[T](cli)` | `[]auditlog.ServiceInfo` | nil |
-| `cli.RecordAuditHealthCheck(ctx)` | `map[string]error` | nil |
+| `v5.RecordAuditHealthCheck(cli, ctx)` | `map[string]error` | nil |
 
 ```go
 info := v5.AuditLogServiceByName(cli, "database")
@@ -149,7 +149,7 @@ func main() {
 }
 
 func exportAuditLog(cli *v5.CLI[AppConfig]) {
-    plugin := cli.AuditLog()
+    plugin := v5.AuditLog(cli)
     if plugin == nil || plugin.EventsCount() == 0 {
         return
     }
