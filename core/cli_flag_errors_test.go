@@ -341,17 +341,23 @@ func TestFlagParseErrorRepeatedExecute(t *testing.T) {
 		return fmt.Errorf("consumer hook: %w", err)
 	})
 
-	var messages []string
+	var first string
 
-	for range 2 {
+	for run := range 2 {
 		err := cli.ExecuteWithArgs(t.Context(), []string{"run", "--zzzzzzzzzz"})
 
 		assertFlagParseFailure(t, err, "flag_parse_failed")
-		messages = append(messages, err.Error())
+
+		if run == 0 {
+			first = err.Error()
+
+			continue
+		}
+
+		testutil.AssertEqual(t, err.Error(), first)
 	}
 
 	testutil.AssertEqual(t, calls, 2)
-	testutil.AssertEqual(t, messages[0], messages[1])
 }
 
 // TestFlagParseErrorLeavesPostParseValidation pins that the two post-parse
