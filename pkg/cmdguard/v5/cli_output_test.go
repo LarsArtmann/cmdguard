@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	core "github.com/larsartmann/cmdguard/core"
 	output "github.com/larsartmann/go-output"
 
+	core "github.com/larsartmann/cmdguard/core"
 	"github.com/larsartmann/cmdguard/core/testutil"
 )
 

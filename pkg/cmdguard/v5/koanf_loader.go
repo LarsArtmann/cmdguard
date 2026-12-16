@@ -12,6 +12,7 @@ import (
 	"github.com/knadh/koanf/parsers/toml"
 	"github.com/knadh/koanf/parsers/yaml"
 	"github.com/knadh/koanf/v2"
+
 	core "github.com/larsartmann/cmdguard/core"
 )
 
@@ -109,7 +110,7 @@ func (l *KoanfLoader) Load(_ []byte, cfg any) ([]string, error) {
 			continue
 		}
 
-		data, err := os.ReadFile(expanded) //nolint:gosec // intentional config file loading with user-provided paths
+		data, err := os.ReadFile(expanded)
 		if err != nil {
 			if os.IsNotExist(err) {
 				continue

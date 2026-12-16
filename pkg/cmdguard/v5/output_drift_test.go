@@ -4,8 +4,9 @@ import (
 	"slices"
 	"testing"
 
-	core "github.com/larsartmann/cmdguard/core"
 	output "github.com/larsartmann/go-output"
+
+	core "github.com/larsartmann/cmdguard/core"
 )
 
 // The root module keeps OutputFormat as the go-output Format alias, while

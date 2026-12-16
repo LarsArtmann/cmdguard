@@ -7,8 +7,9 @@ import (
 
 	"charm.land/fang/v2"
 	"charm.land/lipgloss/v2"
-	core "github.com/larsartmann/cmdguard/core"
 	"github.com/spf13/cobra"
+
+	core "github.com/larsartmann/cmdguard/core"
 )
 
 // This file is the root module's fang integration: the styled executor the
@@ -71,7 +72,11 @@ func fangExecute(ctx context.Context, cmd *cobra.Command, plan core.ExecutorPlan
 		opts = append(opts, fang.WithErrorHandler(func(_ io.Writer, _ fang.Styles, _ error) {}))
 	}
 
-	return fang.Execute(ctx, cmd, opts...)
+	if err := fang.Execute(ctx, cmd, opts...); err != nil {
+		return fmt.Errorf("fang execute: %w", err)
+	}
+
+	return nil
 }
 
 // WithFang enables or disables fang-based styled output.

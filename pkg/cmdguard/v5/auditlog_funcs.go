@@ -3,9 +3,10 @@ package v5
 import (
 	"context"
 
-	core "github.com/larsartmann/cmdguard/core"
 	auditlog "github.com/larsartmann/samber-do-auditlog"
 	"github.com/samber/do/v2"
+
+	core "github.com/larsartmann/cmdguard/core"
 )
 
 // The audit log accessors live at package level (not as CLI methods) because

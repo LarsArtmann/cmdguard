@@ -1,8 +1,9 @@
 package v5
 
 import (
-	core "github.com/larsartmann/cmdguard/core"
 	output "github.com/larsartmann/go-output"
+
+	core "github.com/larsartmann/cmdguard/core"
 )
 
 // WithConfigFile adds config file loading with the given search paths.
