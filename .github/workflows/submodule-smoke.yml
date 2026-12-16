@@ -43,7 +43,7 @@ jobs:
           mkdir -p /tmp/smoke-test
           cd /tmp/smoke-test
           go mod init smoke-test
-          for mod in flightrecorder glamour lint prompts schema spinner telemetry; do
+          for mod in core flightrecorder glamour lint prompts schema spinner telemetry; do
             echo "Testing $mod..."
             echo "package main" > main.go
             echo "import _ \"github.com/larsartmann/cmdguard/$mod\"" >> main.go
