@@ -7,9 +7,18 @@ lines; local master ahead 2 and behind 1 of `origin/master` = `518c68c`).
 
 This report covers two stretches. The work happened on 2026-12-10 between 15:57 and 23:21. The
 session then sat idle for five days; the owner's report request arrived on 2026-12-16 at 14:34,
-so everything below was re-measured today at 14:34 to 14:45 before it was written. Other
+so everything below was re-measured today at 14:34 to 14:52 before it was written. Other
 sessions changed the repo heavily in between (34 daemon commits on 12-15 and 12-16, among them
 the core module split, 210 files in `e7d6499`).
+
+**Updated:** 2026-12-16 14:55 CET, same session, after the first draft. Measured with this report in
+place: `docs-gates run .` = 8 of 10 (`freshness` PASS, 0 unharvested open §f items here;
+`audit-all` FAIL, 105 against the pin 93; `cadence` FAIL, 26 against 23). The report itself adds
+no unharvested item and one unarchived file. Three narrative tables (session summary, (c), the
+improvement table in (e)) carry the `check-rows:ledger` exemption marker, so `check-rows
+--strict` reads `1 file(s) complete` and `bare-rows` reads `1 file(s) clean` for this file. §f
+item 11 was reworded to name the row that owns it (R7). The `AGENTS.md` two-line fix of (a) 8 is
+committed by the daemon (`8ac8f07`). Nothing else was edited after the first draft.
 
 **Scope line.** VERIFIED today, all from fresh command output: `date` (2026-12-16 14:34 CET);
 `git fetch` + `git status -sb` (ahead 2, behind 1) and `git log` since 12-10 (40 commits on
@@ -39,6 +48,8 @@ the files and the commit were read back); anything in the sibling repositories; 
 residual rising from 82 to 105 (only the per-report counts were read, see (d) 1).
 
 ## Session summary
+
+<!-- check-rows:ledger -->
 
 | Phase                      | What happened                                                                                                                                                                                                                                                                                                         |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -154,6 +165,8 @@ residual rising from 82 to 105 (only the per-report counts were read, see (d) 1)
 
 ## c) NOT STARTED
 
+<!-- check-rows:ledger -->
+
 | Plan task                                                                                      | Why not                                                                                  |
 | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | M3 lint 0.5.0 cut, M4 tags, M6, M7, M8, M9                                                     | Behind the tag; plan O2 needs the explicit "tag it"                                      |
@@ -176,8 +189,9 @@ residual rising from 82 to 105 (only the per-report counts were read, see (d) 1)
    open §f items in `2026-12-16_13-37_issue25-core-module-split-completion-status.md`. The `dogfood`
    job fails on it (run `49761835704`). The 25 reports include two written today by other
    sessions; none of the 25 is fully resolved, so no archive is available without annotating
-   first. This report is the 26th and its own §f items count until they are harvested. The pin
-   may not be raised, so the only exits are annotation and archiving.
+   first. This report is the 26th; it adds no unharvested item (its 40 §f items each
+   share two tokens with a living line, which is a coincidence and not a harvest, see (f)
+   3). The pin may not be raised, so the only exits are annotation and archiving.
 2. **The residual moved from 82 to 105 with nobody annotating.** Per-report counts today: 9 in
    the archived `2026-11-21_23-10` report (archived on 12-10 with ten routed markers and no
    evidence per item), 7 in each of `2026-12-16_03-05`, `2026-11-11_08-24` and
@@ -248,7 +262,7 @@ residual rising from 82 to 105 (only the per-report counts were read, see (d) 1)
    pre-commit hooks with different semantics, the tracked advisory `.githooks/pre-commit` and the
    hard `.git/hooks/pre-commit` (Q3, unanswered since 12-09). A tag `manpage/v0.1.0` with no
    `manpage/` directory. `spinner/` and `telemetry/` have no `README.md` (the telemetry agent hit
-   that). `website/public/og/home.png` exists and no route has an OG image (W9).
+   that), and the new `core/` has none either. `website/public/og/home.png` exists and no route has an OG image (W9).
 8. **Scope creep.** Yes, mine: M20 grew from "ignore exception" into a workflow hardening (path
    filters, a pre-deploy guard) and a guide section. It closed a real failure, but it was not the
    row's scope. Today's split moved issue #25 forward without the M25 decision record.
@@ -273,6 +287,8 @@ residual rising from 82 to 105 (only the per-report counts were read, see (d) 1)
 
 **Process improvements, ranked.**
 
+<!-- check-rows:ledger -->
+
 | Improvement                                                    | Impact                                                   | Fix                                                                                              |
 | -------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | Resume checklist for any session that continues from a summary | Prevents acting on a stale tree and a stale plan         | `date`, `git fetch`, `git log --since=<last>`, `docs-gates run .`, `gh run list` before anything |
@@ -291,10 +307,10 @@ residual rising from 82 to 105 (only the per-report counts were read, see (d) 1)
 5. Archive by gate: annotate the report with the fewest open items (`2026-11-22_14-53`, 7 bare prose lines) until `check-rows --strict`, `bare-rows` and `prose-items` are clean, then banner, manifest row, README table removal and `git mv` in one commit; repeat until cadence is at or under 23. [High, L, Documentation]
 6. Probe z.ai with one read-only agent; if it answers, dispatch `flightrecorder/CHANGELOG.md` and `schema/CHANGELOG.md` (two agents, not four). [High, S, Documentation]
 7. Verify `spinner/CHANGELOG.md` claim by claim against git, as the other three changelogs were verified. [High, S, Documentation]
-8. Verify the five strikes in `docs/status/2026-11-22_17-40…` (commits `7a6d444`, `c71f028`, `1e5e706` are ancestors; cited lines say what the verdicts claim). [High, S, Documentation]
+8. Verify the five strikes in `docs/status/2026-11-22_17-40…` against the cited lines: `7a6d444`, `c71f028` and `1e5e706` are commits and ancestors of HEAD (read back today), the verdict text itself was not. [High, S, Documentation]
 9. Drain `docs/status/archived/2026-11-02_04-15…` (rows 1, 13, 14, 22, 25, 35, 49), one agent, one file. [High, M, Documentation]
 10. Resolve the three open items of the 17-40 report: run `nix run .#check-all` for item 35; route 42 and 43 to `ROADMAP.md` raw ideas or mark them won't-implement. [High, S, Quality]
-11. Close items 36 and 49 of the 03-56 report and rows 13, 22, 32 of the archived 16-08 report. [Medium, S, Documentation]
+11. Drain the remaining unharvested report items of two Drain A files: 03-56 items 36 and 49, and rows 13, 22 and 32 of the archived 16-08 report (one agent, one file each). [Medium, S, Documentation]
 12. Finish Drain B (`2026-11-02_00-05`, `2026-11-08_12-25`, `2026-10-17_00-00`, `2026-10-10_02-01`), then Drain C and D, two agents at a time. [Medium, L, Documentation]
 13. Rewrite TODO row R4 to the real state (four of six files exist). [Medium, S, Documentation]
 14. Fix the dangling hash `7d22790` at `CHANGELOG.md:224` (twin `17838f7`) together with a one-line rule for correcting a rewritten hash in an append-only log. [Medium, S, Documentation]
@@ -308,7 +324,7 @@ residual rising from 82 to 105 (only the per-report counts were read, see (d) 1)
 22. M27: link-target title and description assertion in `check-website-links.py`; fragment type-check pass in `check-docs-api.py`. [Medium, M, Feature]
 23. Add a drift test that checks the consumer skill's sub-module table and rule range against the code (`go doc`, the lint rule table). [Medium, S, Feature]
 24. Update `AGENTS.md` after the split: module count 9, the workspace line, lint rules CG001 to CG012, and the erraudit note the 17-40 agent flagged (newer binaries count a bare `return ErrX` as a reference). [Medium, S, Documentation]
-25. Give `spinner/` and `telemetry/` a `README.md`, or record why sub-modules ship without one. [Low, S, Documentation]
+25. Give `spinner/`, `telemetry/` and `core/` a `README.md`, or record why they ship without one. [Low, S, Documentation]
 26. Resolve Q3: one hook convention (tracked `.githooks` via `core.hooksPath`, or the hard `.git/hooks/pre-commit`), then delete the other. [Medium, S, Cleanup]
 27. Resolve Q2: whether this session may commit in pingen-spike, crm and templ-components (SU9, SU49, SU40 follow-ups) or only reports. [Medium, S, Documentation]
 28. Add `README.md` files' absence and the `manpage/v0.1.0` tag without a directory to the ROADMAP raw-ideas triage: keep a tag for a module that no longer exists, or delete it with a note. [Low, S, Cleanup]
