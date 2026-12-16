@@ -1,7 +1,8 @@
 package core
 
 import (
-	"encoding/json"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"fmt"
 	"io"
 	"os"
@@ -16,7 +17,7 @@ type jsonErrorDetail struct {
 	Message   string `json:"message"`
 	Hint      string `json:"hint,omitempty"`
 	ErrorCode string `json:"error_code,omitempty"`
-	Code      int    `json:"code,omitempty"`
+	Code      int    `json:"code,omitzero"`
 }
 
 // classifyError names the error class for the JSON envelope's type field.
@@ -90,11 +91,9 @@ func writeJSONError(w io.Writer, err error, code int) error {
 		},
 	}
 
-	enc := json.NewEncoder(w)
-	enc.SetEscapeHTML(false)
-	enc.SetIndent("", "  ")
+	enc := jsontext.NewEncoder(w, jsontext.EscapeForHTML(false), jsontext.WithIndent("  "))
 
-	if encodeErr := enc.Encode(envelope); encodeErr != nil {
+	if encodeErr := json.MarshalEncode(enc, envelope); encodeErr != nil {
 		return fmt.Errorf("encoding JSON error envelope: %w", encodeErr)
 	}
 

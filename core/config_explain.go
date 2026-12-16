@@ -3,13 +3,15 @@ package core
 import (
 	"cmp"
 	"context"
-	"encoding/json"
+	"encoding/json/v2"
 	"fmt"
 	"io"
 	"os"
 	"reflect"
 	"strings"
 	"text/tabwriter"
+
+	"encoding/json/jsontext"
 
 	"github.com/spf13/cobra"
 )
@@ -60,8 +62,8 @@ type ResolvedFlag struct {
 	Value    string      `json:"value"`
 	Default  string      `json:"default,omitempty"`
 	Env      string      `json:"env,omitempty"`
-	Secret   bool        `json:"secret,omitempty"`
-	Redacted bool        `json:"redacted,omitempty"`
+	Secret   bool        `json:"secret,omitzero"`
+	Redacted bool        `json:"redacted,omitzero"`
 }
 
 // ConfigExplanation is the JSON contract of `config explain`. It reports the
@@ -289,11 +291,9 @@ func (cli *CLI[T]) writeConfigExplanation(w io.Writer) error {
 // two spaces with a trailing newline and no HTML escaping, matching the
 // historical json/v2 encoder output byte for byte.
 func writeConfigExplanationJSON(w io.Writer, explanation ConfigExplanation) error {
-	enc := json.NewEncoder(w)
-	enc.SetEscapeHTML(false)
-	enc.SetIndent("", "  ")
+	enc := jsontext.NewEncoder(w, jsontext.EscapeForHTML(false), jsontext.WithIndent("  "))
 
-	if err := enc.Encode(explanation); err != nil {
+	if err := json.MarshalEncode(enc, explanation); err != nil {
 		return fmt.Errorf("encoding config explanation: %w", err)
 	}
 

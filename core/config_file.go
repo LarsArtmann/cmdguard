@@ -1,7 +1,8 @@
 package core
 
 import (
-	"encoding/json"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"errors"
 	"fmt"
 	"os"
@@ -121,11 +122,11 @@ func FilterSetFields(tags []FlagTag, present map[string]bool) []string {
 // collectKeysRecursive walks a JSON raw-message map, recording every key at
 // every nesting level. This lets FilterSetFields detect leaf-level flag names
 // that appear inside nested config-file objects (e.g. {"db":{"host":"x"}} → "host").
-func collectKeysRecursive(raw map[string]json.RawMessage, keys map[string]bool) {
+func collectKeysRecursive(raw map[string]jsontext.Value, keys map[string]bool) {
 	for k, v := range raw {
 		keys[k] = true
 
-		var nested map[string]json.RawMessage
+		var nested map[string]jsontext.Value
 		if json.Unmarshal(v, &nested) == nil {
 			collectKeysRecursive(nested, keys)
 		}

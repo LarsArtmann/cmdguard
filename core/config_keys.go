@@ -1,7 +1,8 @@
 package core
 
 import (
-	"encoding/json"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"errors"
 	"fmt"
 	"reflect"
@@ -304,12 +305,12 @@ func suggestConfigKey(spellings []string, key string) string {
 // exactly what json.Unmarshal did with them, so tolerant mode keeps its
 // behavior while strict mode gains an accurate list.
 func scanConfigObject(
-	obj map[string]json.RawMessage,
+	obj map[string]jsontext.Value,
 	node *configKeyObject,
 	prefix string,
 	unknown *[]configUnknownKey,
-) map[string]json.RawMessage {
-	out := make(map[string]json.RawMessage, len(obj))
+) map[string]jsontext.Value {
+	out := make(map[string]jsontext.Value, len(obj))
 
 	for key, value := range obj {
 		entry, ok := node.lookup(key)
@@ -332,26 +333,26 @@ func scanConfigObject(
 // scanConfigValue descends into value when the config type expects an object or
 // an array of objects, and returns the value untouched otherwise.
 func scanConfigValue(
-	value json.RawMessage,
+	value jsontext.Value,
 	node *configKeyNode,
 	path string,
 	unknown *[]configUnknownKey,
-) json.RawMessage {
+) jsontext.Value {
 	if node == nil || node.open {
 		return value
 	}
 
 	if node.object != nil {
-		var obj map[string]json.RawMessage
+		var obj map[string]jsontext.Value
 		if json.Unmarshal(value, &obj) == nil {
 			return encodeConfigObject(scanConfigObject(obj, node.object, path, unknown))
 		}
 	}
 
 	if node.element != nil {
-		var arr []json.RawMessage
+		var arr []jsontext.Value
 		if json.Unmarshal(value, &arr) == nil {
-			out := make([]json.RawMessage, 0, len(arr))
+			out := make([]jsontext.Value, 0, len(arr))
 
 			for i, elem := range arr {
 				elemPath := fmt.Sprintf("%s[%d]", path, i)
@@ -367,7 +368,7 @@ func scanConfigValue(
 
 // encodeConfigObject renders a normalized object with sorted keys so the
 // normalized bytes are deterministic.
-func encodeConfigObject(obj map[string]json.RawMessage) json.RawMessage {
+func encodeConfigObject(obj map[string]jsontext.Value) jsontext.Value {
 	keys := make([]string, 0, len(obj))
 	for key := range obj {
 		keys = append(keys, key)
@@ -396,11 +397,11 @@ func encodeConfigObject(obj map[string]json.RawMessage) json.RawMessage {
 
 	b.WriteByte('}')
 
-	return json.RawMessage(b.String())
+	return jsontext.Value(b.String())
 }
 
 // encodeConfigArray renders a normalized array.
-func encodeConfigArray(values []json.RawMessage) json.RawMessage {
+func encodeConfigArray(values []jsontext.Value) jsontext.Value {
 	var b strings.Builder
 
 	b.WriteByte('[')
@@ -415,15 +416,15 @@ func encodeConfigArray(values []json.RawMessage) json.RawMessage {
 
 	b.WriteByte(']')
 
-	return json.RawMessage(b.String())
+	return jsontext.Value(b.String())
 }
 
 // normalizeConfigKeys rewrites the config file's keys to canonical spellings
 // and reports the ones no field accepts.
 func normalizeConfigKeys(
-	raw map[string]json.RawMessage,
+	raw map[string]jsontext.Value,
 	cfg any,
-) (json.RawMessage, []configUnknownKey, error) {
+) (jsontext.Value, []configUnknownKey, error) {
 	tree, err := configKeyTree(cfg)
 	if err != nil {
 		return nil, nil, err
@@ -486,11 +487,11 @@ type ConfigKey struct {
 	Help   string `json:"help,omitempty"`
 	// Values lists the accepted values (the `values` tag).
 	Values   []string `json:"values,omitempty"`
-	Required bool     `json:"required,omitempty"`
+	Required bool     `json:"required,omitzero"`
 	// Default is the default exactly as the struct tag declares it.
 	Default    string      `json:"default,omitempty"`
 	Env        string      `json:"env,omitempty"`
-	Secret     bool        `json:"secret,omitempty"`
+	Secret     bool        `json:"secret,omitzero"`
 	Validate   string      `json:"validate,omitempty"`
 	Properties []ConfigKey `json:"properties,omitempty"`
 	// Items is the shape of one array element. Its Key is empty: the element
@@ -702,7 +703,7 @@ func loadConfigFromJSONWithOptions(
 	cfg any,
 	opts configLoadOptions,
 ) ([]string, error) {
-	var raw map[string]json.RawMessage
+	var raw map[string]jsontext.Value
 
 	err := json.Unmarshal(data, &raw)
 	if err != nil {
@@ -729,7 +730,7 @@ func loadConfigFromJSONWithOptions(
 	if normalized != nil {
 		payload = normalized
 
-		var normalizedRaw map[string]json.RawMessage
+		var normalizedRaw map[string]jsontext.Value
 		if json.Unmarshal(normalized, &normalizedRaw) == nil {
 			presentSource = normalizedRaw
 		}
