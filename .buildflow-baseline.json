@@ -1,8 +1,205 @@
 {
-  "schema_version": 1,
+  "tool": {
+    "name": ""
+  },
+  "findings": [
+    {
+      "id": "library-policy:github.com/samber/do/v2:core/cli.go:4:0",
+      "rule": "github.com/samber/do/v2",
+      "toolName": "library-policy",
+      "message": "accepted noise for rule \"github.com/samber/do/v2\" (added via buildflow baseline add)",
+      "severity": "warning",
+      "position": {
+        "file": "core/cli.go",
+        "line": 4,
+        "column": 0,
+        "offset": -1
+      },
+      "fixStrategy": "none",
+      "confidence": 0
+    },
+    {
+      "id": "library-policy:github.com/samber/do/v2:core/cli_accessors.go:4:0",
+      "rule": "github.com/samber/do/v2",
+      "toolName": "library-policy",
+      "message": "accepted noise for rule \"github.com/samber/do/v2\" (added via buildflow baseline add)",
+      "severity": "warning",
+      "position": {
+        "file": "core/cli_accessors.go",
+        "line": 4,
+        "column": 0,
+        "offset": -1
+      },
+      "fixStrategy": "none",
+      "confidence": 0
+    },
+    {
+      "id": "library-policy:github.com/samber/do/v2:core/cli_options.go:4:0",
+      "rule": "github.com/samber/do/v2",
+      "toolName": "library-policy",
+      "message": "accepted noise for rule \"github.com/samber/do/v2\" (added via buildflow baseline add)",
+      "severity": "warning",
+      "position": {
+        "file": "core/cli_options.go",
+        "line": 4,
+        "column": 0,
+        "offset": -1
+      },
+      "fixStrategy": "none",
+      "confidence": 0
+    },
+    {
+      "id": "library-policy:github.com/samber/do/v2:core/scope.go:4:0",
+      "rule": "github.com/samber/do/v2",
+      "toolName": "library-policy",
+      "message": "accepted noise for rule \"github.com/samber/do/v2\" (added via buildflow baseline add)",
+      "severity": "warning",
+      "position": {
+        "file": "core/scope.go",
+        "line": 4,
+        "column": 0,
+        "offset": -1
+      },
+      "fixStrategy": "none",
+      "confidence": 0
+    },
+    {
+      "id": "library-policy:github.com/samber/do/v2:examples/taskctl/types.go:5:0",
+      "rule": "github.com/samber/do/v2",
+      "toolName": "library-policy",
+      "message": "accepted noise for rule \"github.com/samber/do/v2\" (added via buildflow baseline add)",
+      "severity": "warning",
+      "position": {
+        "file": "examples/taskctl/types.go",
+        "line": 5,
+        "column": 0,
+        "offset": -1
+      },
+      "fixStrategy": "none",
+      "confidence": 0
+    },
+    {
+      "id": "library-policy:github.com/samber/do/v2:pkg/cmdguard/v5/auditlog_funcs.go:4:0",
+      "rule": "github.com/samber/do/v2",
+      "toolName": "library-policy",
+      "message": "accepted noise for rule \"github.com/samber/do/v2\" (added via buildflow baseline add)",
+      "severity": "warning",
+      "position": {
+        "file": "pkg/cmdguard/v5/auditlog_funcs.go",
+        "line": 4,
+        "column": 0,
+        "offset": -1
+      },
+      "fixStrategy": "none",
+      "confidence": 0
+    },
+    {
+      "id": "library-policy:github.com/samber/do/v2:pkg/cmdguard/v5/compat_generated.go:6:0",
+      "rule": "github.com/samber/do/v2",
+      "toolName": "library-policy",
+      "message": "accepted noise for rule \"github.com/samber/do/v2\" (added via buildflow baseline add)",
+      "severity": "warning",
+      "position": {
+        "file": "pkg/cmdguard/v5/compat_generated.go",
+        "line": 6,
+        "column": 0,
+        "offset": -1
+      },
+      "fixStrategy": "none",
+      "confidence": 0
+    },
+    {
+      "id": "library-policy:encoding/json:core/cli_errors_json.go:4:0",
+      "rule": "encoding/json",
+      "toolName": "library-policy",
+      "message": "accepted noise for rule \"encoding/json\" (added via buildflow baseline add)",
+      "severity": "warning",
+      "position": {
+        "file": "core/cli_errors_json.go",
+        "line": 4,
+        "column": 0,
+        "offset": -1
+      },
+      "fixStrategy": "none",
+      "confidence": 0
+    },
+    {
+      "id": "library-policy:encoding/json:core/config_explain.go:4:0",
+      "rule": "encoding/json",
+      "toolName": "library-policy",
+      "message": "accepted noise for rule \"encoding/json\" (added via buildflow baseline add)",
+      "severity": "warning",
+      "position": {
+        "file": "core/config_explain.go",
+        "line": 4,
+        "column": 0,
+        "offset": -1
+      },
+      "fixStrategy": "none",
+      "confidence": 0
+    },
+    {
+      "id": "library-policy:encoding/json:core/config_file.go:4:0",
+      "rule": "encoding/json",
+      "toolName": "library-policy",
+      "message": "accepted noise for rule \"encoding/json\" (added via buildflow baseline add)",
+      "severity": "warning",
+      "position": {
+        "file": "core/config_file.go",
+        "line": 4,
+        "column": 0,
+        "offset": -1
+      },
+      "fixStrategy": "none",
+      "confidence": 0
+    },
+    {
+      "id": "library-policy:encoding/json:core/describe.go:4:0",
+      "rule": "encoding/json",
+      "toolName": "library-policy",
+      "message": "accepted noise for rule \"encoding/json\" (added via buildflow baseline add)",
+      "severity": "warning",
+      "position": {
+        "file": "core/describe.go",
+        "line": 4,
+        "column": 0,
+        "offset": -1
+      },
+      "fixStrategy": "none",
+      "confidence": 0
+    },
+    {
+      "id": "library-policy:encoding/json:core/pristine_help.go:4:0",
+      "rule": "encoding/json",
+      "toolName": "library-policy",
+      "message": "accepted noise for rule \"encoding/json\" (added via buildflow baseline add)",
+      "severity": "warning",
+      "position": {
+        "file": "core/pristine_help.go",
+        "line": 4,
+        "column": 0,
+        "offset": -1
+      },
+      "fixStrategy": "none",
+      "confidence": 0
+    }
+  ],
+  "summary": {
+    "total": 12,
+    "bySeverity": {
+      "warning": 12
+    },
+    "byFixStrategy": {
+      "none": 12
+    },
+    "filesAffected": 12,
+    "filesScanned": 0,
+    "suppressed": 0
+  },
   "rule_accepts": [
     "erraudit:stdlib_constructor",
     "erraudit:generic_return",
     "library-policy:github.com/spf13/cobra"
-  ]
+  ],
+  "schema_version": 1
 }
