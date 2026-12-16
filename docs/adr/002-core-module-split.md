@@ -26,10 +26,10 @@ require. Only a separate go.mod can.
 
 Split the library into two modules:
 
-| Module | Path | Package | Requires (direct) | Role |
-| --- | --- | --- | --- | --- |
-| **core** | `github.com/larsartmann/cmdguard/core` | `core` (dir `core/`) | cobra, samber/do/v2, pflag | The typed-flag engine: CLI/Command construction, flag registry, config pipeline, describe contract, error facts/exit codes, DI scope. Execution is a neutral **Executor seam**; JSON is stdlib `encoding/json` v1 only. |
-| **root (wrapper)** | `github.com/larsartmann/cmdguard/v5` | `v5` (dir `pkg/cmdguard/v5/`) | core + fang, lipgloss, go-output, koanf, auditlog | The batteries-on profile: fang executor default, `OutputFormat`/`OutputTable`/`OutputResult` (go-output), KoanfLoader (YAML/TOML/JSON), audit-log plugin wiring, `WithConfigFile`/`WithOutputFormat` convenience options. |
+| Module             | Path                                   | Package                       | Requires (direct)                                 | Role                                                                                                                                                                                                                      |
+| ------------------ | -------------------------------------- | ----------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **core**           | `github.com/larsartmann/cmdguard/core` | `core` (dir `core/`)          | cobra, samber/do/v2, pflag                        | The typed-flag engine: CLI/Command construction, flag registry, config pipeline, describe contract, error facts/exit codes, DI scope. Execution is a neutral **Executor seam**; JSON is stdlib `encoding/json` v1 only.   |
+| **root (wrapper)** | `github.com/larsartmann/cmdguard/v5`   | `v5` (dir `pkg/cmdguard/v5/`) | core + fang, lipgloss, go-output, koanf, auditlog | The batteries-on profile: fang executor default, `OutputFormat`/`OutputTable`/`OutputResult` (go-output), KoanfLoader (YAML/TOML/JSON), audit-log plugin wiring, `WithConfigFile`/`WithOutputFormat` convenience options. |
 
 Slim consumers import `core`; existing consumers keep importing `v5`, whose
 API is preserved by a generated re-export layer (`compat_generated.go`,

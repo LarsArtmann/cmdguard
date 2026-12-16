@@ -6,28 +6,28 @@ Inspired by Domain-Driven Design (DDD) Ubiquitous Language.
 
 ## Glossary
 
-| Term                 | Definition                                                          | Context                                                             |
-| -------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| CLI                  | A `CLI[T]` instance — the root application container                | Entry point for all cmdguard apps                                   |
-| Command              | A `Command[T,F]` — a typed subcommand with config T and flags F     | Building block for command trees                                    |
-| Config               | The root type parameter `T` on `CLI[T]` — typed application config  | Drives flag registration                                            |
-| Flags                | The per-command type parameter `F` on `Command[T,F]`                | Typed flag struct with struct tags                                  |
-| FlagRegistry         | Holds parsed flag tags and type/validator registries                | Copy-on-write, per-CLI instance                                     |
-| FlagTag              | Parsed metadata from struct tags (`flag`, `default`, `help`, etc.)  | Drives flag registration and parsing                                |
-| Scope                | DI container wrapping `samber/do/v2` injector                       | Manages service lifecycle                                           |
-| Plugin               | Bundles custom type handlers + validators for one-step registration | Applied globally or per-instance                                    |
-| TypeHandler          | Interface for registering, parsing, and defaulting a flag type      | Extensible via `RegisterTypeHandler`                                |
-| FlagValidator        | Named validation function applied to flag values                    | Registered via `RegisterValidator`                                  |
-| BranchingFlowContext | Tracks command execution path and branch state                      | Used by middleware and hooks                                        |
-| CommandInfo          | Metadata struct passed to middleware (name, path, phase, hasRunE)   | Middleware context                                                  |
-| SilenceUsage         | Suppresses cobra's usage-on-error footgun                           | True by default                                                     |
-| CoverageStamp        | CI-generated SVG committed to the repo on every master push         | The live coverage number; hand-maintained copies only date-stamp it |
-| ValidateRule         | One of the ten built-in validator names resolvable at parse time    | Registry source: `registerBuiltins()` in flags_validate.go          |
-| Core module          | `github.com/larsartmann/cmdguard/core` — the typed-flag engine      | Requires only cobra + samber/do + pflag (ADR-002); slim profile     |
+| Term                 | Definition                                                          | Context                                                                       |
+| -------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| CLI                  | A `CLI[T]` instance — the root application container                | Entry point for all cmdguard apps                                             |
+| Command              | A `Command[T,F]` — a typed subcommand with config T and flags F     | Building block for command trees                                              |
+| Config               | The root type parameter `T` on `CLI[T]` — typed application config  | Drives flag registration                                                      |
+| Flags                | The per-command type parameter `F` on `Command[T,F]`                | Typed flag struct with struct tags                                            |
+| FlagRegistry         | Holds parsed flag tags and type/validator registries                | Copy-on-write, per-CLI instance                                               |
+| FlagTag              | Parsed metadata from struct tags (`flag`, `default`, `help`, etc.)  | Drives flag registration and parsing                                          |
+| Scope                | DI container wrapping `samber/do/v2` injector                       | Manages service lifecycle                                                     |
+| Plugin               | Bundles custom type handlers + validators for one-step registration | Applied globally or per-instance                                              |
+| TypeHandler          | Interface for registering, parsing, and defaulting a flag type      | Extensible via `RegisterTypeHandler`                                          |
+| FlagValidator        | Named validation function applied to flag values                    | Registered via `RegisterValidator`                                            |
+| BranchingFlowContext | Tracks command execution path and branch state                      | Used by middleware and hooks                                                  |
+| CommandInfo          | Metadata struct passed to middleware (name, path, phase, hasRunE)   | Middleware context                                                            |
+| SilenceUsage         | Suppresses cobra's usage-on-error footgun                           | True by default                                                               |
+| CoverageStamp        | CI-generated SVG committed to the repo on every master push         | The live coverage number; hand-maintained copies only date-stamp it           |
+| ValidateRule         | One of the ten built-in validator names resolvable at parse time    | Registry source: `registerBuiltins()` in flags_validate.go                    |
+| Core module          | `github.com/larsartmann/cmdguard/core` — the typed-flag engine      | Requires only cobra + samber/do + pflag (ADR-002); slim profile               |
 | Wrapper module       | `github.com/larsartmann/cmdguard/v5` — the batteries-on profile     | Re-exports core via `compat_generated.go`; owns fang/go-output/koanf/auditlog |
-| Executor             | `func(ctx, cmd, ExecutorPlan) error` — the neutral execution seam   | Core dispatches through it; root plugs the fang executor in         |
-| ExecutorPlan          | Neutral per-run execution state (version, hints, silence, Bag)      | Wrapper-only state travels in `Bag map[any]any`                     |
-| DIExtension          | Opaque per-CLI slot (`any`) for wrapper-only plugin state           | Carries the audit-log plugin; `WithDIExtension` sets it             |
+| Executor             | `func(ctx, cmd, ExecutorPlan) error` — the neutral execution seam   | Core dispatches through it; root plugs the fang executor in                   |
+| ExecutorPlan         | Neutral per-run execution state (version, hints, silence, Bag)      | Wrapper-only state travels in `Bag map[any]any`                               |
+| DIExtension          | Opaque per-CLI slot (`any`) for wrapper-only plugin state           | Carries the audit-log plugin; `WithDIExtension` sets it                       |
 
 ## Entities
 
@@ -128,13 +128,13 @@ Service lifecycle and injection via samber/do/v2.
 
 Rendering command output in multiple formats.
 
-| Term         | Definition                                                            |
-| ------------ | --------------------------------------------------------------------- |
-| OutputFormat | Type-safe enum for output formats (table, json, yaml, markdown, etc.) |
-| OutputTable  | Render tabular data in the selected output format                     |
-| OutputResult | Render structured data in the selected output format                  |
-| AuditLog     | DI service invocation audit trail (11 export formats)                 |
-| Format drift test | Root test pinning core's static format enum to go-output's live registry | Extending one side means extending both, same change |
+| Term              | Definition                                                               |
+| ----------------- | ------------------------------------------------------------------------ |
+| OutputFormat      | Type-safe enum for output formats (table, json, yaml, markdown, etc.)    |
+| OutputTable       | Render tabular data in the selected output format                        |
+| OutputResult      | Render structured data in the selected output format                     |
+| AuditLog          | DI service invocation audit trail (11 export formats)                    |
+| Format drift test | Root test pinning core's static format enum to go-output's live registry |
 
 ### 5. Extension Points
 
