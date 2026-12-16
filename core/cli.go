@@ -176,6 +176,10 @@ type CLI[T any] struct {
 	configSetFields map[string]struct{}
 	// configFilePath is the file that was actually loaded, empty when none was.
 	configFilePath string
+	// flagErrorHook is the root FlagErrorFunc cmdguard installed at
+	// construction. The pre-Execute reconciliation recognizes it by code
+	// pointer, so it never wraps cmdguard's own hook a second time.
+	flagErrorHook func(*cobra.Command, error) error
 }
 
 // NewCLI creates a new CLI application with typed config.
@@ -330,6 +334,7 @@ func (cli *CLI[T]) initialize(defaults T) error {
 	}
 
 	cli.setupPersistentPreRun()
+	cli.setupFlagErrorHook()
 
 	// Snapshot the constructor state (defaults plus config-file overlay) so
 	// every Execute can start from it; parses mutate cli.config in place.
@@ -359,7 +364,7 @@ func (cli *CLI[T]) setupPersistentPreRun() {
 	cli.rootCmd.PersistentPreRunE = func(c *cobra.Command, _ []string) error {
 		err := registry.ParseFlags(c, cli.config)
 		if err != nil {
-			return fmt.Errorf("parsing global flags: %w", err)
+			return flagParseErrorf(err, "parsing global flags")
 		}
 
 		if !skipsFlagValidation(c.Name()) {
@@ -712,6 +717,8 @@ func (cli *CLI[T]) Execute(ctx context.Context) error {
 	}
 
 	cli.applyCleanupHooks() //nolint:contextcheck // hooks read c.Context() inside RunE, set only during execution
+
+	cli.reconcileFlagErrorHooks()
 
 	return cli.executeWithCobra(flowCtx)
 }

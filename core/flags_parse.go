@@ -8,12 +8,14 @@ import (
 	"github.com/spf13/pflag"
 )
 
-// ParseFlags populates a config struct from parsed flags.
+// ParseFlags populates a config struct from parsed flags. A failure wraps
+// ErrFlagParseFailed, so the fact table, the Hint line, and an exit-code
+// policy's flag class all reach it.
 func (r *FlagRegistry) ParseFlags(cmd *cobra.Command, cfg any) error {
 	for _, tag := range r.tags {
 		err := r.parseFlag(cmd, cfg, tag)
 		if err != nil {
-			return fmt.Errorf("parsing flags for command %q: %w", cmd.Use, err)
+			return flagParseErrorf(err, "parsing flags for command %q", cmd.Use)
 		}
 	}
 

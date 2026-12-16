@@ -4,7 +4,9 @@ import "errors"
 
 // Flag-related sentinel errors.
 var (
-	// ErrFlagParseFailed indicates flag parsing failed.
+	// ErrFlagParseFailed indicates flag parsing failed. It rides on every
+	// run-time parse failure, including cobra's own unknown-flag and
+	// missing-value errors, so a flag-class exit-code policy covers them.
 	ErrFlagParseFailed = errors.New("failed to parse flags")
 
 	// ErrInvalidFlagType indicates the flag type F is not a struct or pointer to struct.
