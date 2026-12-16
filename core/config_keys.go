@@ -384,9 +384,10 @@ func encodeConfigObject(obj map[string]json.RawMessage) json.RawMessage {
 			b.WriteByte(',')
 		}
 
-		// json.Marshal of a string cannot fail: invalid UTF-8 is replaced
-		// with the replacement character, which is still valid JSON.
-		quoted, _ := json.Marshal(key)
+		// json.Marshal of a string cannot fail: strings are always
+		// JSON-marshalable, and invalid UTF-8 is replaced with the
+		// replacement character, which is still valid JSON.
+		quoted, _ := json.Marshal(key) //nolint:errchkjson // string marshaling cannot fail
 
 		b.Write(quoted)
 		b.WriteByte(':')

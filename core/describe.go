@@ -12,14 +12,15 @@ import (
 	"github.com/spf13/pflag"
 )
 
-// descriptionSchemaVersion is the version of the JSON contract emitted by
+// DescriptionSchemaVersion is the version of the JSON contract emitted by
 // Describe and WriteDescription. Within a major version only additive changes
 // are allowed: new fields may appear, existing field names and meanings may
-// not change. Consumers (including AI agents) pin this value.
-// DescriptionSchemaVersion is the schema_version the describe contract and
-// the config-explain contract carry; exported because consumers match on it.
+// not change. Consumers (including AI agents) pin this value. The
+// config-explain contract carries the same value.
 const DescriptionSchemaVersion = descriptionSchemaVersion
 
+// descriptionSchemaVersion is the canonical value; the exported alias keeps
+// the unexported internal references readable.
 const descriptionSchemaVersion = "1"
 
 // flagMetadataAnnotation stores struct-tag metadata that pflag does not model

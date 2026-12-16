@@ -108,7 +108,10 @@ func TestExecute_ConfigFileDoesNotSatisfyRequired(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	cli, err := NewCLI("app", "App", requiredRoot{}, WithConfigFileLoader(&jsonFileLoader{path: configPath}, configPath))
+	cli, err := NewCLI(
+		"app", "App", requiredRoot{},
+		WithConfigFileLoader(&jsonFileLoader{path: configPath}, configPath),
+	)
 	testutil.AssertNoError(t, err)
 
 	cmd, err := NewCommand(

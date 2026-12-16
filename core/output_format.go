@@ -88,6 +88,7 @@ func AllOutputFormats() []OutputFormat {
 // OutputFormatNames returns the sorted format names, ready for help text.
 func OutputFormatNames() []string {
 	formats := AllOutputFormats()
+
 	names := make([]string, 0, len(formats))
 	for _, f := range formats {
 		names = append(names, string(f))
