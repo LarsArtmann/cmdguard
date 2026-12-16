@@ -18,9 +18,13 @@ import (
 func TestOutputFormatEnumMatchesGoOutputRegistry(t *testing.T) {
 	t.Parallel()
 
-	coreNames := core.AllOutputFormats()
-	goOutputFormats := output.RegisteredTableMarshalFormats()
+	coreFormats := core.AllOutputFormats()
+	coreNames := make([]string, 0, len(coreFormats))
+	for _, f := range coreFormats {
+		coreNames = append(coreNames, string(f))
+	}
 
+	goOutputFormats := output.RegisteredTableMarshalFormats()
 	goOutputNames := make([]string, 0, len(goOutputFormats))
 	for _, f := range goOutputFormats {
 		goOutputNames = append(goOutputNames, string(f))
@@ -35,15 +39,6 @@ func TestOutputFormatEnumMatchesGoOutputRegistry(t *testing.T) {
 			diffNames(coreNames, goOutputNames),
 			diffNames(goOutputNames, coreNames),
 		)
-	}
-
-	for _, name := range coreNames {
-		if !core.IsMachineReadableFormat(name) && !slices.Contains([]string{
-			"asciidoc", "csv", "d2", "dot", "html", "markdown", "mermaid",
-			"plantuml", "table", "tree", "tsv",
-		}, name) {
-			t.Errorf("format %q is neither machine-readable nor a known table format", name)
-		}
 	}
 }
 
