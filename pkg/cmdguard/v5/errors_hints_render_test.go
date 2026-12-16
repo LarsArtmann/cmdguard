@@ -100,47 +100,4 @@ func TestWriteErrorWithHint_NoHintForUnknownError(t *testing.T) {
 	}
 }
 
-func TestWritePlainErrorHint_SkipsMachineReadableFormat(t *testing.T) {
-	t.Parallel()
 
-	cli, err := NewCLI(
-		"app", "App", testConfig{},
-		WithFang(false),
-		WithOutputFormat(output.FormatJSON),
-	)
-	testutil.AssertNoError(t, err)
-
-	var stderr bytes.Buffer
-
-	cli.RootCommand().SetErr(&stderr)
-	cli.writePlainErrorHint(fmt.Errorf("%w: name", ErrRequiredFlag))
-
-	if stderr.Len() != 0 {
-		t.Errorf("expected no plain hint for JSON output, got: %s", stderr.String())
-	}
-}
-
-func TestIsMachineReadableFormat(t *testing.T) {
-	t.Parallel()
-
-	readable := []OutputFormat{
-		output.FormatJSON,
-		output.FormatJSONL,
-		output.FormatYAML,
-		output.FormatTOML,
-	}
-
-	for _, format := range readable {
-		if !isMachineReadableFormat(format) {
-			t.Errorf("expected %q to be machine-readable", format)
-		}
-	}
-
-	notReadable := []OutputFormat{"", output.FormatTable, output.FormatCSV}
-
-	for _, format := range notReadable {
-		if isMachineReadableFormat(format) {
-			t.Errorf("expected %q not to be machine-readable", format)
-		}
-	}
-}

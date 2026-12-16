@@ -16,6 +16,10 @@ import (
 // Describe and WriteDescription. Within a major version only additive changes
 // are allowed: new fields may appear, existing field names and meanings may
 // not change. Consumers (including AI agents) pin this value.
+// DescriptionSchemaVersion is the schema_version the describe contract and
+// the config-explain contract carry; exported because consumers match on it.
+const DescriptionSchemaVersion = descriptionSchemaVersion
+
 const descriptionSchemaVersion = "1"
 
 // flagMetadataAnnotation stores struct-tag metadata that pflag does not model
@@ -74,7 +78,7 @@ type CommandDescription struct {
 	Hidden     bool                 `json:"hidden,omitempty"`
 	Deprecated string               `json:"deprecated,omitempty"`
 	Flags      []FlagDescription    `json:"flags,omitempty"`
-	Commands   []CommandDescription `json:"commands,omitempty"`
+	Commands   []CommandDescription `json:"commands"`
 }
 
 // FlagDescription describes one accepted flag, including the struct-tag

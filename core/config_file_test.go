@@ -1,5 +1,5 @@
 //nolint:nlreturn // test file with many inline handler returns
-package v5
+package core
 
 import (
 	"errors"
@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"slices"
 	"testing"
+
 )
 
 // writeJSONConfigFile writes body as a JSON config file inside dir and returns the

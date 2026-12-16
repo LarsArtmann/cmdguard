@@ -133,7 +133,8 @@
           "usage": "Verbosity level; repeat for more",
           "inherited": true
         }
-      ]
+      ],
+      "commands": []
     },
     {
       "name": "describe",
@@ -185,7 +186,8 @@
           "usage": "Verbosity level; repeat for more",
           "inherited": true
         }
-      ]
+      ],
+      "commands": []
     },
     {
       "name": "remote",
@@ -289,7 +291,8 @@
               "usage": "Verbosity level; repeat for more",
               "inherited": true
             }
-          ]
+          ],
+          "commands": []
         }
       ]
     }

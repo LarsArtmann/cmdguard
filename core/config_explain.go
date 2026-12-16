@@ -19,6 +19,11 @@ import (
 // their logs match what `config explain` shows.
 const RedactedValue = "***"
 
+// ConfigExplainCommandName is the name of the hidden parent command that
+// groups the config explain subcommand; exported because the contract is
+// consumer-visible (a consumer-defined "config" command wins over it).
+const ConfigExplainCommandName = configExplainCommandName
+
 // configExplainCommandName is the parent command that groups config
 // introspection. A consumer-defined command with this name wins.
 const configExplainCommandName = "config"

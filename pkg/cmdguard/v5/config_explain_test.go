@@ -200,7 +200,7 @@ func TestConfigExplainCommand_YieldsToConsumerCommand(t *testing.T) {
 	consumerRan := false
 
 	own, err := NewCommand(
-		configExplainCommandName,
+		ConfigExplainCommandName,
 		NoFlags{},
 		func(_ context.Context, _ *explainFixtureConfig, _ NoFlags) error {
 			consumerRan = true
@@ -233,7 +233,7 @@ func TestConfigExplainCommand_JSONOutput(t *testing.T) {
 
 	err = json.Unmarshal([]byte(buf.String()), &explanation)
 	testutil.AssertNoError(t, err)
-	testutil.AssertFieldEqString(t, explanation.SchemaVersion, descriptionSchemaVersion, "schema version")
+	testutil.AssertFieldEqString(t, explanation.SchemaVersion, DescriptionSchemaVersion, "schema version")
 	testutil.AssertBoolTrue(t, len(explanation.Flags) > 0, "flags present")
 
 	flags := resolvedByName(explanation)

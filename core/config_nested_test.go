@@ -1,4 +1,4 @@
-package v5
+package core
 
 import (
 	"context"

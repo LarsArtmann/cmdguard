@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	core "github.com/larsartmann/cmdguard/core"
 	output "github.com/larsartmann/go-output"
 
 	"github.com/larsartmann/cmdguard/v5/pkg/testutil"
@@ -23,7 +24,7 @@ func TestWithOutputFormat(t *testing.T) {
 		testutil.AssertNoError(t, err)
 
 		format := cli.OutputFormat()
-		testutil.AssertEqual(t, output.FormatTable, format)
+		testutil.AssertEqual(t, core.FormatTable, format)
 	})
 
 	t.Run("default_format_from_option", func(t *testing.T) {
@@ -36,7 +37,7 @@ func TestWithOutputFormat(t *testing.T) {
 		testutil.AssertNoError(t, err)
 
 		format := cli.OutputFormat()
-		testutil.AssertEqual(t, output.FormatJSON, format)
+		testutil.AssertEqual(t, core.FormatJSON, format)
 	})
 
 	t.Run("set_format_at_runtime", func(t *testing.T) {
@@ -48,10 +49,10 @@ func TestWithOutputFormat(t *testing.T) {
 		)
 		testutil.AssertNoError(t, err)
 
-		cli.SetOutputFormat(output.FormatCSV)
+		cli.SetOutputFormat(core.FormatCSV)
 
 		format := cli.OutputFormat()
-		testutil.AssertEqual(t, output.FormatCSV, format)
+		testutil.AssertEqual(t, core.FormatCSV, format)
 	})
 
 	t.Run("output_flag_parsed_from_args", func(t *testing.T) {

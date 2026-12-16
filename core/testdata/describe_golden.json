@@ -168,7 +168,8 @@
               "usage": "Verbosity level; repeat for more",
               "inherited": true
             }
-          ]
+          ],
+          "commands": []
         },
         {
           "name": "fish",
@@ -226,7 +227,8 @@
               "usage": "Verbosity level; repeat for more",
               "inherited": true
             }
-          ]
+          ],
+          "commands": []
         },
         {
           "name": "powershell",
@@ -284,7 +286,8 @@
               "usage": "Verbosity level; repeat for more",
               "inherited": true
             }
-          ]
+          ],
+          "commands": []
         },
         {
           "name": "zsh",
@@ -342,7 +345,8 @@
               "usage": "Verbosity level; repeat for more",
               "inherited": true
             }
-          ]
+          ],
+          "commands": []
         }
       ]
     },
@@ -419,7 +423,8 @@
           "usage": "Verbosity level; repeat for more",
           "inherited": true
         }
-      ]
+      ],
+      "commands": []
     },
     {
       "name": "describe",
@@ -473,7 +478,8 @@
           "usage": "Verbosity level; repeat for more",
           "inherited": true
         }
-      ]
+      ],
+      "commands": []
     },
     {
       "name": "doctor",
@@ -526,7 +532,8 @@
           "usage": "Verbosity level; repeat for more",
           "inherited": true
         }
-      ]
+      ],
+      "commands": []
     },
     {
       "name": "remote",
@@ -630,7 +637,8 @@
               "usage": "Verbosity level; repeat for more",
               "inherited": true
             }
-          ]
+          ],
+          "commands": []
         }
       ]
     },
@@ -685,7 +693,8 @@
           "usage": "Verbosity level; repeat for more",
           "inherited": true
         }
-      ]
+      ],
+      "commands": []
     }
   ]
 }

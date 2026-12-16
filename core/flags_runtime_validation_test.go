@@ -1,4 +1,4 @@
-package v5
+package core
 
 import (
 	"context"
@@ -108,7 +108,7 @@ func TestExecute_ConfigFileDoesNotSatisfyRequired(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	cli, err := NewCLI("app", "App", requiredRoot{}, WithConfigFile(configPath))
+	cli, err := NewCLI("app", "App", requiredRoot{}, WithConfigFileLoader(&jsonFileLoader{path: configPath}, configPath))
 	testutil.AssertNoError(t, err)
 
 	cmd, err := NewCommand(
@@ -156,4 +156,19 @@ func TestExecute_RequiredFlagEnforced(t *testing.T) {
 	if !errors.Is(err, ErrRequiredFlag) {
 		t.Fatalf("expected ErrRequiredFlag, got: %v", err)
 	}
+}
+
+// jsonFileLoader loads one JSON config file — a minimal stand-in for the root
+// module's multi-format koanf loader in core-side tests.
+type jsonFileLoader struct {
+	path string
+}
+
+func (l *jsonFileLoader) Load(_ []byte, cfg any) ([]string, error) {
+	data, err := os.ReadFile(l.path)
+	if err != nil {
+		return nil, err
+	}
+
+	return loadConfigFromJSON(data, cfg)
 }
