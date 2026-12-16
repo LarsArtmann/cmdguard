@@ -19,6 +19,9 @@ nix develop
 # Run tests (all packages, with race detection)
 go test ./... -count=1 -timeout 120s -race
 
+# Core module (dependency-slim engine, own go.mod — see ADR-002)
+(cd core && go test ./... -count=1 -timeout 120s -race)
+
 # Build all
 go build ./...
 
