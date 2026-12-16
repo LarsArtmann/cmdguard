@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	v5 "github.com/larsartmann/cmdguard/v5/pkg/cmdguard/v5"
+	core "github.com/larsartmann/cmdguard/core"
 )
 
 type precedenceConfig struct {
@@ -44,7 +44,6 @@ func TestConfigFileNestedStructs(t *testing.T) {
 	cli, err := v5.NewCLI(
 		"app", "My app", nestedConfigRoot{},
 		v5.WithConfigFile(configPath),
-		v5.WithFang(false),
 	)
 	if err != nil {
 		t.Fatal(err)

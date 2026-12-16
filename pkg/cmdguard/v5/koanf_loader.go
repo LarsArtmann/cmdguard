@@ -1,19 +1,49 @@
 package v5
 
 import (
-	"encoding/json/jsontext"
-	"encoding/json/v2"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 
 	koanfjson "github.com/knadh/koanf/parsers/json"
 	"github.com/knadh/koanf/parsers/toml"
 	"github.com/knadh/koanf/parsers/yaml"
 	"github.com/knadh/koanf/v2"
+	core "github.com/larsartmann/cmdguard/core"
 )
+
+// The root package keeps a local copy of expandConfigPath (core owns the
+// canonical one but keeps it unexported); the loader module boundary cannot
+// reach unexported identifiers.
+
+// cachedHomeDir caches the user's home directory for the process lifetime.
+//
+//nolint:gochecknoglobals // Process-lifetime cache, idiomatic sync.OnceValue usage
+var cachedHomeDir = sync.OnceValue(func() string {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return ""
+	}
+
+	return home
+})
+
+// expandConfigPath expands environment variables and the leading ~ in a path.
+func expandConfigPath(path string) string {
+	path = os.ExpandEnv(path)
+
+	if strings.HasPrefix(path, "~/") {
+		if home := cachedHomeDir(); home != "" {
+			path = filepath.Join(home, path[2:])
+		}
+	}
+
+	return path
+}
+
 
 // KoanfLoader implements [ConfigFileLoader] using koanf for multi-format config
 // parsing. It supports YAML, TOML, and JSON files with automatic format detection
@@ -21,10 +51,9 @@ import (
 //
 // KoanfLoader reads its own files from configured paths — the [ConfigFileLoader.Load]
 // data parameter is ignored. Internally, koanf parses the file into its native map
-// representation, marshals it to JSON, then reuses the same JSON processing path
-// as the rest of the config system: [collectKeysRecursive] for key detection,
-// [FilterSetFields] for set-field tracking, and json.Unmarshal with
-// MatchCaseInsensitiveNames for case-insensitive struct population.
+// representation, marshals it to JSON, then hands the bytes to core's shared
+// config pipeline ([core.LoadConfigJSON]) for key normalization, set-field
+// tracking, and struct population.
 //
 // Usage:
 //
@@ -65,7 +94,7 @@ func (l *KoanfLoader) SetStrictKeys(enabled bool) {
 
 // LoadedPath returns the path of the file that was actually loaded, or an
 // empty string when no file was found. It lets callers report which file won
-// the search order instead of guessing.
+// the search order instead of guessing. Satisfies core.LoadedPathReporter.
 func (l *KoanfLoader) LoadedPath() string {
 	return l.loadedPath
 }
@@ -106,11 +135,12 @@ func (l *KoanfLoader) Load(_ []byte, cfg any) ([]string, error) {
 			return nil, fmt.Errorf("%w: converting %q to JSON: %w", ErrConfigFileParse, expanded, err)
 		}
 
-		setFields, err := loadConfigFromJSONWithOptions(
-			jsonBytes,
-			cfg,
-			configLoadOptions{rejectUnknownKeys: l.strictKeys},
-		)
+		load := core.LoadConfigJSON
+		if l.strictKeys {
+			load = core.LoadConfigJSONStrict
+		}
+
+		setFields, err := load(jsonBytes, cfg)
 		if err != nil {
 			return nil, fmt.Errorf("%q: %w", expanded, err)
 		}
@@ -154,75 +184,6 @@ func koanfParserForPath(path string) koanf.Parser {
 	}
 }
 
-// configLoadOptions controls how a config file's JSON is interpreted.
-type configLoadOptions struct {
-	// rejectUnknownKeys fails the load when the file contains a key that no
-	// field of the config struct accepts, instead of ignoring it.
-	rejectUnknownKeys bool
-}
-
-// loadConfigFromJSON parses JSON bytes into cfg, accepting every recognized key
-// spelling and ignoring keys nothing accepts.
-func loadConfigFromJSON(data []byte, cfg any) ([]string, error) {
-	return loadConfigFromJSONWithOptions(data, cfg, configLoadOptions{})
-}
-
-// loadConfigFromJSONWithOptions parses JSON bytes into cfg. It is the shared
-// processing path used by KoanfLoader (after converting YAML/TOML to JSON via
-// koanf) and by any custom loader that produces JSON bytes.
-//
-// Keys are normalized to the config struct's canonical spelling before
-// unmarshalling, so the flag name, the json tag name, and the Go field name all
-// address the same setting. Without that step the track of which fields the file
-// set depended on the user spelling the key exactly like the flag tag, while
-// decoding depended on it matching the field name.
-func loadConfigFromJSONWithOptions(
-	data []byte,
-	cfg any,
-	opts configLoadOptions,
-) ([]string, error) {
-	var raw map[string]jsontext.Value
-
-	err := json.Unmarshal(data, &raw)
-	if err != nil {
-		return nil, fmt.Errorf("%w: %w", ErrConfigFileParse, err)
-	}
-
-	tags, err := ParseFlagTags(cfg)
-	if err != nil {
-		return nil, fmt.Errorf("%w: parsing flag tags: %w", ErrConfigFileParse, err)
-	}
-
-	normalized, unknown, err := normalizeConfigKeys(raw, cfg)
-	if err != nil {
-		return nil, fmt.Errorf("%w: %w", ErrConfigFileParse, err)
-	}
-
-	if opts.rejectUnknownKeys && len(unknown) > 0 {
-		return nil, unknownConfigKeyError(unknown)
-	}
-
-	payload := data
-	presentSource := raw
-
-	if normalized != nil {
-		payload = normalized
-
-		var normalizedRaw map[string]jsontext.Value
-		if json.Unmarshal(normalized, &normalizedRaw) == nil {
-			presentSource = normalizedRaw
-		}
-	}
-
-	present := make(map[string]bool, len(raw))
-	collectKeysRecursive(presentSource, present)
-
-	setFields := FilterSetFields(tags, present)
-
-	err = json.Unmarshal(payload, cfg, json.MatchCaseInsensitiveNames(true))
-	if err != nil {
-		return nil, fmt.Errorf("%w: %w", ErrConfigFileParse, err)
-	}
-
-	return setFields, nil
-}
+// Load dispatches to core's shared config pipeline: key normalization,
+// set-field detection, and struct population all live in the core module;
+// this loader only reads files and converts formats.

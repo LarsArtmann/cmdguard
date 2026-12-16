@@ -31,7 +31,7 @@ func newDoctorCLI(
 func newDoctorCLIOpts(t *testing.T, configPath string) []CLIOption {
 	t.Helper()
 
-	cliOpts := []CLIOption{WithFang(false), WithoutStrictConfigKeys()}
+	cliOpts := []CLIOption{WithoutStrictConfigKeys()}
 	if configPath != "" {
 		cliOpts = append(cliOpts, WithConfigFile(configPath))
 	}
@@ -110,7 +110,6 @@ func TestDoctor_MissingConfigFileFailsThePathCheck(t *testing.T) {
 		"app",
 		"app",
 		strictFixtureConfig{},
-		WithFang(false),
 		WithConfigFile("/nonexistent/cmdguard-doctor-test/config.yaml"),
 	)
 	testutil.AssertNoError(t, err)
@@ -179,7 +178,6 @@ func TestDoctor_SchemaValidatorIsSkippedWithoutAConfigFile(t *testing.T) {
 		"app",
 		"app",
 		strictFixtureConfig{},
-		WithFang(false),
 		WithConfigFile("/nonexistent/cmdguard-doctor-test/config.yaml"),
 	)
 	testutil.AssertNoError(t, err)

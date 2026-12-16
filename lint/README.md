@@ -26,6 +26,8 @@ package depends only on go-finding and go-linter-sdk.
 | CG006 | warning  | execute error reprinted    | the error returned by cli.Execute is already displayed by cmdguard; re-printing it double-reports the failure                                                         |
 | CG007 | warning  | missing short description  | a command without WithShort renders as a blank line in --help: it is invisible in command lists and fails WithStrictValidation                                        |
 | CG008 | warning  | missing CLI version        | NewCLI without WithCLIVersion ships a binary that cannot identify its build or answer --version                                                                       |
+| CG011 | warning  | output battery not adopted | NewCLI without WithOutputFormat while a command handler hand-rolls output: no -o/--output flag, none of the go-output formats, and no JSON error envelope             |
+| CG012 | warning  | hand-rolled command output | a command handler writes raw json/fmt/encoder output instead of rendering through the output battery (OutputResult/OutputTable or go-output)                          |
 | CG010 | warning  | hardcoded os.Exit          | os.Exit with a literal code bypasses cmdguard's exit-code contract, cannot be asserted through ExecuteToExit, and a value above 255 silently becomes a different code |
 
 <!-- END RULES TABLE -->
@@ -103,6 +105,20 @@ Name tracing (CG003, CG004, CG006) ignores the declared type. Untraced forms:
 
 Workaround: keep the constructor call as the direct value of the declaration:
 `var cli, err = pkg.NewCLI(...)` at package level or `cli, err := pkg.NewCLI(...)` in a function.
+
+Handler tracing (CG011, CG012) follows same-package calls by name from the
+handler func literal, transitively. A hand-rolled write in any of these shapes
+stays invisible:
+
+- Named handlers: `v5.NewCommand("x", flags{}, runHandler)` passes an
+  identifier, not a func literal.
+- Builder-API handlers: `v5.Add(b, "x", flags, func(...) {...})`.
+- Methods (`s.write(r)`) and writers held in struct fields.
+- Dot imports: a bare selector cannot be attributed to an import.
+
+CG011 also stays silent when the NewCLI call lives in a different package than
+the handlers (cross-package command wiring is not traced), and when the
+constructor passes its options through a spread (`opts...`).
 
 ## Suppressions
 

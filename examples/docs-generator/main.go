@@ -6,6 +6,9 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strconv"
+
+	output "github.com/larsartmann/go-output"
 
 	v5 "github.com/larsartmann/cmdguard/v5/pkg/cmdguard/v5"
 	"github.com/larsartmann/cmdguard/v5/pkg/version"
@@ -38,8 +41,8 @@ func newContractCLI() (*v5.CLI[config], error) {
 		"deploy",
 		deployFlags{},
 		func(_ context.Context, _ *config, flags deployFlags) error {
-			fmt.Printf("Deploying to %s (dry-run: %v)\n", flags.Environment, flags.DryRun)
-			return nil
+			return v5.OutputTable(output.FormatTable, []string{"Action", "Environment", "Dry-run"},
+				[][]string{{"deploy", flags.Environment, strconv.FormatBool(flags.DryRun)}})
 		},
 		v5.WithShort("Deploy the application"),
 		v5.WithLong("Deploy the application to a target environment with optional dry-run mode."),
@@ -53,8 +56,7 @@ func newContractCLI() (*v5.CLI[config], error) {
 		"status",
 		v5.NoFlags{},
 		func(_ context.Context, _ *config, _ v5.NoFlags) error {
-			fmt.Println("All systems operational")
-			return nil
+			return v5.OutputTable(output.FormatTable, []string{"Status"}, [][]string{{"All systems operational"}})
 		},
 		v5.WithShort("Show deployment status"),
 		v5.WithExample("docs-generator status"),

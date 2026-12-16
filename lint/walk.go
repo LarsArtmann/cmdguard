@@ -75,6 +75,10 @@ type project struct {
 	// crossFile unions package-level identifier facts per directory group
 	// (see crossfile.go); built once in analyze so every rule shares it.
 	crossFile map[string]*crossFileIndex
+	// handlerReach maps each prod directory group to the write-signal call
+	// sites its command handlers reach (see buildHandlerReachIndex); built
+	// once in analyze so CG011 and CG012 share one reachability pass.
+	handlerReach map[string][]writeSite
 }
 
 // analyzeCache memoizes analyze results per absolute directory so the six
@@ -118,6 +122,7 @@ func analyze(_ context.Context, dir string) (*project, error) {
 		importsCmdguard: false,
 		skipped:         nil,
 		crossFile:       nil,
+		handlerReach:    nil,
 	}
 
 	fset := token.NewFileSet()
@@ -166,6 +171,7 @@ func analyze(_ context.Context, dir string) (*project, error) {
 	}
 
 	proj.crossFile = buildCrossFileIndex(proj.files)
+	proj.handlerReach = buildHandlerReachIndex(proj.files)
 
 	analyzeCacheMu.Lock()
 	analyzeCache[root] = proj

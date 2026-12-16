@@ -11,6 +11,9 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strconv"
+
+	output "github.com/larsartmann/go-output"
 
 	v5 "github.com/larsartmann/cmdguard/v5/pkg/cmdguard/v5"
 	"github.com/larsartmann/cmdguard/v5/pkg/version"
@@ -46,10 +49,10 @@ func main() {
 		"greet",
 		v5.NoFlags{},
 		func(_ context.Context, cfg *config, _ v5.NoFlags) error {
-			fmt.Printf("greeting with log level %s, database %s:%d\n",
-				cfg.LogLevel, cfg.Database.Host, cfg.Database.Port)
-
-			return nil
+			return v5.OutputTable(output.FormatTable, []string{"Setting", "Value"}, [][]string{
+				{"log-level", cfg.LogLevel},
+				{"database", cfg.Database.Host + ":" + strconv.Itoa(cfg.Database.Port)},
+			})
 		},
 		v5.WithShort("Greet using the resolved configuration"),
 	)

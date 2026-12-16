@@ -51,7 +51,7 @@ func TestBuildApp_Composition(t *testing.T) {
 		t.Fatalf("buildApp: %v", err)
 	}
 
-	if cli.AuditLog() == nil {
+	if v5.AuditLog(cli) == nil {
 		t.Error("expected audit log plugin to be wired")
 	}
 

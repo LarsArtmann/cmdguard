@@ -28,7 +28,7 @@ func applySuppressions(proj *project, findings []finding.Finding) []finding.Find
 		return nil
 	}
 
-	directives := map[string]map[int]string{} // relPath -> line -> ruleID
+	directives := map[string]map[int]map[string]bool{} // relPath -> line -> ruleIDs
 
 	for i := range proj.files {
 		file := &proj.files[i]
@@ -40,13 +40,20 @@ func applySuppressions(proj *project, findings []finding.Finding) []finding.Find
 			}
 
 			if directives[file.relPath] == nil {
-				directives[file.relPath] = map[int]string{}
+				directives[file.relPath] = map[int]map[string]bool{}
 			}
 
-			// Directive applies to its own line (0-based index) and the line
-			// below it.
-			directives[file.relPath][lineIdx+1] = ruleID
-			directives[file.relPath][lineIdx+2] = ruleID
+			// A directive applies to its own line (0-based index) and the line
+			// below it, and directives stack: a trailing directive on a line
+			// that also carries a finding for a rule suppressed by the
+			// directive above must not erase that rule (last-write-wins would).
+			for _, covered := range []int{lineIdx + 1, lineIdx + 2} {
+				if directives[file.relPath][covered] == nil {
+					directives[file.relPath][covered] = map[string]bool{}
+				}
+
+				directives[file.relPath][covered][ruleID] = true
+			}
 		}
 	}
 
@@ -59,8 +66,7 @@ func applySuppressions(proj *project, findings []finding.Finding) []finding.Find
 			continue
 		}
 
-		ruleID, active := directives[string(candidate.Position.File)][candidate.Position.Line]
-		if active && ruleID == string(candidate.Rule) {
+		if directives[string(candidate.Position.File)][candidate.Position.Line][string(candidate.Rule)] {
 			continue
 		}
 

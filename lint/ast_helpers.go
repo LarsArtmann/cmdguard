@@ -3,6 +3,7 @@ package lint
 import (
 	"go/ast"
 	"go/token"
+	"strings"
 )
 
 // selectorExprOf returns the selector expression naming the called
@@ -347,4 +348,253 @@ func condIsErrNotNil(cond ast.Expr) (string, bool) {
 	}
 
 	return "", false
+}
+
+// importPathOf resolves a selector's receiver identifier to its import path
+// in this file, or "" when the receiver is not a package name (a variable,
+// a nested selector, or an unresolvable alias). Dot imports resolve to ""
+// here: a bare selector cannot be attributed to them, which is the same
+// documented blindness class the cross-file tracing already carries.
+func (f *sourceFile) importPathOf(sel *ast.SelectorExpr) string {
+	if sel == nil || sel.X == nil {
+		return ""
+	}
+
+	ident, ok := sel.X.(*ast.Ident)
+	if !ok {
+		return ""
+	}
+
+	return f.imports[ident.Name]
+}
+
+// jsonImportPaths are the stdlib json packages whose writer-bound calls are
+// write signals. encoding/json/v2 is the GOEXPERIMENT=jsonv2 package cmdguard
+// consumers (crm) use for one-line receipts.
+var jsonImportPaths = map[string]bool{ //nolint:gochecknoglobals // static table of stdlib paths
+	"encoding/json":    true,
+	"encoding/json/v2": true,
+}
+
+// isStderrOrDiscardTarget reports whether expr is the os.Stderr selector or
+// the io.Discard selector: targets whose writes are not command output (the
+// construction-error channel and the drain sink).
+func (f *sourceFile) isStderrOrDiscardTarget(expr ast.Expr) bool {
+	sel, ok := expr.(*ast.SelectorExpr)
+	if !ok || sel.Sel == nil {
+		return false
+	}
+
+	switch sel.Sel.Name {
+	case "Stderr":
+		return f.importPathOf(sel) == "os"
+	case "Discard":
+		return f.importPathOf(sel) == "io"
+	default:
+		return false
+	}
+}
+
+// writeSignalOf classifies call as a command-output write signal and names
+// the signal family for the finding message, or "" when the call is none:
+//
+//   - fmt.Print/Printf/Println (stdout implicit) and fmt.Fprint* whose first
+//     argument is a writer (os.Stderr and io.Discard targets are excluded);
+//   - json.MarshalWrite / json.NewEncoder (encoding/json or encoding/json/v2);
+//   - a yaml/xml/gob NewEncoder or text/tabwriter.NewWriter;
+//   - a raw w.Write(...) relay (CG012's response-body shape) with the same
+//     stderr/discard receiver exclusions;
+//   - io.Copy(dst, ...) with a non-excluded destination.
+//
+// Detection is name-based on resolved imports (aliases honored): the same
+// dataflow-lite precision as the rest of this linter.
+func writeSignalOf(file *sourceFile, call *ast.CallExpr) string {
+	if call == nil || call.Fun == nil {
+		return ""
+	}
+
+	sel := selectorExprOf(call)
+	if sel == nil || sel.Sel == nil {
+		return ""
+	}
+
+	switch sel.Sel.Name {
+	case "Print", "Printf", "Println", "Fprint", "Fprintf", "Fprintln":
+		return fmtPrintSignal(file, sel, call)
+
+	case "MarshalWrite", "NewEncoder":
+		return encodeSignal(file, sel)
+
+	case "NewWriter":
+		if file.importPathOf(sel) == "text/tabwriter" {
+			return "tabwriter.NewWriter"
+		}
+
+		return ""
+
+	case "Copy":
+		return ioCopySignal(file, sel, call)
+
+	case "Write":
+		return rawWriteSignal(file, sel)
+
+	default:
+		return ""
+	}
+}
+
+// fmtPrintSignal resolves the fmt print family: Print* writes to stdout
+// implicitly; Fprint* writes through its first argument, which must not be
+// os.Stderr or io.Discard.
+func fmtPrintSignal(file *sourceFile, sel *ast.SelectorExpr, call *ast.CallExpr) string {
+	if file.importPathOf(sel) != "fmt" {
+		return ""
+	}
+
+	if strings.HasPrefix(sel.Sel.Name, "F") && len(call.Args) > 0 && file.isStderrOrDiscardTarget(call.Args[0]) {
+		return ""
+	}
+
+	return "fmt." + sel.Sel.Name
+}
+
+// encodeSignal resolves the MarshalWrite/NewEncoder family: the stdlib json
+// packages (v1 and the jsonv2 experiment) plus the yaml/xml/gob encoders'
+// NewEncoder forms.
+func encodeSignal(file *sourceFile, sel *ast.SelectorExpr) string {
+	path := file.importPathOf(sel)
+
+	if jsonImportPaths[path] {
+		return "json." + sel.Sel.Name
+	}
+
+	if sel.Sel.Name == "NewEncoder" && isEncoderImportPath(path) {
+		return basePackageOf(path) + ".NewEncoder"
+	}
+
+	return ""
+}
+
+// ioCopySignal resolves io.Copy: a relay whose destination is a real output
+// writer (os.Stderr and io.Discard destinations are not command output).
+func ioCopySignal(file *sourceFile, sel *ast.SelectorExpr, call *ast.CallExpr) string {
+	if file.importPathOf(sel) != "io" {
+		return ""
+	}
+
+	if len(call.Args) > 0 && file.isStderrOrDiscardTarget(call.Args[0]) {
+		return ""
+	}
+
+	return "io.Copy"
+}
+
+// rawWriteSignal resolves a raw w.Write(...) relay: any method call named
+// Write on a non-package receiver, except the os.Stderr/io.Discard targets.
+func rawWriteSignal(file *sourceFile, sel *ast.SelectorExpr) string {
+	if file.importPathOf(sel) != "" || file.isStderrOrDiscardTarget(sel.X) {
+		return ""
+	}
+
+	return "write"
+}
+
+// isEncoderImportPath reports whether an import path is a serialization
+// encoder package whose NewEncoder writes to a writer: encoding/xml,
+// encoding/gob, and the yaml packages (gopkg.in/yaml.vN, goccy/go-yaml).
+func isEncoderImportPath(path string) bool {
+	switch path {
+	case "encoding/xml", "encoding/gob":
+		return true
+	}
+
+	return basePackageOf(path) == "yaml"
+}
+
+// basePackageOf returns an import path's package name with a trailing
+// major-version dot suffix stripped (gopkg.in/yaml.v2 -> yaml), falling back
+// to the known-table/last-segment guess for everything else.
+func basePackageOf(path string) string {
+	last := path[strings.LastIndex(path, "/")+1:]
+
+	if dot := strings.LastIndex(last, ".v"); dot > 0 && isMajorSegment(last[dot+1:]) {
+		last = last[:dot]
+	}
+
+	return last
+}
+
+// batteryRenderNames are the render entry points that count as adopting the
+// output battery: cmdguard's OutputResult/OutputTable and go-output's render
+// functions. Name-based on purpose: a consumer wrapper that delegates to one
+// of these renders through the battery too.
+var batteryRenderNames = map[string]bool{ //nolint:gochecknoglobals // static name table
+	"OutputResult":  true,
+	"OutputTable":   true,
+	"RenderUnknown": true,
+	"RenderTable":   true,
+	"WriteRendered": true,
+}
+
+// isBatteryRenderCall reports whether call renders through the output battery.
+func isBatteryRenderCall(call *ast.CallExpr) bool {
+	if call == nil {
+		return false
+	}
+
+	sel := selectorExprOf(call)
+	if sel == nil || sel.Sel == nil {
+		return false
+	}
+
+	return batteryRenderNames[sel.Sel.Name]
+}
+
+// bodyHasBatteryRender reports whether body contains at least one output
+// battery render call. A function that renders through the battery is exempt
+// from CG012: its raw writes there are the battery's own plumbing or a
+// deliberate mix, not a bypass.
+func bodyHasBatteryRender(body ast.Node) bool {
+	found := false
+
+	ast.Inspect(body, func(n ast.Node) bool {
+		if found {
+			return false
+		}
+
+		call, ok := n.(*ast.CallExpr)
+		if !ok {
+			return true
+		}
+
+		found = isBatteryRenderCall(call)
+
+		return !found
+	})
+
+	return found
+}
+
+// bareIdentCalls returns the names of same-package functions called in body:
+// call expressions whose function expression is a bare identifier. Method
+// calls (x.f()) and package calls (pkg.f()) are not same-package calls by
+// name and stay untraced — the documented CG012 limitation class shared with
+// methods and struct-field writers.
+func bareIdentCalls(body ast.Node) []string {
+	var names []string
+
+	ast.Inspect(body, func(n ast.Node) bool {
+		call, ok := n.(*ast.CallExpr)
+		if !ok {
+			return true
+		}
+
+		if ident, ok := call.Fun.(*ast.Ident); ok {
+			names = append(names, ident.Name)
+		}
+
+		return true
+	})
+
+	return names
 }

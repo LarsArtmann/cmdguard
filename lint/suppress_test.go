@@ -133,3 +133,37 @@ func TestApplySuppressionsKeepsUnpositionedFindings(t *testing.T) {
 		t.Fatalf("expected unpositioned finding kept, got %d", len(kept))
 	}
 }
+
+func TestSuppressionDirectivesStackOnOneLine(t *testing.T) {
+	t.Parallel()
+
+	// Two rules finding the same line: the directive above covers CG008, the
+	// trailing directive covers CG011 — neither erases the other (the
+	// migration roundtrip fixture carries exactly this stack).
+	findings := detectOn(t, map[string]string{
+		"main.go": `package main
+
+import (
+	v5 "github.com/larsartmann/cmdguard/v5/pkg/cmdguard/v5"
+)
+
+type Config struct{}
+
+func build() error {
+	//cmdguard-lint:ignore CG008 migration roundtrip fixture: version wiring is out of scope
+	cli, err := v5.NewCLI("app", "App", Config{}) //cmdguard-lint:ignore CG011 fixture: output wiring is out of scope
+	_, _ = cli, err
+
+	return nil
+}
+`,
+	})
+
+	if hasRuleInFile(findings, RuleMissingVersion, "main.go") {
+		t.Fatalf("expected CG008 suppressed alongside CG011: %v", summarize(findings))
+	}
+
+	if hasRuleInFile(findings, RuleOutputBatteryNotAdopted, "main.go") {
+		t.Fatalf("expected CG011 suppressed alongside CG008: %v", summarize(findings))
+	}
+}

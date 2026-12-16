@@ -168,7 +168,7 @@ func buildApp(rec *flightrecorder.Recorder) (*v5.CLI[AppConfig], error) {
 // captured. AUDIT_LOG_FORMAT selects the export format: html, json, ndjson,
 // csv, tsv, mermaid, dot, d2, plantuml, tree, or htmltree (default: html).
 func exportAuditLog(cli *v5.CLI[AppConfig]) {
-	plugin := cli.AuditLog()
+	plugin := v5.AuditLog(cli)
 	if plugin == nil || plugin.EventsCount() == 0 {
 		return
 	}

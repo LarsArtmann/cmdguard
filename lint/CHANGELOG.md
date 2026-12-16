@@ -10,7 +10,42 @@ Dates are in YYYY-MM-DD format (ISO 8601).
 
 ### Added
 
-- Nothing yet.
+- **CG011 `output battery not adopted`** (warning): fires at a `NewCLI`/`NewApp`
+  call that passes no `WithOutputFormat` while a command handler reaches a
+  hand-rolled write — the crm shape (14 commands, stdlib `encoding/json/v2`
+  receipts, no `-o` flag, no go-output formats, no JSON error envelope). The
+  write evidence must be reachable from a handler func literal through
+  same-package calls by name, so a consumer that prints outside its commands
+  (log setup, LSP transports, tool-protocol output) while its commands render
+  nothing stays unflagged. Skips spread option arguments and accepts either
+  option spelling (`WithOutputFormat`, `WithOutputFormatName`).
+- **CG012 `hand-rolled command output`** (warning): fires at each hand-rolled
+  write site reachable from a `NewCommand`/`NewParentCommand` handler func
+  literal — `fmt.Print*`/`fmt.Fprint*`, `json.MarshalWrite`/`json.NewEncoder`
+  (stdlib `encoding/json` and `encoding/json/v2`), yaml/xml/gob encoders,
+  `text/tabwriter.NewWriter`, raw `w.Write(...)` relays and `io.Copy` of a
+  response body. Writes to `os.Stderr` and `io.Discard` are exempt (the
+  construction-error channel and the drain sink), and a function that renders
+  through the output battery (`OutputResult`/`OutputTable` or go-output's
+  `RenderUnknown`/`RenderTable`/`WriteRendered`) contributes none of its
+  sites — CG011 alone is silenced by a cosmetic `WithOutputFormat`; CG012
+  keeps the conversion honest after the opt-in. False-positive budget: 0 on
+  the negative corpora (cmdguard itself, examples/taskctl, erraudit,
+  go-structure-linter, branching-flow).
+- Handler reachability machinery shared by both rules: a per-directory-group
+  call graph over package-level functions reached by bare-identifier calls
+  from handler literals (cross-file hops traced, the CG003/CG004/CG006 name
+  tracing discipline applied to call graphs). Built once in `analyze` and
+  cached with the rest of the analysis.
+
+### Fixed
+
+- **Suppression directives stack on one line.** The per-line directive map was
+  last-write-wins, so a trailing `//cmdguard-lint:ignore CG011 ...` on a line
+  that also carries a finding suppressed by the directive directly above (the
+  migration roundtrip fixture's CG008) erased that rule's suppression. The
+  line map now holds a set of rule IDs; covered by
+  `TestSuppressionDirectivesStackOnOneLine`.
 
 ## [0.4.0] - 2026-11-21
 

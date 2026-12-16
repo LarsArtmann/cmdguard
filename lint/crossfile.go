@@ -140,6 +140,194 @@ func (p *project) cliVarsFor(file *sourceFile) map[string]bool {
 	return vars
 }
 
+// writeSite is one write-signal call site with the file it sits in, kept for
+// the CG012 finding position and message.
+type writeSite struct {
+	file   *sourceFile
+	call   *ast.CallExpr
+	signal string
+}
+
+// pkgFunc is one package-level function declaration with its file, the unit
+// of the handler reachability closure. Methods are excluded: a bare-ident
+// call can never reach one.
+type pkgFunc struct {
+	file *sourceFile
+	decl *ast.FuncDecl
+}
+
+// handlerReachFor returns the write-signal sites reachable from any command
+// handler in file's directory group, or nil when the group has none.
+func (p *project) handlerReachFor(file *sourceFile) []writeSite {
+	return p.handlerReach[dirGroupOf(file)]
+}
+
+// buildHandlerReachIndex walks every prod file once and returns, per
+// directory group, the write-signal call sites reachable from any
+// NewCommand/NewParentCommand handler func literal — through same-package
+// calls by name, transitively. Called once from analyze so CG011 and CG012
+// share one reachability computation.
+//
+// Tracing is deliberately name-based and closure-bounded, the CG003/CG004/CG006
+// discipline applied to call graphs: only bare-identifier calls to
+// package-level functions of the same directory group are followed. Methods,
+// foreign-package calls, and handlers passed as named functions (idents, not
+// literals) or through the Builder API stay untraced — the documented CG012
+// limitation class, which is also what keeps the negative corpora (whose
+// handlers are named functions) clean.
+func buildHandlerReachIndex(files []sourceFile) map[string][]writeSite {
+	groups := map[string][]*sourceFile{}
+
+	for i := range files {
+		file := &files[i]
+		if strings.HasSuffix(file.relPath, "_test.go") {
+			continue
+		}
+
+		key := dirGroupOf(file)
+		groups[key] = append(groups[key], file)
+	}
+
+	index := make(map[string][]writeSite, len(groups))
+
+	for key, groupFiles := range groups {
+		if sites := reachableWriteSites(groupFiles); len(sites) > 0 {
+			index[key] = sites
+		}
+	}
+
+	return index
+}
+
+// reachableWriteSites computes the write-signal sites one directory group's
+// handlers reach: each handler literal body plus every package-level function
+// it reaches through bare-ident calls, with one exemption — a function whose
+// body renders through the output battery contributes none of its sites.
+func reachableWriteSites(groupFiles []*sourceFile) []writeSite {
+	funcs := collectGroupFuncs(groupFiles)
+
+	var sites []writeSite
+
+	seen := map[token.Pos]bool{}
+
+	addSite := func(site writeSite) {
+		if seen[site.call.Pos()] {
+			return
+		}
+
+		seen[site.call.Pos()] = true
+		sites = append(sites, site)
+	}
+
+	scanBody := func(file *sourceFile, body *ast.BlockStmt) {
+		if bodyHasBatteryRender(body) {
+			return
+		}
+
+		ast.Inspect(body, func(n ast.Node) bool {
+			call, ok := n.(*ast.CallExpr)
+			if !ok {
+				return true
+			}
+
+			if signal := writeSignalOf(file, call); signal != "" {
+				addSite(writeSite{file: file, call: call, signal: signal})
+			}
+
+			return true
+		})
+	}
+
+	for _, file := range groupFiles {
+		cmdguardPath := firstCmdguardPath(file.imports)
+		if cmdguardPath == "" {
+			continue
+		}
+
+		for _, body := range handlerLiteralsIn(file, cmdguardPath) {
+			scanBody(file, body)
+			scanHandlerCallees(body, funcs, scanBody)
+		}
+	}
+
+	return sites
+}
+
+// collectGroupFuncs indexes one directory group's package-level functions by
+// name — the only units a bare-ident call can reach.
+func collectGroupFuncs(groupFiles []*sourceFile) map[string]*pkgFunc {
+	funcs := make(map[string]*pkgFunc, len(groupFiles))
+
+	for _, file := range groupFiles {
+		for _, decl := range file.file.Decls {
+			fn, ok := decl.(*ast.FuncDecl)
+			if !ok || fn.Recv != nil || fn.Name == nil || fn.Body == nil {
+				continue
+			}
+
+			funcs[fn.Name.Name] = &pkgFunc{file: file, decl: fn}
+		}
+	}
+
+	return funcs
+}
+
+// scanHandlerCallees walks the transitive same-package call closure of one
+// handler literal, scanning each reached function for write signals.
+func scanHandlerCallees(body *ast.BlockStmt, funcs map[string]*pkgFunc, scanBody func(*sourceFile, *ast.BlockStmt)) {
+	visited := map[string]bool{}
+	queue := bareIdentCalls(body)
+
+	for len(queue) > 0 {
+		name := queue[0]
+		queue = queue[1:]
+
+		if visited[name] {
+			continue
+		}
+
+		visited[name] = true
+
+		fn, ok := funcs[name]
+		if !ok {
+			continue
+		}
+
+		scanBody(fn.file, fn.decl.Body)
+		queue = append(queue, bareIdentCalls(fn.decl.Body)...)
+	}
+}
+
+// handlerLiteralsIn returns the func-literal bodies passed as top-level
+// arguments of NewCommand/NewParentCommand calls in the file. Named handlers
+// (an identifier argument) and option-carried hooks (a literal nested inside
+// a WithPreRunE option call) stay untraced — the documented limitation class.
+func handlerLiteralsIn(file *sourceFile, cmdguardPath string) []*ast.BlockStmt {
+	var literals []*ast.BlockStmt
+
+	ast.Inspect(file.file, func(n ast.Node) bool {
+		call, ok := n.(*ast.CallExpr)
+		if !ok {
+			return true
+		}
+
+		if !file.isSelectorCall(call, cmdguardPath, "NewCommand") &&
+			!file.isSelectorCall(call, cmdguardPath, "NewParentCommand") {
+			return true
+		}
+
+		for _, arg := range call.Args {
+			if lit, ok := arg.(*ast.FuncLit); ok && lit.Body != nil {
+				literals = append(literals, lit.Body)
+			}
+		}
+
+		return true
+	})
+
+	return literals
+}
+
 // execErrIdentsFor returns the error identifiers of Execute calls visible in
 // file: its own file-scoped ones plus the group's package-level ones.
 func (p *project) execErrIdentsFor(file *sourceFile, cliVars map[string]bool) map[string]bool {

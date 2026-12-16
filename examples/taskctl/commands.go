@@ -241,8 +241,8 @@ Use `+"`--force`"+` to skip confirmation prompts in **CI/CD** pipelines.`),
 		"status",
 		&DBFlags{},
 		func(_ context.Context, _ *AppConfig, flags *DBFlags) error {
-			fmt.Printf("DB status on %s: connected\n", flags.Env)
-			return nil
+			return v5.OutputTable(output.FormatTable, []string{"Environment", "Status"},
+				[][]string{{flags.Env, "connected"}})
 		},
 		v5.WithShort("Check database status"),
 	)
@@ -269,15 +269,15 @@ Use `+"`--force`"+` to skip confirmation prompts in **CI/CD** pipelines.`),
 		"show",
 		v5.NoFlags{},
 		func(_ context.Context, cfg *AppConfig, _ v5.NoFlags) error {
-			fmt.Println("Current configuration:")
-			fmt.Printf("  LogLevel:  %s\n", cfg.LogLevel)
-			fmt.Printf("  DataDir:     %s\n", cfg.DataDir)
-			fmt.Printf("  Timeout:     %s\n", cfg.Timeout)
-			fmt.Printf("  Port:        %s\n", cfg.Port)
-			fmt.Printf("  AdminEmail:  %s\n", cfg.AdminEmail)
-			fmt.Printf("  APIUrl:      %s\n", cfg.APIUrl)
-			fmt.Printf("  Verbose:     %d\n", cfg.Verbose)
-			return nil
+			return v5.OutputTable(output.FormatTable, []string{"Setting", "Value"}, [][]string{
+				{"LogLevel", cfg.LogLevel.String()},
+				{"DataDir", cfg.DataDir},
+				{"Timeout", cfg.Timeout.String()},
+				{"Port", cfg.Port.String()},
+				{"AdminEmail", cfg.AdminEmail.String()},
+				{"APIUrl", cfg.APIUrl.String()},
+				{"Verbose", fmt.Sprint(cfg.Verbose)},
+			})
 		},
 		v5.WithShort("Show resolved configuration"),
 		v5.WithNoArgs(),
@@ -288,10 +288,11 @@ Use `+"`--force`"+` to skip confirmation prompts in **CI/CD** pipelines.`),
 		"edit",
 		v5.NoFlags{},
 		func(_ context.Context, cfg *AppConfig, _ v5.NoFlags) error {
-			fmt.Printf("Edit config manually at ~/.config/taskctl/config.json\n")
-			fmt.Printf("  LogLevel: %s\n", cfg.LogLevel)
-			fmt.Printf("  DataDir:  %s\n", cfg.DataDir)
-			return nil
+			return v5.OutputTable(output.FormatTable, []string{"Setting", "Value"}, [][]string{
+				{"config file", "~/.config/taskctl/config.json"},
+				{"LogLevel", cfg.LogLevel.String()},
+				{"DataDir", cfg.DataDir},
+			})
 		},
 		v5.WithShort("Show config location"),
 		v5.WithNoArgs(),

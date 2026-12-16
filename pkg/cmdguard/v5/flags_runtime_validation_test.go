@@ -69,7 +69,7 @@ func TestExecute_EnvSatisfiesRequired(t *testing.T) {
 
 	t.Setenv("EXECUTE_TOKEN", "from-env")
 
-	cli, err := NewCLI("app", "App", requiredRoot{}, WithFang(false))
+	cli, err := NewCLI("app", "App", requiredRoot{})
 	testutil.AssertNoError(t, err)
 
 	var gotToken string
@@ -108,7 +108,7 @@ func TestExecute_ConfigFileDoesNotSatisfyRequired(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	cli, err := NewCLI("app", "App", requiredRoot{}, WithConfigFile(configPath), WithFang(false))
+	cli, err := NewCLI("app", "App", requiredRoot{}, WithConfigFile(configPath))
 	testutil.AssertNoError(t, err)
 
 	cmd, err := NewCommand(
@@ -138,7 +138,7 @@ func TestExecute_RequiredFlagEnforced(t *testing.T) {
 		Name string `flag:"name" required:"true" help:"Name"`
 	}
 
-	cli, err := NewCLI("app", "App", testConfig{}, WithFang(false))
+	cli, err := NewCLI("app", "App", testConfig{})
 	testutil.AssertNoError(t, err)
 
 	cmd, err := NewCommand(

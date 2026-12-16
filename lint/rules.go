@@ -12,17 +12,19 @@ import (
 
 // Rule ID constants. IDs are stable once shipped: suppressions
 // (//cmdguard-lint:ignore <ID> <reason>) and --enable/--disable filters key on
-// them. Never renumber.
+// them. Never renumber. CG009 is reserved by the CT1 idea (TODO_LIST.md).
 const (
-	RuleExecuteBypass        = "CG001"
-	RuleStaleMajorImport     = "CG002"
-	RulePanicOnConstructor   = "CG003"
-	RuleSetVersionRuntime    = "CG004"
-	RuleDuplicateVersionOpts = "CG005"
-	RuleExecuteErrorReprint  = "CG006"
-	RuleMissingDescription   = "CG007"
-	RuleMissingVersion       = "CG008"
-	RuleOsExitLiteral        = "CG010"
+	RuleExecuteBypass           = "CG001"
+	RuleStaleMajorImport        = "CG002"
+	RulePanicOnConstructor      = "CG003"
+	RuleSetVersionRuntime       = "CG004"
+	RuleDuplicateVersionOpts    = "CG005"
+	RuleExecuteErrorReprint     = "CG006"
+	RuleMissingDescription      = "CG007"
+	RuleMissingVersion          = "CG008"
+	RuleOsExitLiteral           = "CG010"
+	RuleOutputBatteryNotAdopted = "CG011"
+	RuleHandRolledOutput        = "CG012"
 )
 
 // ToolName is the finding attribution for every rule in this linter.
@@ -186,6 +188,30 @@ func uxBaselineRuleDefs() []ruleDef {
 				ToolName:    ToolName,
 			},
 			check: checkMissingCLIVersion,
+		},
+		{
+			meta: linter.RuleMeta{
+				ID:   RuleOutputBatteryNotAdopted,
+				Name: "output battery not adopted",
+				Description: "NewCLI without WithOutputFormat while a command handler hand-rolls output: no -o/--output " +
+					"flag, none of the go-output formats, and no JSON error envelope",
+				Cat:      CategoryUsage,
+				Sev:      finding.SeverityWarning,
+				ToolName: ToolName,
+			},
+			check: checkOutputBatteryNotAdopted,
+		},
+		{
+			meta: linter.RuleMeta{
+				ID:   RuleHandRolledOutput,
+				Name: "hand-rolled command output",
+				Description: "a command handler writes raw json/fmt/encoder output instead of rendering through the " +
+					"output battery (OutputResult/OutputTable or go-output)",
+				Cat:      CategoryUsage,
+				Sev:      finding.SeverityWarning,
+				ToolName: ToolName,
+			},
+			check: checkHandRolledOutput,
 		},
 	}
 }

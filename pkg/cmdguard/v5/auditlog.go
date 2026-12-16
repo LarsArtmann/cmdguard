@@ -2,7 +2,6 @@ package v5
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"io"
 	"maps"
@@ -18,9 +17,6 @@ import (
 // auditlog library records its own durations, so command events and service
 // events share one unit convention.
 const microsPerMillisecond = 1000.0
-
-// ErrUnsupportedAuditLogFormat indicates an unsupported audit log export format.
-var ErrUnsupportedAuditLogFormat = errors.New("unsupported audit log format")
 
 // AuditLogFormat is a validated output format for audit log exports.
 // Construct via ParseAuditLogFormat to guarantee a valid value.
@@ -152,7 +148,7 @@ type AuditLogExportConfig struct {
 // ExportAuditLog writes the CLI's audit log snapshot in the configured format.
 // Returns nil (no-op) if audit logging is not enabled or no events were captured.
 func ExportAuditLog[T any](cli *CLI[T], cfg AuditLogExportConfig) error {
-	plugin := cli.AuditLog()
+	plugin := AuditLog(cli)
 	if plugin == nil || plugin.EventsCount() == 0 {
 		return nil
 	}
@@ -200,21 +196,23 @@ func exportAuditLogToWriter(plugin *auditlog.Plugin, format AuditLogFormat, w io
 // AuditLogServiceByName returns the first auditlog ServiceInfo matching the name.
 // Returns nil if audit logging is not enabled.
 func AuditLogServiceByName[T any](cli *CLI[T], name auditlog.ServiceName) *auditlog.ServiceInfo {
-	if cli.spec.auditLog == nil {
+	plugin := AuditLog(cli)
+	if plugin == nil {
 		return nil
 	}
 
-	return cli.spec.auditLog.Report().ServiceByName(name)
+	return plugin.Report().ServiceByName(name)
 }
 
 // AuditLogFailedServices returns all services with invocation or shutdown errors.
 // Returns nil if audit logging is not enabled.
 func AuditLogFailedServices[T any](cli *CLI[T]) []auditlog.ServiceInfo {
-	if cli.spec.auditLog == nil {
+	plugin := AuditLog(cli)
+	if plugin == nil {
 		return nil
 	}
 
-	return cli.spec.auditLog.Report().FailedServices()
+	return plugin.Report().FailedServices()
 }
 
 // AuditMiddleware returns a middleware that records command execution events

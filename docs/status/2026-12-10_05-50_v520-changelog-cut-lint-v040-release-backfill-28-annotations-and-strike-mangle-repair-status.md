@@ -267,7 +267,7 @@ for the strike trap (see e 1).
 15. Decide the fate of the two unpushed intermediate commits `7abde65` and `dc9b5a4` (struck and
     mangled list states): drop them before the next push, or leave them as history. [Low, S,
     Cleanup]
-16. Report the crm catalog gap to its owning session: `TestCatalogCoversEveryRegisteredCommand` **→ "routed to TODO_LIST Session follow-ups SU49 row"**
+16. Report the crm catalog gap to its owning session: `TestCatalogCoversEveryRegisteredCommand` **→ "SU49 crm: TestCatalogCoversEveryRegisteredCommand is red on master: document `deal.dismiss_email`, `deal.link_email` and `deal.unlink_email` in the command catalog (repo: crm)"**
     is red on crm master (d 8). [Medium, S, Bug]
 17. Config truth: accept the four go-health baseline findings, delete the dead policy file, record
     the branching-flow classes, file the two upstream tool issues (R8 to R11, M17). [Medium, M,

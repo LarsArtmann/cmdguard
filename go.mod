@@ -76,6 +76,7 @@ require (
 	github.com/knadh/koanf/parsers/toml v0.1.0
 	github.com/knadh/koanf/parsers/yaml v1.1.1
 	github.com/knadh/koanf/v2 v2.4.1
+	github.com/larsartmann/cmdguard/core v0.1.0
 	github.com/larsartmann/cmdguard/flightrecorder v0.2.0
 	github.com/larsartmann/cmdguard/glamour v0.3.0
 	github.com/larsartmann/cmdguard/spinner v0.3.0
@@ -88,6 +89,7 @@ require (
 )
 
 replace (
+	github.com/larsartmann/cmdguard/core => ./core
 	github.com/larsartmann/cmdguard/flightrecorder => ./flightrecorder
 	github.com/larsartmann/cmdguard/glamour => ./glamour
 	github.com/larsartmann/cmdguard/prompts => ./prompts

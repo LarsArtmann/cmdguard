@@ -201,7 +201,6 @@ func TestStrictConfigKeys_EndToEndFailsAtConstruction(t *testing.T) {
 		"app",
 		"app",
 		strictFixtureConfig{},
-		WithFang(false),
 		WithConfigFile(path),
 		WithStrictConfigKeys(),
 	)
@@ -223,7 +222,6 @@ func TestStrictConfigKeys_ConfigValueSurvivesFlagParsing(t *testing.T) {
 			"app",
 			"app",
 			strictFixtureConfig{},
-			WithFang(false),
 			WithConfigFile(path),
 			WithStrictConfigKeys(),
 		)
@@ -286,7 +284,6 @@ func newPrecedenceCLI(t *testing.T, configPath string) *CLI[strictFixtureConfig]
 		"app",
 		"app",
 		strictFixtureConfig{},
-		WithFang(false),
 		WithConfigFile(configPath),
 		WithStrictConfigKeys(),
 	)

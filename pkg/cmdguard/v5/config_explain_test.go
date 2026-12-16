@@ -27,7 +27,7 @@ type explainFixtureConfig struct {
 func newExplainCLI(t *testing.T, configPath string, opts ...CLIOption) *CLI[explainFixtureConfig] {
 	t.Helper()
 
-	cliOpts := []CLIOption{WithFang(false)}
+	cliOpts := []CLIOption{}
 	if configPath != "" {
 		cliOpts = append(cliOpts, WithConfigFile(configPath))
 	}
