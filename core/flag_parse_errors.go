@@ -88,10 +88,11 @@ func isSameFunc(a, b func(*cobra.Command, error) error) bool {
 
 // wrapFlagParseError attaches ErrFlagParseFailed to an error from cobra's
 // parse step. An unknown long flag close to a name the command accepts also
-// gets a "(did you mean --x?)" suggestion. An error that already carries the
-// sentinel is returned unchanged.
+// gets a "(did you mean --x?)" suggestion. A nil error (a consumer hook that
+// swallowed the failure) and an error that already carries the sentinel are
+// returned unchanged.
 func wrapFlagParseError(c *cobra.Command, err error) error {
-	if errors.Is(err, ErrFlagParseFailed) {
+	if err == nil || errors.Is(err, ErrFlagParseFailed) {
 		return err
 	}
 

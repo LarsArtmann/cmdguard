@@ -122,7 +122,7 @@ func TestFlagParseErrorCarriesSentinel(t *testing.T) {
 
 			cli, ran := newFlagErrCLI(t, flagErrConfig{})
 
-			err := cli.ExecuteWithArgs(context.Background(), tt.args)
+			err := cli.ExecuteWithArgs(t.Context(), tt.args)
 
 			assertFlagParseFailure(t, err, "flag_parse_failed")
 			testutil.AssertEqual(t, ErrorHint(err), factFor(t, ErrFlagParseFailed).hint)
@@ -155,7 +155,7 @@ func TestFlagParseErrorFromRegistryParse(t *testing.T) {
 
 	cli, ran := newFlagErrCLI(t, flagErrConfig{})
 
-	err := cli.ExecuteWithArgs(context.Background(), []string{"run", "--timeout", "bogus"})
+	err := cli.ExecuteWithArgs(t.Context(), []string{"run", "--timeout", "bogus"})
 
 	assertFlagParseFailure(t, err, "invalid_duration")
 	testutil.AssertErrorIs(t, err, ErrInvalidDuration)
@@ -207,7 +207,7 @@ func TestFlagParseErrorExitCode(t *testing.T) {
 			cli, _ := newFlagErrCLI(t, flagErrConfig{}, WithExitCodePolicy(tt.policy))
 			exit, codes := recordExitCodes()
 
-			err := cli.ExecuteWithArgsToExit(context.Background(), tt.args, exit)
+			err := cli.ExecuteWithArgsToExit(t.Context(), tt.args, exit)
 
 			assertFlagParseFailure(t, err, "flag_parse_failed")
 			testutil.AssertEqual(t, cli.exitCode(err), tt.want)
@@ -235,7 +235,7 @@ func TestFlagParseErrorJSONEnvelope(t *testing.T) {
 
 	os.Stderr = w
 
-	execErr := cli.ExecuteWithArgs(context.Background(), []string{"run", "--zzzzzzzzzz"})
+	execErr := cli.ExecuteWithArgs(t.Context(), []string{"run", "--zzzzzzzzzz"})
 
 	w.Close()
 	os.Stderr = oldStderr
@@ -302,7 +302,7 @@ func TestFlagParseErrorKeepsConsumerHook(t *testing.T) {
 				return fmt.Errorf("consumer hook: %w", err)
 			})
 
-			err := cli.ExecuteWithArgs(context.Background(), []string{tt.command, "--zzzzzzzzzz"})
+			err := cli.ExecuteWithArgs(t.Context(), []string{tt.command, "--zzzzzzzzzz"})
 
 			assertFlagParseFailure(t, err, "flag_parse_failed")
 			assertStringContains(t, err.Error(), "consumer hook: unknown flag: --zzzzzzzzzz")
@@ -330,7 +330,7 @@ func TestFlagParseErrorRepeatedExecute(t *testing.T) {
 	var messages []string
 
 	for range 2 {
-		err := cli.ExecuteWithArgs(context.Background(), []string{"run", "--zzzzzzzzzz"})
+		err := cli.ExecuteWithArgs(t.Context(), []string{"run", "--zzzzzzzzzz"})
 
 		assertFlagParseFailure(t, err, "flag_parse_failed")
 		messages = append(messages, err.Error())
@@ -373,7 +373,7 @@ func TestFlagParseErrorLeavesPostParseValidation(t *testing.T) {
 
 			cli, _ := newFlagErrCLI(t, validationConfig{})
 
-			err := cli.ExecuteWithArgs(context.Background(), tt.args)
+			err := cli.ExecuteWithArgs(t.Context(), tt.args)
 
 			testutil.AssertExpectedError(t, err)
 			testutil.AssertErrorIs(t, err, tt.sentinel)
