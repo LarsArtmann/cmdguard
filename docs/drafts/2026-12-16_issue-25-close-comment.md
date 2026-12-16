@@ -1,0 +1,1 @@
+Closing — fixed on master: the typed-flag engine moved to a dependency-slim `github.com/larsartmann/cmdguard/core` module (ADR-002), the root stays the batteries-on wrapper. A batteries-off `go list -m all` lands at 9 net-new modules (was ~80), zero charm.land/koanf/go-output/auditlog. Release note: tag `core v0.1.0` before the root's next publish.
