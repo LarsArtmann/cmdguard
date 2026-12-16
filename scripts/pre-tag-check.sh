@@ -65,7 +65,7 @@ if ! grep -q "^## \[$VERSION_NO_V\]" CHANGELOG.md; then
 	fail "CHANGELOG.md has no '## [$VERSION_NO_V]' section; draft it from [Unreleased] first"
 fi
 
-# 5. Full battery (default) — build+test+lint+fmt+tidy across all 8 modules.
+# 5. Full battery (default) — build+test+lint+fmt+tidy across all 9 modules.
 if [ "$MODE" = "full" ]; then
 	echo "--- running nix run .#check-all (full battery) ---"
 	nix run .#check-all || fail "check-all battery failed"

@@ -57,8 +57,7 @@ compute_direct() {
 
 for mod in core glamour prompts spinner telemetry flightrecorder lint schema; do
 	[ -n "${budget[$mod]:-}" ] || continue
-	dir="."
-	[ "$mod" != "core" ] && dir="$mod"
+	dir="$mod"
 	actual="$(compute_direct "$dir")"
 	if [ "$actual" != "${budget[$mod]}" ]; then
 		viol "$mod: AGENTS.md budget says ${budget[$mod]} direct requires, go.mod has $actual"
