@@ -3,6 +3,7 @@ package core
 import (
 	"cmp"
 	"context"
+	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"fmt"
 	"io"
@@ -10,8 +11,6 @@ import (
 	"reflect"
 	"strings"
 	"text/tabwriter"
-
-	"encoding/json/jsontext"
 
 	"github.com/spf13/cobra"
 )

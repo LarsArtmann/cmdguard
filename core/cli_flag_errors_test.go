@@ -22,8 +22,8 @@ import (
 // cobra.
 type flagErrConfig struct {
 	Verbose bool     `default:"false" flag:"verbose" help:"Enable verbose output" short:"v"`
-	Name    string   `flag:"name" help:"Name to greet"`
-	Timeout Duration `default:"30s" flag:"timeout" help:"How long to wait"`
+	Name    string   `                flag:"name"    help:"Name to greet"`
+	Timeout Duration `default:"30s"   flag:"timeout" help:"How long to wait"`
 }
 
 // newFlagErrCLI builds a silenced CLI whose single "run" command records
@@ -360,8 +360,8 @@ func TestFlagParseErrorLeavesPostParseValidation(t *testing.T) {
 	t.Parallel()
 
 	type validationConfig struct {
-		Name string `flag:"name" help:"Name to greet" required:"true"`
-		Mode string `flag:"mode" help:"Deployment mode" values:"dev,prod"`
+		Name string `flag:"name" help:"Name to greet"   required:"true"`
+		Mode string `flag:"mode" help:"Deployment mode"                 values:"dev,prod"`
 	}
 
 	tests := []struct {
