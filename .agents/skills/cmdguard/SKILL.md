@@ -7,7 +7,14 @@ description: Build, extend, or review Go CLIs built with cmdguard v5 (`github.co
 
 cmdguard v5 wraps spf13/cobra with struct-tag flags, samber/do DI, middleware,
 config-file loading, rich output, and a no-panics API. Everything returns errors.
-Module: `github.com/larsartmann/cmdguard/v5`, package `pkg/cmdguard/v5`.
+Modules (ADR-002, issue #25): `github.com/larsartmann/cmdguard/v5` (package
+`pkg/cmdguard/v5`) is the batteries-on wrapper — fang styling, go-output
+rendering, koanf config, audit log; it re-exports the entire core API.
+`github.com/larsartmann/cmdguard/core` (package `core`) is the
+dependency-slim engine — cobra + samber/do + pflag ONLY, plain-Cobra
+execution via the Executor seam, ~9 net-new modules instead of ~80: import
+it when `WithFang(false)`/`WithoutBatteries()` was really a graph request.
+The two APIs are type-compatible through re-exports.
 Published: v5.0.0 (2026-11-08).
 
 ## v5 in one paragraph
