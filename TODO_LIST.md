@@ -77,10 +77,10 @@ net-new modules; describe goldens byte-identical).
 
 <!-- check-rows:ledger -->
 
-| # | Task | Evidence / notes | Priority | Status |
-| - | ---- | ---------------- | -------- | ------ |
-| C1 | Tag `core v0.1.0` BEFORE the root's next publish | root go.mod requires `cmdguard/core v0.1.0` with local `replace => ./core`; publishing root first leaves consumers with an unresolvable require (go-release replace rules, ADR-002 release ordering) | P0 | 🔴 TODO |
-| C2 | Run the website guide sync over the split (two-profile section) | `scripts/check-guide-sync.sh` pins API symbols; the guides still describe the pre-split single-module surface | P1 | 🔴 TODO |
+| #  | Task                                                            | Evidence / notes                                                                                                                                                                                     | Priority | Status  |
+| -- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------- |
+| C1 | Tag `core v0.1.0` BEFORE the root's next publish                | root go.mod requires `cmdguard/core v0.1.0` with local `replace => ./core`; publishing root first leaves consumers with an unresolvable require (go-release replace rules, ADR-002 release ordering) | P0       | 🔴 TODO |
+| C2 | Run the website guide sync over the split (two-profile section) | `scripts/check-guide-sync.sh` pins API symbols; the guides still describe the pre-split single-module surface                                                                                        | P1       | 🔴 TODO |
 
 ---
 

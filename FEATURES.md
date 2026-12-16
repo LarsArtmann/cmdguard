@@ -24,15 +24,15 @@
 
 ## Module Split (ADR-002, since 2026-12-16)
 
-| Feature | Status | Notes |
-| ------- | ------ | ----- |
-| Dependency-slim core module (`github.com/larsartmann/cmdguard/core`) | 🟢 `FULLY_FUNCTIONAL` | Requires only cobra + samber/do/v2 + pflag; stdlib json v1; plain-Cobra execution via the Executor seam. Slim consumer graph measured at 9 net-new modules (`~/.cache/cmdguard-issue25/slim` scratch run, `GOWORK=off`). |
-| Executor seam (`Executor` / `ExecutorPlan`) | 🟢 `FULLY_FUNCTIONAL` | `core/cli.go` dispatches through `cli.spec.executor`; root plugs `fangExecute` in via `WithFang(true)` default; `WithFang(false)` → `core.WithExecutor(nil)` in any option order; machine-readable formats silence errors last (fang later-options-win). |
-| Root re-export compat layer | 🟢 `FULLY_FUNCTIONAL` | `pkg/cmdguard/v5/compat_generated.go` (regenerate: `python3 scripts/gen-compat.py`); aliases for generic types, wrappers for generic funcs; `OutputFormat` deliberately stays `output.Format`. |
-| Describe/error-envelope byte parity | 🟢 `FULLY_FUNCTIONAL` | Goldens byte-identical to pre-split (`git show 6284090:pkg/cmdguard/v5/testdata/…` diff empty); encoders use `SetEscapeHTML(false)` + trailing newline; `commands` always emitted. |
-| Output-format enum drift test | 🟢 `FULLY_FUNCTIONAL` | `pkg/cmdguard/v5/output_drift_test.go` pins `core.AllOutputFormats()` to `output.RegisteredTableMarshalFormats()`. |
-| Audit accessors as package funcs | 🟢 `FULLY_FUNCTIONAL` | `v5.AuditLog(cli)` / `v5.AuditLogReport(cli)` / `v5.RecordAuditHealthCheck(cli, ctx)` (plugin type can't live in core; travels on `DIExtension()`). |
-| testutil inside core | 🟢 `FULLY_FUNCTIONAL` | `core/testutil` (was `pkg/testutil`); tidy records required modules' TEST deps, so root-side testutil leaked the heavy graph into slim consumers. |
+| Feature                                                              | Status                | Notes                                                                                                                                                                                                                                                    |
+| -------------------------------------------------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dependency-slim core module (`github.com/larsartmann/cmdguard/core`) | 🟢 `FULLY_FUNCTIONAL` | Requires only cobra + samber/do/v2 + pflag; stdlib json v1; plain-Cobra execution via the Executor seam. Slim consumer graph measured at 9 net-new modules (`~/.cache/cmdguard-issue25/slim` scratch run, `GOWORK=off`).                                 |
+| Executor seam (`Executor` / `ExecutorPlan`)                          | 🟢 `FULLY_FUNCTIONAL` | `core/cli.go` dispatches through `cli.spec.executor`; root plugs `fangExecute` in via `WithFang(true)` default; `WithFang(false)` → `core.WithExecutor(nil)` in any option order; machine-readable formats silence errors last (fang later-options-win). |
+| Root re-export compat layer                                          | 🟢 `FULLY_FUNCTIONAL` | `pkg/cmdguard/v5/compat_generated.go` (regenerate: `python3 scripts/gen-compat.py`); aliases for generic types, wrappers for generic funcs; `OutputFormat` deliberately stays `output.Format`.                                                           |
+| Describe/error-envelope byte parity                                  | 🟢 `FULLY_FUNCTIONAL` | Goldens byte-identical to pre-split (`git show 6284090:pkg/cmdguard/v5/testdata/…` diff empty); encoders use `SetEscapeHTML(false)` + trailing newline; `commands` always emitted.                                                                       |
+| Output-format enum drift test                                        | 🟢 `FULLY_FUNCTIONAL` | `pkg/cmdguard/v5/output_drift_test.go` pins `core.AllOutputFormats()` to `output.RegisteredTableMarshalFormats()`.                                                                                                                                       |
+| Audit accessors as package funcs                                     | 🟢 `FULLY_FUNCTIONAL` | `v5.AuditLog(cli)` / `v5.AuditLogReport(cli)` / `v5.RecordAuditHealthCheck(cli, ctx)` (plugin type can't live in core; travels on `DIExtension()`).                                                                                                      |
+| testutil inside core                                                 | 🟢 `FULLY_FUNCTIONAL` | `core/testutil` (was `pkg/testutil`); tidy records required modules' TEST deps, so root-side testutil leaked the heavy graph into slim consumers.                                                                                                        |
 
 ---
 

@@ -153,10 +153,10 @@ AI assistants get a consumer skill covering the full API surface:
 
 The library is two modules ([ADR-002](docs/adr/002-core-module-split.md)):
 
-| Import | Graph cost | You get |
-| --- | --- | --- |
-| `github.com/larsartmann/cmdguard/core` | **9 net-new modules** (cobra, samber/do, pflag + 6 stdlib-adjacent) — no `charm.land/*`, no koanf, no go-output | The typed-flag engine: `NewCLI`/`NewCommand`/`AddCommand`, struct-tag flags, config files (bring a loader), strict validation, describe contract, error facts/exit codes, DI scope, middleware. Execution is plain Cobra. |
-| `github.com/larsartmann/cmdguard/v5` (package `pkg/cmdguard/v5`) | the rich graph (+fang styling, go-output rendering, koanf multi-format config, audit log) | Everything above PLUS: fang-styled output by default, `WithFang(false)` that actually prunes nothing (you import core instead), `OutputTable`/`OutputResult` in 16 formats, YAML/TOML/JSON config via `WithConfigFile`, audit-log wiring, `WithOutputFormat`. |
+| Import                                                           | Graph cost                                                                                                      | You get                                                                                                                                                                                                                                                       |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `github.com/larsartmann/cmdguard/core`                           | **9 net-new modules** (cobra, samber/do, pflag + 6 stdlib-adjacent) — no `charm.land/*`, no koanf, no go-output | The typed-flag engine: `NewCLI`/`NewCommand`/`AddCommand`, struct-tag flags, config files (bring a loader), strict validation, describe contract, error facts/exit codes, DI scope, middleware. Execution is plain Cobra.                                     |
+| `github.com/larsartmann/cmdguard/v5` (package `pkg/cmdguard/v5`) | the rich graph (+fang styling, go-output rendering, koanf multi-format config, audit log)                       | Everything above PLUS: fang-styled output by default, `WithFang(false)` that actually prunes nothing (you import core instead), `OutputTable`/`OutputResult` in 16 formats, YAML/TOML/JSON config via `WithConfigFile`, audit-log wiring, `WithOutputFormat`. |
 
 `WithFang(false)`/`WithoutBatteries()` change runtime behavior but never the
 import graph — that is what the two modules are for. Both APIs are
