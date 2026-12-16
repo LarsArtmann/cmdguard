@@ -311,6 +311,20 @@ func TestFlagParseErrorKeepsConsumerHook(t *testing.T) {
 	}
 }
 
+// TestFlagParseErrorConsumerHookMaySwallow keeps cobra's own contract for a
+// FlagErrorFunc: one that returns nil cancels the run without an error, and
+// cmdguard does not resurrect the failure.
+func TestFlagParseErrorConsumerHookMaySwallow(t *testing.T) {
+	t.Parallel()
+
+	cli, ran := newFlagErrCLI(t, flagErrConfig{})
+
+	cli.RootCommand().SetFlagErrorFunc(func(_ *cobra.Command, _ error) error { return nil })
+
+	testutil.AssertNoError(t, cli.ExecuteWithArgs(t.Context(), []string{"run", "--zzzzzzzzzz"}))
+	testutil.AssertEqual(t, *ran, false)
+}
+
 // TestFlagParseErrorRepeatedExecute proves a second run neither re-wraps nor
 // nests the consumer hook: the messages are identical and the consumer hook
 // is called exactly once per run.
