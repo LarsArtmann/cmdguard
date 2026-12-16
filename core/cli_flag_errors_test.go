@@ -138,7 +138,10 @@ func TestFlagParseErrorCarriesSentinel(t *testing.T) {
 			assertStringContains(t, err.Error(), tt.wantSuggestion)
 
 			flagErr, ok := errors.AsType[*FlagError](err)
-			testutil.AssertBoolTrue(t, ok, "a misspelled flag is reported as a *FlagError")
+			if !ok {
+				t.Fatalf("a misspelled flag must be reported as a *FlagError, got %T: %v", err, err)
+			}
+
 			testutil.AssertEqual(t, flagErr.FlagName, "verbos")
 			testutil.AssertEqual(t, flagErr.Suggestion, "verbose")
 		})
