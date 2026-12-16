@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/larsartmann/cmdguard/v5/pkg/testutil"
+	"github.com/larsartmann/cmdguard/core/testutil"
 )
 
 // newDoctorCLI builds a CLI with the doctor command explicitly registered.

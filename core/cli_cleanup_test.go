@@ -7,7 +7,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/larsartmann/cmdguard/v5/pkg/testutil"
+	"github.com/larsartmann/cmdguard/core/testutil"
 )
 
 var errCleanupRunFailed = errors.New("run failed")

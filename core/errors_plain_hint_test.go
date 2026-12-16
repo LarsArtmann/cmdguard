@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/larsartmann/cmdguard/v5/pkg/testutil"
+	"github.com/larsartmann/cmdguard/core/testutil"
 )
 
 // Moved from the root module's errors_hints_render_test.go in the core/root
@@ -18,7 +18,7 @@ func TestWritePlainErrorHint_SkipsMachineReadableFormat(t *testing.T) {
 
 	cli, err := NewCLI(
 		"app", "App", testConfig{},
-				WithOutputFormat(output.FormatJSON),
+				WithOutputFormatName("json"),
 	)
 	testutil.AssertNoError(t, err)
 
@@ -35,12 +35,7 @@ func TestWritePlainErrorHint_SkipsMachineReadableFormat(t *testing.T) {
 func TestIsMachineReadableFormat(t *testing.T) {
 	t.Parallel()
 
-	readable := []OutputFormat{
-		output.FormatJSON,
-		output.FormatJSONL,
-		output.FormatYAML,
-		output.FormatTOML,
-	}
+	readable := []OutputFormat{FormatJSON, FormatJSONL, FormatYAML, FormatTOML}
 
 	for _, format := range readable {
 		if !isMachineReadableFormat(format) {
@@ -48,7 +43,7 @@ func TestIsMachineReadableFormat(t *testing.T) {
 		}
 	}
 
-	notReadable := []OutputFormat{"", output.FormatTable, output.FormatCSV}
+	notReadable := []OutputFormat{"", FormatTable, FormatCSV}
 
 	for _, format := range notReadable {
 		if isMachineReadableFormat(format) {

@@ -8,7 +8,7 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/larsartmann/cmdguard/v5/pkg/testutil"
+	"github.com/larsartmann/cmdguard/core/testutil"
 )
 
 // recordExitCodes returns an exit hook that records every code it receives.

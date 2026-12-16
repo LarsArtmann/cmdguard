@@ -2,7 +2,10 @@ module github.com/larsartmann/cmdguard/flightrecorder
 
 go 1.27
 
-require github.com/larsartmann/cmdguard/v5 v5.1.0
+require (
+	github.com/larsartmann/cmdguard/core v0.1.0
+	github.com/larsartmann/cmdguard/v5 v5.1.0
+)
 
 require (
 	charm.land/fang/v2 v2.0.1 // indirect
@@ -77,5 +80,7 @@ replace github.com/larsartmann/cmdguard/flightrecorder => ../flightrecorder
 replace github.com/larsartmann/cmdguard/glamour => ../glamour
 
 replace github.com/larsartmann/cmdguard/spinner => ../spinner
+
+replace github.com/larsartmann/cmdguard/core => ../core
 
 replace github.com/larsartmann/cmdguard/v5 => ../

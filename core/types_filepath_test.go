@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	core "github.com/larsartmann/cmdguard/core"
-	"github.com/larsartmann/cmdguard/v5/pkg/testutil"
+	"github.com/larsartmann/cmdguard/core/testutil"
 )
 
 func TestFilePath(t *testing.T) {

@@ -8,9 +8,8 @@ import (
 	"testing"
 
 	"charm.land/fang/v2"
-	output "github.com/larsartmann/go-output"
 
-	"github.com/larsartmann/cmdguard/v5/pkg/testutil"
+	"github.com/larsartmann/cmdguard/core/testutil"
 )
 
 // newFailingCLI builds a one-command CLI whose handler fails with a hinted

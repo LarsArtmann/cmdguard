@@ -9,7 +9,7 @@ import (
 
 	"charm.land/fang/v2"
 
-	"github.com/larsartmann/cmdguard/v5/pkg/testutil"
+	"github.com/larsartmann/cmdguard/core/testutil"
 )
 
 func TestNewCLI(t *testing.T) {

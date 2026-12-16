@@ -3,7 +3,7 @@ package core
 import (
 	"testing"
 
-	"github.com/larsartmann/cmdguard/v5/pkg/testutil"
+	"github.com/larsartmann/cmdguard/core/testutil"
 )
 
 // defaultsFixtureConfig is the config type for the default-flip matrix tests.

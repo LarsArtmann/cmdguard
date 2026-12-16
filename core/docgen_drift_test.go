@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/larsartmann/cmdguard/v5/pkg/testutil"
+	"github.com/larsartmann/cmdguard/core/testutil"
 )
 
 // docgenRootConfig exercises the metadata a generated doc must not drop.

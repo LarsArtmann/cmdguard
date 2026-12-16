@@ -3,7 +3,7 @@ package lint
 import (
 	"testing"
 
-	"github.com/larsartmann/cmdguard/v5/pkg/testutil"
+	"github.com/larsartmann/cmdguard/core/testutil"
 )
 
 // TestNoDeadSentinels guards this module's sentinel errors against the

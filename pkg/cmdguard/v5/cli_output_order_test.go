@@ -7,7 +7,7 @@ import (
 
 	output "github.com/larsartmann/go-output"
 
-	"github.com/larsartmann/cmdguard/v5/pkg/testutil"
+	"github.com/larsartmann/cmdguard/core/testutil"
 )
 
 func TestOutputFlagUsageListsFormatsSorted(t *testing.T) {

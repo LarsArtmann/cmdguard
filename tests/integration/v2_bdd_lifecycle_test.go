@@ -10,7 +10,7 @@ import (
 	"github.com/samber/do/v2"
 
 	v5 "github.com/larsartmann/cmdguard/v5/pkg/cmdguard/v5"
-	"github.com/larsartmann/cmdguard/v5/pkg/testutil"
+	"github.com/larsartmann/cmdguard/core/testutil"
 )
 
 const cmdRun = "run"

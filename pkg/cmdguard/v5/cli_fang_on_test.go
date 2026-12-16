@@ -11,7 +11,7 @@ import (
 
 	output "github.com/larsartmann/go-output"
 
-	"github.com/larsartmann/cmdguard/v5/pkg/testutil"
+	"github.com/larsartmann/cmdguard/core/testutil"
 )
 
 // captureOSOutput runs fn with os.Stdout and os.Stderr replaced by pipes and

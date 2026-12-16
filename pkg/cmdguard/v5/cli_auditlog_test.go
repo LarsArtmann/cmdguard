@@ -40,11 +40,11 @@ func TestWithAuditLog(t *testing.T) {
 
 		cli := newTestCLIWithAuditLog(t, plugin)
 
-		if cli.AuditLog() == nil {
+		if v5.AuditLog(cli) == nil {
 			t.Fatal("AuditLog() returned nil, expected the plugin")
 		}
 
-		if cli.AuditLog() != plugin {
+		if v5.AuditLog(cli) != plugin {
 			t.Error("AuditLog() returned wrong plugin instance")
 		}
 	})
@@ -54,7 +54,7 @@ func TestWithAuditLog(t *testing.T) {
 
 		cli := newTestCLI(t)
 
-		if cli.AuditLog() != nil {
+		if v5.AuditLog(cli) != nil {
 			t.Error("AuditLog() should be nil when not configured")
 		}
 	})
@@ -86,7 +86,7 @@ func TestWithAuditLog(t *testing.T) {
 
 		cli := newTestCLI(t)
 
-		if cli.AuditLogReport() != nil {
+		if v5.AuditLogReport(cli) != nil {
 			t.Error("AuditLogReport() should be nil when audit logging is not enabled")
 		}
 	})
@@ -100,7 +100,7 @@ func TestWithAuditLog(t *testing.T) {
 
 		_ = cli.ExecuteWithArgs(t.Context(), []string{})
 
-		report := cli.AuditLogReport()
+		report := v5.AuditLogReport(cli)
 		if report == nil {
 			t.Fatal("AuditLogReport() returned nil")
 		}
@@ -115,7 +115,7 @@ func TestWithAuditLog(t *testing.T) {
 
 		cli := newTestCLI(t)
 
-		results := cli.RecordAuditHealthCheck(t.Context())
+		results := v5.RecordAuditHealthCheck(cli, t.Context())
 		if results != nil {
 			t.Error("RecordAuditHealthCheck() should return nil when not enabled")
 		}
@@ -189,7 +189,7 @@ func TestAuditLogConvenienceHelpers(t *testing.T) {
 
 		_ = cli.ExecuteWithArgs(t.Context(), []string{})
 
-		report := cli.AuditLogReport()
+		report := v5.AuditLogReport(cli)
 		if report == nil || report.ServiceCount == 0 {
 			t.Fatal("expected audit log to capture services")
 		}

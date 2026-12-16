@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/larsartmann/cmdguard/v5/pkg/testutil"
+	"github.com/larsartmann/cmdguard/core/testutil"
 )
 
 func TestBuilder_CollectsAndBuildsAtomically(t *testing.T) {

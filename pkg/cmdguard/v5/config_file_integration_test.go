@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	core "github.com/larsartmann/cmdguard/core"
+	v5 "github.com/larsartmann/cmdguard/v5/pkg/cmdguard/v5"
 )
 
 type precedenceConfig struct {

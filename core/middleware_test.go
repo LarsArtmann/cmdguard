@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/larsartmann/cmdguard/v5/pkg/testutil"
+	"github.com/larsartmann/cmdguard/core/testutil"
 )
 
 func makeMiddlewareCommand[T any](name, desc string, handlerCalled *bool) Command[T, NoFlags] {
