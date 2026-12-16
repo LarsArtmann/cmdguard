@@ -23,6 +23,11 @@ Inspired by Domain-Driven Design (DDD) Ubiquitous Language.
 | SilenceUsage         | Suppresses cobra's usage-on-error footgun                           | True by default                                                     |
 | CoverageStamp        | CI-generated SVG committed to the repo on every master push         | The live coverage number; hand-maintained copies only date-stamp it |
 | ValidateRule         | One of the ten built-in validator names resolvable at parse time    | Registry source: `registerBuiltins()` in flags_validate.go          |
+| Core module          | `github.com/larsartmann/cmdguard/core` — the typed-flag engine      | Requires only cobra + samber/do + pflag (ADR-002); slim profile     |
+| Wrapper module       | `github.com/larsartmann/cmdguard/v5` — the batteries-on profile     | Re-exports core via `compat_generated.go`; owns fang/go-output/koanf/auditlog |
+| Executor             | `func(ctx, cmd, ExecutorPlan) error` — the neutral execution seam   | Core dispatches through it; root plugs the fang executor in         |
+| ExecutorPlan          | Neutral per-run execution state (version, hints, silence, Bag)      | Wrapper-only state travels in `Bag map[any]any`                     |
+| DIExtension          | Opaque per-CLI slot (`any`) for wrapper-only plugin state           | Carries the audit-log plugin; `WithDIExtension` sets it             |
 
 ## Entities
 
@@ -129,6 +134,7 @@ Rendering command output in multiple formats.
 | OutputTable  | Render tabular data in the selected output format                     |
 | OutputResult | Render structured data in the selected output format                  |
 | AuditLog     | DI service invocation audit trail (11 export formats)                 |
+| Format drift test | Root test pinning core's static format enum to go-output's live registry | Extending one side means extending both, same change |
 
 ### 5. Extension Points
 
