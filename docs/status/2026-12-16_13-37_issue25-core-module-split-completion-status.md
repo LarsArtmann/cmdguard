@@ -68,6 +68,7 @@ Nothing in the FINAL state is fucked up — every gate that can be green is gree
 ## f) NEXT 50 (brainstorm — most are ROADMAP fuel; HARVEST with routing rigor)
 
 **Release (blocking):**
+
 1. Tag `core v0.1.0` (C1/P0) — everything else in the release cluster waits on it.
 2. Decide root version (v5.3.0 suggested — `[Unreleased]` carries a feature-scale change) and cut the release with the finalized CHANGELOG entry.
 3. Post-tag: re-run `check-guide-sync.sh`; fix the content-drift findings that survive the compile-class self-heal.
@@ -135,4 +136,4 @@ Nothing in the FINAL state is fucked up — every gate that can be green is gree
 
 ---
 
-*Report convention per status-report skill: scope line + pinned HEAD (`ba948e6`) + sections a–g. Point-in-time snapshot — annotate via docs-health ANNOTATE, never rewrite.*
+_Report convention per status-report skill: scope line + pinned HEAD (`ba948e6`) + sections a–g. Point-in-time snapshot — annotate via docs-health ANNOTATE, never rewrite._
