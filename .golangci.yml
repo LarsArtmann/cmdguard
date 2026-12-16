@@ -180,8 +180,8 @@ linters:
         - anon
         - stdlib
         - generic
-        - github.com/larsartmann/cmdguard/v5/pkg/cmdguard/v5.ConfigFileLoader
-        - github.com/larsartmann/cmdguard/v5/pkg/cmdguard/v5.TypeCodec
+        - github.com/larsartmann/cmdguard/core.ConfigFileLoader
+        - github.com/larsartmann/cmdguard/core.TypeCodec
         - github.com/samber/do/v2.Injector
         - github.com/knadh/koanf/v2.Parser
     makezero:
@@ -289,13 +289,14 @@ linters:
         linters:
           - err113
           - wrapcheck
-      - path: pkg/cmdguard/v5/type_codec.go$
+      # Moved to core/ with the engine (ADR-002): same registries, same rule.
+      - path: core/type_codec.go$
         linters:
           - gochecknoglobals
-      - path: pkg/cmdguard/v5/flags_validate.go$
+      - path: core/flags_validate.go$
         linters:
           - gochecknoglobals
-      - path: pkg/cmdguard/v5/cli_command.go$
+      - path: core/cli_command.go$
         linters:
           - gochecknoglobals
       - path: pkg/cmdguard/v5/example_test.go$
@@ -305,6 +306,10 @@ linters:
         linters:
           - paralleltest
       - path: pkg/cmdguard/
+        linters:
+          - exhaustruct_v5
+      # core/ is the former pkg/cmdguard engine (ADR-002): same rules travel.
+      - path: core/
         linters:
           - exhaustruct_v5
       - path: examples/
@@ -372,6 +377,9 @@ linters:
       - path: pkg/
         linters:
           - goconst
+      - path: core/
+        linters:
+          - goconst
       - path: internal/
         linters:
           - goconst
@@ -396,6 +404,9 @@ linters:
       - path: pkg/cmdguard/
         linters:
           - varnamelen
+      - path: core/
+        linters:
+          - varnamelen
       - path: _test\.go$
         linters:
           - godoclint
@@ -406,6 +417,9 @@ linters:
         linters:
           - wsl_v5
       - path: pkg/
+        linters:
+          - testpackage
+      - path: core/
         linters:
           - testpackage
       - path: tests/
@@ -422,6 +436,9 @@ linters:
           - testpackage
           - thelper
       - path: pkg/testutil/
+        linters:
+          - thelper
+      - path: core/testutil/
         linters:
           - thelper
       - path: examples/
