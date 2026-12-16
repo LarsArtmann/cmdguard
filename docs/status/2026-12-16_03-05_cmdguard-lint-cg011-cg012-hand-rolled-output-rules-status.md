@@ -32,7 +32,7 @@ Another session is actively converting `pkg/cmdguard/v5` → a `core/` module (`
 
 ## a) FULLY DONE
 
-1. **CG011 `output battery not adopted`** (`lint/rule_ux_baseline.go`, rule def in `lint/rules.go`) — fires at a `NewCLI`/`NewApp` call without `WithOutputFormat`/`WithOutputFormatName` when a command handler *reaches* a hand-rolled write. Skips `opts...`.
+1. **CG011 `output battery not adopted`** (`lint/rule_ux_baseline.go`, rule def in `lint/rules.go`) — fires at a `NewCLI`/`NewApp` call without `WithOutputFormat`/`WithOutputFormatName` when a command handler _reaches_ a hand-rolled write. Skips `opts...`.
 2. **CG012 `hand-rolled command output`** (`lint/rule_hand_rolled_output.go`) — fires at each write-signal site (`fmt.Print*`/`Fprint*`, `json.MarshalWrite`/`json.NewEncoder` for `encoding/json` + `encoding/json/v2`, yaml/xml/gob NewEncoder, `tabwriter.NewWriter`, raw `w.Write`, `io.Copy`) reachable from a `NewCommand`/`NewParentCommand` handler func literal through same-package bare-ident calls. `os.Stderr`/`io.Discard` targets exempt; a function rendering through the battery contributes none of its sites.
 3. **Handler-reachability machinery** (`lint/crossfile.go`, `lint/walk.go`, helpers in `lint/ast_helpers.go`) — per-directory-group call graph over package-level functions, built once in `analyze`, cached with the rest; findings sorted for determinism.
 4. **Fixtures** (`lint/rules_test.go`) — positives: crm two-hop (doctorRun → writeDoctorReport), relay (`out.Write`), cross-file same-package, `NewParentCommand`, `WithOutputFormat`-accepts (CG012 still fires). Negatives: stderr write, request-body `json.Marshal`, `io.Copy(io.Discard)`, taskctl battery-rendering handler, named handlers (the erraudit/cmdguard-lint shape), spread options, prints-nothing CLI, test files, methods/struct-field writers.
@@ -155,4 +155,4 @@ Brainstorm per the skill's rule — the top ~10 are actionable, the tail is ROAD
 
 ---
 
-*Point-in-time snapshot at `e7d6499`; the auto-commit daemon owns commits in this window. Section (f) is HARVEST input for docs-health.*
+_Point-in-time snapshot at `e7d6499`; the auto-commit daemon owns commits in this window. Section (f) is HARVEST input for docs-health._

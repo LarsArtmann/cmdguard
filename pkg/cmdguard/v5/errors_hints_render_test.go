@@ -98,5 +98,3 @@ func TestWriteErrorWithHint_NoHintForUnknownError(t *testing.T) {
 		t.Errorf("expected no hint for an unknown error, got: %s", buf.String())
 	}
 }
-
-

@@ -44,7 +44,6 @@ func expandConfigPath(path string) string {
 	return path
 }
 
-
 // KoanfLoader implements [ConfigFileLoader] using koanf for multi-format config
 // parsing. It supports YAML, TOML, and JSON files with automatic format detection
 // based on file extension (.yaml/.yml, .toml, .json).

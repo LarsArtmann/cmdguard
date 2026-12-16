@@ -7,7 +7,7 @@ minimumReleaseAgeExclude:
   - "@astrojs/markdown-satteri@0.4.8 || 0.5.0"
   - "@astrojs/runtime@0.1.0 || 0.1.4"
   - "@astrojs/vite-plugin-astro@0.1.1 || 0.1.5"
-  - astro@7.4.10 || 7.5.0
+  - astro@7.4.10 || 7.5.0 || 7.5.2
 overrides:
   http-cache-semantics: ^4.2.1
   postcss-nested: ^8.0.1

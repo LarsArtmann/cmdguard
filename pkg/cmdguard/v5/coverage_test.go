@@ -148,7 +148,6 @@ func TestWithFangColorScheme(t *testing.T) {
 	})
 }
 
-
 func TestBranchWithDuration(t *testing.T) {
 	t.Parallel()
 

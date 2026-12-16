@@ -10,7 +10,6 @@ import (
 	"strings"
 	"testing"
 
-
 	"github.com/larsartmann/cmdguard/core/testutil"
 )
 

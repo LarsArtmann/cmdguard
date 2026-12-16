@@ -347,8 +347,7 @@ func TestCLINoColor(t *testing.T) {
 	t.Run("NoColor returns true after --no-color is parsed", func(t *testing.T) {
 		t.Parallel()
 
-		cli, err := core.NewCLI("test", "Test", testCLIConfig{},
-			)
+		cli, err := core.NewCLI("test", "Test", testCLIConfig{})
 		if err != nil {
 			t.Fatalf("NewCLI failed: %v", err)
 		}
@@ -370,8 +369,7 @@ func TestCLINoColor(t *testing.T) {
 func TestCLINoColorEnvVar(t *testing.T) {
 	t.Setenv("NO_COLOR", "1")
 
-	cli, err := core.NewCLI("test", "Test", testCLIConfig{},
-		)
+	cli, err := core.NewCLI("test", "Test", testCLIConfig{})
 	if err != nil {
 		t.Fatalf("NewCLI failed: %v", err)
 	}
@@ -393,8 +391,7 @@ func TestCLINoColorRestoresEnvVar(t *testing.T) {
 		t.Setenv("NO_COLOR", "")
 		os.Unsetenv("NO_COLOR")
 
-		cli, err := core.NewCLI("test", "Test", testCLIConfig{},
-			)
+		cli, err := core.NewCLI("test", "Test", testCLIConfig{})
 		if err != nil {
 			t.Fatalf("NewCLI failed: %v", err)
 		}
@@ -416,8 +413,7 @@ func TestCLINoColorRestoresEnvVar(t *testing.T) {
 	t.Run("restores previous NO_COLOR value", func(t *testing.T) {
 		t.Setenv("NO_COLOR", "0")
 
-		cli, err := core.NewCLI("test", "Test", testCLIConfig{},
-			)
+		cli, err := core.NewCLI("test", "Test", testCLIConfig{})
 		if err != nil {
 			t.Fatalf("NewCLI failed: %v", err)
 		}

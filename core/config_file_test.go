@@ -7,7 +7,6 @@ import (
 	"path/filepath"
 	"slices"
 	"testing"
-
 )
 
 // writeJSONConfigFile writes body as a JSON config file inside dir and returns the

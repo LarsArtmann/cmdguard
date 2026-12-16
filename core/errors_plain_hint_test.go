@@ -18,7 +18,7 @@ func TestWritePlainErrorHint_SkipsMachineReadableFormat(t *testing.T) {
 
 	cli, err := NewCLI(
 		"app", "App", testConfig{},
-				WithOutputFormatName("json"),
+		WithOutputFormatName("json"),
 	)
 	testutil.AssertNoError(t, err)
 

@@ -3,8 +3,8 @@ package v5
 import (
 	"context"
 
-	auditlog "github.com/larsartmann/samber-do-auditlog"
 	core "github.com/larsartmann/cmdguard/core"
+	auditlog "github.com/larsartmann/samber-do-auditlog"
 	"github.com/samber/do/v2"
 )
 

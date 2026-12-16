@@ -110,4 +110,3 @@ func newTestCLI(t *testing.T) *core.CLI[testCLIConfig] {
 
 	return cli
 }
-
