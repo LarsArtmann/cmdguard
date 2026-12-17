@@ -1,0 +1,49 @@
+name: Links
+
+# External links rot without a commit touching them, so they are checked on a
+# weekly schedule rather than per pull request. The schedule is the only
+# trigger: a failing run shows up as a red scheduled workflow, not as a
+# blocked change.
+on:
+  schedule:
+    - cron: "17 4 * * 1" # 04:17 UTC every Monday
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lychee:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Living documents only: point-in-time reports (docs/status) cite the
+      # links they fixed when they were written. Root-relative links are
+      # internal to the website and are covered by check-website-links.py.
+      - name: Check external links
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: >-
+            --verbose
+            --no-progress
+            --config lychee.toml
+            --exclude-link ^/
+            --exclude-mail
+            --max-retries 3
+            --timeout 20
+            README.md
+            FEATURES.md
+            ROADMAP.md
+            TODO_LIST.md
+            AGENTS.md
+            CHANGELOG.md
+            core/CHANGELOG.md
+            'docs/*.md'
+            'docs/adr/*.md'
+            'lint/README.md'
+            'lint/CHANGELOG.md'
+            'website/src/content/docs/**/*.mdx'
+          output: lychee/report.md
+          fail: true
+          token: ${{ github.token }}
