@@ -1,13 +1,25 @@
 #!/usr/bin/env bash
-# fleet-sweep.sh — golangci-lint + go vet + go build across the v5.1.0 fleet.
+# fleet-sweep.sh — go vet + golangci-lint across the cmdguard consumer fleet.
 # Read-only sweep; prints a per-repo verdict table for the findings doc.
+#
+# FLEET_ROOT   directory holding one checkout per repository (default ~/projects)
+# FLEET_REPOS  space-separated repository names (default: the list below)
+# --list       print the repository names and exit, for a caller that clones them first
 set -uo pipefail
 export GOEXPERIMENT=jsonv2
 
-REPOS="AutoCart InboxClean Standup-Killer Zlota44 code-duplicate-analyzer crm docs-organizer erraudit file-and-image-renamer go-auto-upgrade go-credentials-store go-version-auto-configure go-wizard-sdk google-domain-detector io-surface lean-business-plan media-atlas mr-sync nsfw-classifier pim-sync projects-management-automation samber-linter securitymd terraform-diagrams-aggregator timesheets yt-history-intel"
+FLEET_ROOT="${FLEET_ROOT:-$HOME/projects}"
+FLEET_REPOS="${FLEET_REPOS:-AutoCart InboxClean Standup-Killer Zlota44 code-duplicate-analyzer crm docs-organizer erraudit file-and-image-renamer go-auto-upgrade go-credentials-store go-version-auto-configure go-wizard-sdk google-domain-detector io-surface lean-business-plan media-atlas mr-sync nsfw-classifier pim-sync projects-management-automation samber-linter securitymd terraform-diagrams-aggregator timesheets yt-history-intel}"
 
-for repo in $REPOS; do
-	d=/home/lars/projects/$repo
+read -r -a fleet_repos <<<"$FLEET_REPOS"
+
+if [ "${1:-}" = "--list" ]; then
+	printf '%s\n' "${fleet_repos[@]}"
+	exit 0
+fi
+
+for repo in "${fleet_repos[@]}"; do
+	d=$FLEET_ROOT/$repo
 	[ -d "$d" ] || {
 		echo "MISSING $repo"
 		continue
