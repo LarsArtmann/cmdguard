@@ -71,9 +71,10 @@ func listValuesCLI[T any](
 	return cli, run
 }
 
-// elementInError is the error text that names element as the offending one.
-func elementInError(flag, element string) string {
-	return `"` + flag + `" element "` + element + `"`
+// elementInError is the error text that names element of the "items" flag as
+// the offending one.
+func elementInError(element string) string {
+	return `"items" element "` + element + `"`
 }
 
 func TestValidateFlags_ListValuesValidateEachElement(t *testing.T) {
@@ -146,7 +147,7 @@ func TestValidateFlags_ListValuesValidateEachElement(t *testing.T) {
 			}
 
 			testutil.AssertErrorIs(t, err, ErrInvalidEnum)
-			assertErrorContains(t, err, elementInError("items", tt.wantBad), "a", "b")
+			assertErrorContains(t, err, elementInError(tt.wantBad), "a", "b")
 
 			if tt.wantAbsent != "" && strings.Contains(err.Error(), tt.wantAbsent) {
 				t.Errorf("error must not show the rendered list %q: %v", tt.wantAbsent, err)
@@ -157,9 +158,8 @@ func TestValidateFlags_ListValuesValidateEachElement(t *testing.T) {
 
 // TestValidateFlags_ListValuesFromEnvValidateEachElement reads the list from
 // an environment variable, which flag parsing splits the way it splits a
-// default.
+// default. Every case calls t.Setenv, so none of them can run in parallel.
 func TestValidateFlags_ListValuesFromEnvValidateEachElement(t *testing.T) {
-	//nolint:paralleltest // t.Setenv is process-wide
 	type envListConfig struct {
 		Items []string `flag:"items" env:"LIST_VALUES_ITEMS" values:"a,b"`
 	}
@@ -198,7 +198,7 @@ func TestValidateFlags_ListValuesFromEnvValidateEachElement(t *testing.T) {
 			}
 
 			testutil.AssertErrorIs(t, err, ErrInvalidEnum)
-			assertErrorContains(t, err, elementInError("items", tt.wantBad), "a", "b")
+			assertErrorContains(t, err, elementInError(tt.wantBad), "a", "b")
 		})
 	}
 }
@@ -259,7 +259,7 @@ func TestExecute_ListValuesReachTheHandlerAndAreValidated(t *testing.T) {
 			}
 
 			testutil.AssertErrorIs(t, err, ErrInvalidEnum)
-			assertErrorContains(t, err, elementInError("items", tt.wantBad))
+			assertErrorContains(t, err, elementInError(tt.wantBad))
 			testutil.AssertBoolFalse(t, run.ran, "handler ran")
 		})
 	}
@@ -387,7 +387,7 @@ func TestValidateConfig_ListValuesValidateEachElement(t *testing.T) {
 		Level string `flag:"level" values:"debug,info,warn"`
 	}
 
-	const listMessage = `config field Items: invalid enum value: "items" element "c", allowed: [a b]`
+	const listMessage = `config field "Items": invalid enum value: "items" element "c", allowed: [a b]`
 
 	tests := []struct {
 		name string
@@ -447,7 +447,7 @@ func TestValidateConfig_ListValuesValidateEachElement(t *testing.T) {
 		{
 			name: "scalar value keeps its message",
 			cfg:  scalarConfig{Level: "invalid"},
-			wantMessage: `config field Level: invalid value "invalid", ` +
+			wantMessage: `config field "Level": invalid value "invalid", ` +
 				`must be one of: [debug info warn]`,
 		},
 	}
@@ -467,6 +467,58 @@ func TestValidateConfig_ListValuesValidateEachElement(t *testing.T) {
 			assertErrorContains(t, err, tt.wantMessage)
 		})
 	}
+}
+
+// TestUpdateTagDefaultsFromConfig_ListFieldKeepsItsElements pins the declared
+// form of a list the config-file overlay hands on as a flag default.
+func TestUpdateTagDefaultsFromConfig_ListFieldKeepsItsElements(t *testing.T) {
+	t.Parallel()
+
+	type Config struct {
+		Items []string `flag:"items" default:"a" values:"a,b"`
+	}
+
+	registry := MustNewFlagRegistryForTest(t, &Config{})
+
+	cfg := Config{Items: []string{"a", "b"}}
+	registry.updateTagDefaultsFromConfig(&cfg, []string{"Items"})
+
+	for tag := range registry.TagsSeq() {
+		if tag.Name == "items" {
+			testutil.AssertFieldEqString(t, tag.Default, "a,b", "items default")
+
+			return
+		}
+	}
+
+	t.Fatal("expected an items tag")
+}
+
+// TestExecute_ListFromConfigFileKeepsItsElements runs a list set by a config
+// file on a flag without a values tag: the handler must receive the file's
+// elements, not one rendered blob.
+func TestExecute_ListFromConfigFileKeepsItsElements(t *testing.T) {
+	t.Parallel()
+
+	type plainListConfig struct {
+		Items []string `flag:"items" json:"items" help:"Items to include"`
+	}
+
+	configPath := filepath.Join(t.TempDir(), "config.json")
+	err := os.WriteFile(configPath, []byte(`{"items": ["a", "b"]}`), 0o600)
+	testutil.AssertNoError(t, err)
+
+	cli, run := listValuesCLI(
+		t,
+		plainListConfig{},
+		func(cfg *plainListConfig) []string { return cfg.Items },
+		WithConfigFileLoader(&jsonFileLoader{path: configPath}, configPath),
+	)
+
+	testutil.AssertNoError(t, cli.ExecuteWithArgs(t.Context(), []string{"run"}))
+
+	testutil.AssertBoolTrue(t, run.ran, "handler ran")
+	testutil.AssertStringSlicesEqual(t, run.items, []string{"a", "b"}, "items")
 }
 
 // TestExecute_ListValuesFromConfigFile runs a list set by a config file: the
@@ -528,7 +580,7 @@ func TestExecute_ListValuesFromConfigFile(t *testing.T) {
 			}
 
 			testutil.AssertErrorIs(t, err, ErrInvalidEnum)
-			assertErrorContains(t, err, elementInError("items", tt.wantBad))
+			assertErrorContains(t, err, elementInError(tt.wantBad))
 			testutil.AssertBoolFalse(t, run.ran, "handler ran")
 		})
 	}

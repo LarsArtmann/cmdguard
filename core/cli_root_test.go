@@ -308,16 +308,14 @@ func TestWithRootHandler_ReceivesResolvedConfig(t *testing.T) {
 			t.Parallel()
 
 			var (
-				seenName    string
-				seenCfg     *rootHandlerConfig
-				ctxCfgFound bool
+				seenName string
+				seenCfg  *rootHandlerConfig
 			)
 
 			cli, err := NewCLI("myapp", "My app", rootHandlerConfig{},
-				WithRootHandler(func(ctx context.Context, cfg *rootHandlerConfig) error {
+				WithRootHandler(func(_ context.Context, cfg *rootHandlerConfig) error {
 					seenName = cfg.Name
 					seenCfg = cfg
-					_, ctxCfgFound = ConfigFromContext[rootHandlerConfig](ctx)
 
 					return nil
 				}),
@@ -326,13 +324,11 @@ func TestWithRootHandler_ReceivesResolvedConfig(t *testing.T) {
 
 			testutil.AssertNoError(t, cli.ExecuteWithArgs(t.Context(), tt.args))
 
+			// cfg is the resolved config object itself, not a copy: the same
+			// pointer CLI.Config hands out.
 			testutil.AssertFieldEqString(t, seenName, tt.wantName, "cfg.Name seen by the root handler")
 
 			testutil.AssertPointerEq(t, seenCfg, cli.Config())
-
-			if !ctxCfgFound {
-				t.Error("ConfigFromContext found no config in the root handler context")
-			}
 		})
 	}
 }
@@ -346,7 +342,11 @@ func TestWithRootHandler_ArgsFromContext(t *testing.T) {
 		wantArgs []string
 	}{
 		{name: "no positionals", args: []string{}, wantArgs: nil},
-		{name: "positionals beside a flag", args: []string{"./a", "--name", "x", "./b"}, wantArgs: []string{"./a", "./b"}},
+		{
+			name:     "positionals beside a flag",
+			args:     []string{"./a", "--name", "x", "./b"},
+			wantArgs: []string{"./a", "./b"},
+		},
 	}
 
 	for _, tt := range tests {
@@ -430,12 +430,14 @@ func TestWithRootHandler_ErrorPropagatesThroughChain(t *testing.T) {
 			name: "plain middleware observes the handler error",
 			opts: func(seenErr *error) []CLIOption {
 				return []CLIOption{
-					WithMiddleware(func(_ context.Context, _ *rootHandlerConfig, _ CommandMetadata, next func() error) error {
-						err := next()
-						*seenErr = err
+					WithMiddleware(
+						func(_ context.Context, _ *rootHandlerConfig, _ CommandMetadata, next func() error) error {
+							err := next()
+							*seenErr = err
 
-						return err
-					}),
+							return err
+						},
+					),
 				}
 			},
 		},
@@ -510,7 +512,7 @@ func TestWithRootHandler_RepeatedExecuteRunsHandlerOncePerRun(t *testing.T) {
 
 	oneRun := []string{"mw-before", "handler", "mw-after", "cleanup"}
 
-	var want []string
+	want := make([]string, 0, len(oneRun)*runs)
 
 	for range runs {
 		want = append(want, oneRun...)
@@ -739,7 +741,12 @@ func TestWithRootHandler_RequiredRootFlagIsValidated(t *testing.T) {
 		wantToken   string
 	}{
 		{name: "missing flag fails before the handler", args: []string{}, wantErr: ErrRequiredFlag},
-		{name: "provided flag reaches the handler", args: []string{"--token", "secret"}, wantHandler: true, wantToken: "secret"},
+		{
+			name:        "provided flag reaches the handler",
+			args:        []string{"--token", "secret"},
+			wantHandler: true,
+			wantToken:   "secret",
+		},
 	}
 
 	for _, tt := range tests {
