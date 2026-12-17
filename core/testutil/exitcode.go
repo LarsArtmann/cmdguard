@@ -55,7 +55,7 @@ var (
 	errMatrixNoCases    error = errors.New("AssertExitMatrix: no cases")
 	errMatrixNilMapper  error = errors.New("AssertExitMatrix: nil ExitMapper; pass the library's ExitCode")
 	errMatrixNilRunner  error = errors.New("AssertExitMatrix: nil ExitRunner; pass the CLI")
-	errNonZeroNilErr    error = errors.New("AssertNonZeroExit: expected an error, got nil")
+	errNonZeroNoError   error = errors.New("AssertNonZeroExit: expected an error, got nil")
 	errNonZeroNilMapper error = errors.New("AssertNonZeroExit: nil ExitMapper; pass the library's ExitCode")
 	errSweepNoCases     error = errors.New("AssertFailureModesExitNonZero: no cases")
 )
@@ -153,6 +153,7 @@ func observeExitMatrix(
 		}
 
 		failed++
+
 		findings = append(findings, caseFindings...)
 	}
 
@@ -184,8 +185,9 @@ func AssertExitMatrixGolden(t *testing.T, runner ExitRunner, mapper ExitMapper, 
 	observations := make([]ExitObservation, 0, len(cases))
 	for _, tc := range cases {
 		obs, findings := observeExitCase(t.Context(), runner, mapper, tc)
-		reportFindings(t, findings)
 		observations = append(observations, obs)
+
+		reportFindings(t, findings)
 	}
 
 	if err := compareExitMatrixGolden(observations, goldenPath); err != nil {
@@ -250,7 +252,7 @@ func AssertNonZeroExit(t *testing.T, mapper ExitMapper, err error) {
 
 	// A missing error or mapper cannot be continued past — the caller would
 	// dereference a nil error next — so those two keep failing fast.
-	if errors.Is(verifyErr, errNonZeroNilErr) || errors.Is(verifyErr, errNonZeroNilMapper) {
+	if errors.Is(verifyErr, errNonZeroNoError) || errors.Is(verifyErr, errNonZeroNilMapper) {
 		failFatal(t, verifyErr)
 	}
 
@@ -265,7 +267,7 @@ func AssertNonZeroExit(t *testing.T, mapper ExitMapper, err error) {
 //	Expect(testutil.VerifyNonZeroExit(v5.ExitCode, err)).To(Succeed())
 func VerifyNonZeroExit(mapper ExitMapper, err error) error {
 	if err == nil {
-		return errNonZeroNilErr
+		return errNonZeroNoError
 	}
 
 	if mapper == nil {
@@ -285,7 +287,10 @@ func verifyExitCase(ctx context.Context, runner ExitRunner, mapper ExitMapper, t
 	obs, findings := observeExitCase(ctx, runner, mapper, tc)
 
 	if obs.Code != tc.WantCode {
-		findings = append(findings, finding("%s: exit hook got %d, want %d (err=%q)", tc.Name, obs.Code, tc.WantCode, obs.Err))
+		findings = append(
+			findings,
+			finding("%s: exit hook got %d, want %d (err=%q)", tc.Name, obs.Code, tc.WantCode, obs.Err),
+		)
 	}
 
 	return obs, findings
@@ -293,7 +298,12 @@ func verifyExitCase(ctx context.Context, runner ExitRunner, mapper ExitMapper, t
 
 // observeExitCase runs one row and returns what it observed together with
 // every seam invariant the row broke.
-func observeExitCase(ctx context.Context, runner ExitRunner, mapper ExitMapper, tc ExitCase) (ExitObservation, []error) {
+func observeExitCase(
+	ctx context.Context,
+	runner ExitRunner,
+	mapper ExitMapper,
+	tc ExitCase,
+) (ExitObservation, []error) {
 	hookCalls := 0
 	hookCode := 0
 
@@ -322,7 +332,10 @@ func observeExitCase(ctx context.Context, runner ExitRunner, mapper ExitMapper, 
 		}
 
 		if hookCalls != 0 {
-			findings = append(findings, finding("%s: successful run called the exit hook %d time(s) with %d", tc.Name, hookCalls, hookCode))
+			findings = append(
+				findings,
+				finding("%s: successful run called the exit hook %d time(s) with %d", tc.Name, hookCalls, hookCode),
+			)
 		}
 
 		return obs, findings
@@ -333,11 +346,17 @@ func observeExitCase(ctx context.Context, runner ExitRunner, mapper ExitMapper, 
 	}
 
 	if hookCalls != 1 {
-		findings = append(findings, finding("%s: failing run called the exit hook %d time(s), want exactly 1", tc.Name, hookCalls))
+		findings = append(
+			findings,
+			finding("%s: failing run called the exit hook %d time(s), want exactly 1", tc.Name, hookCalls),
+		)
 	}
 
 	if obs.ErrorExitCode != obs.Code {
-		findings = append(findings, finding("%s: hook code %d != ExitCode(err) %d (err=%q)", tc.Name, obs.Code, obs.ErrorExitCode, obs.Err))
+		findings = append(
+			findings,
+			finding("%s: hook code %d != ExitCode(err) %d (err=%q)", tc.Name, obs.Code, obs.ErrorExitCode, obs.Err),
+		)
 	}
 
 	return obs, findings
@@ -418,11 +437,11 @@ func RunBinaryResult(ctx context.Context, binary string, args ...string) (Proces
 
 	result := ProcessResult{Code: 0, Signaled: false, Stdout: "", Stderr: ""}
 
-	err := cmd.Run()
-	if err != nil {
-		exitErr, ok := errors.AsType[*exec.ExitError](err)
+	runErr := cmd.Run()
+	if runErr != nil {
+		exitErr, ok := errors.AsType[*exec.ExitError](runErr)
 		if !ok {
-			return ProcessResult{Code: 0, Signaled: false, Stdout: "", Stderr: ""}, fmt.Errorf("running %s %v: %w", binary, args, err)
+			return result, fmt.Errorf("running %s %v: %w", binary, args, runErr)
 		}
 
 		result.Code = exitErr.ExitCode()
@@ -484,6 +503,7 @@ func VerifyFailureModesExitNonZero(ctx context.Context, binary string, cases [][
 		}
 
 		failed++
+
 		findings = append(findings, err)
 	}
 
