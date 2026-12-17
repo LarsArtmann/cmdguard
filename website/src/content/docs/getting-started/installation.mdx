@@ -28,6 +28,28 @@ For convenience, you can alias the import:
 import v5 "github.com/larsartmann/cmdguard/v5/pkg/cmdguard/v5"
 ```
 
+## Two Modules
+
+Since v5.2.0 the library ships as two modules. Both carry the same engine:
+typed flags, commands, middleware, validation, the `describe` contract,
+`doctor`, `version` and the exit-code contract.
+
+| Module                    | Import path                                        | Brings along                                                                                                      | Choose when                                                             |
+| ------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| **cmdguard/v5** (default) | `github.com/larsartmann/cmdguard/v5/pkg/cmdguard/v5` | the engine plus styled help and errors (fang), `--output` and the renderers (go-output), the JSON/YAML/TOML config loader (koanf), the audit log | You want the batteries: this is what the guides show                   |
+| **cmdguard/core** (slim)  | `github.com/larsartmann/cmdguard/core`             | cobra, pflag and samber/do only; no `charm.land/*`, koanf, go-output or audit-log module                          | A tight dependency budget, or a CLI that renders its own output         |
+
+```bash
+go get github.com/larsartmann/cmdguard/core@latest
+```
+
+The v5 package re-exports the whole core API under the same names, so a guide
+example reads the same with either import once `v5.` becomes `core.`. Only the
+batteries have no core counterpart: `WithFang`, `WithOutputFormat`,
+`OutputTable`/`OutputResult`, `WithConfigFile` and `WithAuditLog`. A slim CLI
+still decides its machine-readable output with `WithOutputFormatName("json")`
+and loads config files through `WithConfigFileLoader`.
+
 ## Optional Sub-Modules
 
 cmdguard's core stays lean. Seven optional features live in standalone sub-modules so you import only what you need:
@@ -39,7 +61,7 @@ cmdguard's core stays lean. Seven optional features live in standalone sub-modul
 | **spinner**        | `github.com/larsartmann/cmdguard/spinner`        | Terminal spinner middleware   |
 | **telemetry**      | `github.com/larsartmann/cmdguard/telemetry`      | OpenTelemetry spans           |
 | **flightrecorder** | `github.com/larsartmann/cmdguard/flightrecorder` | Runtime trace flight recorder |
-| **lint**           | `github.com/larsartmann/cmdguard/lint`           | cmdguard usage linter (CG001-CG008) |
+| **lint**           | `github.com/larsartmann/cmdguard/lint`           | cmdguard usage linter (CG001-CG012) |
 | **schema**         | `github.com/larsartmann/cmdguard/schema`         | JSON Schema emitter for config structs |
 
 ```bash
