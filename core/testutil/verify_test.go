@@ -243,7 +243,10 @@ func TestVerifyExitMatrix(t *testing.T) {
 			runner: fakeRunner{behavior: "failure", code: 1},
 			mapper: fakeMapper,
 			cases:  []ExitCase{{Name: "wrong want", Args: []string{"fail"}, WantCode: 42, WantErrIs: nil}},
-			subs:   []string{"exit matrix: 1 of 1 case(s) failed:", `wrong want: exit hook got 1, want 42 (err="command failed")`},
+			subs: []string{
+				"exit matrix: 1 of 1 case(s) failed:",
+				`wrong want: exit hook got 1, want 42 (err="command failed")`,
+			},
 		},
 		{
 			name:   "hook disagrees with the mapper",
@@ -325,7 +328,11 @@ func TestVerifyExitMatrix(t *testing.T) {
 			}
 
 			if tc.notMatch != nil && errors.Is(err, tc.notMatch) {
-				t.Errorf("error %v must not match %v: a finding reports the mismatch, it is not the mismatch", err, tc.notMatch)
+				t.Errorf(
+					"error %v must not match %v: a finding reports the mismatch, it is not the mismatch",
+					err,
+					tc.notMatch,
+				)
 			}
 		})
 	}
@@ -400,7 +407,13 @@ func TestVerifyExitMatrixGolden(t *testing.T) {
 				goldenPath = writeGoldenFile(t, "exit_codes.json", tc.golden)
 			}
 
-			err := VerifyExitMatrixGolden(t.Context(), fakeRunner{behavior: "failure", code: 1}, fakeMapper, tc.cases, goldenPath)
+			err := VerifyExitMatrixGolden(
+				t.Context(),
+				fakeRunner{behavior: "failure", code: 1},
+				fakeMapper,
+				tc.cases,
+				goldenPath,
+			)
 
 			subs := make([]string, 0, len(tc.subs))
 			for _, sub := range tc.subs {
@@ -669,7 +682,13 @@ func TestVerifyFailureModesExitNonZero(t *testing.T) {
 
 		err := VerifyFailureModesExitNonZero(t.Context(), "sh", [][]string{{"-c", "kill -9 $$"}})
 
-		assertFinding(t, err, nil, "failure-mode sweep: 1 of 1 case(s) failed:", "process died by signal, want a controlled failure")
+		assertFinding(
+			t,
+			err,
+			nil,
+			"failure-mode sweep: 1 of 1 case(s) failed:",
+			"process died by signal, want a controlled failure",
+		)
 	})
 
 	t.Run("a binary that cannot start is reported per case", func(t *testing.T) {

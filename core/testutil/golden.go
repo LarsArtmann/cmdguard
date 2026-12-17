@@ -45,10 +45,12 @@ func updateGoldensRequested() bool {
 
 // writeGolden persists got at goldenPath, creating its parent directories.
 func writeGolden(goldenPath string, got []byte) error {
+	//nolint:gosec // G703: the golden path is chosen by the test, not by untrusted input
 	if mkErr := os.MkdirAll(filepath.Dir(goldenPath), goldenDirPerm); mkErr != nil {
 		return fmt.Errorf("creating golden dir: %w", mkErr)
 	}
 
+	//nolint:gosec // G703: the golden path is chosen by the test, not by untrusted input
 	if writeErr := os.WriteFile(goldenPath, got, goldenFilePerm); writeErr != nil {
 		return fmt.Errorf("writing golden: %w", writeErr)
 	}
@@ -59,6 +61,7 @@ func writeGolden(goldenPath string, got []byte) error {
 // readGolden loads the committed golden at goldenPath. A missing file
 // reports the -update-golden hint instead of the bare stat error.
 func readGolden(goldenPath string) ([]byte, error) {
+	//nolint:gosec // G703: the golden path is chosen by the test, not by untrusted input
 	want, err := os.ReadFile(goldenPath)
 	if err != nil {
 		if os.IsNotExist(err) {
