@@ -82,7 +82,7 @@ func AssertExitMatrix(t *testing.T, runner ExitRunner, mapper ExitMapper, cases 
 	t.Helper()
 
 	if err := checkExitMatrix(runner, mapper, cases); err != nil {
-		t.Fatal(err)
+		failFatal(t, err)
 	}
 
 	for _, tc := range cases {
@@ -189,7 +189,7 @@ func AssertExitMatrixGolden(t *testing.T, runner ExitRunner, mapper ExitMapper, 
 	}
 
 	if err := compareExitMatrixGolden(observations, goldenPath); err != nil {
-		t.Fatal(err)
+		failFatal(t, err)
 	}
 }
 
@@ -251,7 +251,7 @@ func AssertNonZeroExit(t *testing.T, mapper ExitMapper, err error) {
 	// A missing error or mapper cannot be continued past — the caller would
 	// dereference a nil error next — so those two keep failing fast.
 	if errors.Is(verifyErr, errNonZeroNilErr) || errors.Is(verifyErr, errNonZeroNilMapper) {
-		t.Fatal(verifyErr)
+		failFatal(t, verifyErr)
 	}
 
 	t.Error(verifyErr)
@@ -390,7 +390,7 @@ func RunBinary(t *testing.T, binary string, args ...string) ProcessResult {
 
 	result, err := RunBinaryResult(t.Context(), binary, args...)
 	if err != nil {
-		t.Fatal(err)
+		failFatal(t, err)
 	}
 
 	return result
@@ -445,7 +445,7 @@ func AssertFailureModesExitNonZero(t *testing.T, binary string, cases [][]string
 	t.Helper()
 
 	if len(cases) == 0 {
-		t.Fatal(errSweepNoCases)
+		failFatal(t, errSweepNoCases)
 	}
 
 	for _, args := range cases {

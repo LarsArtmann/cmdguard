@@ -72,7 +72,7 @@ func AssertDescribeContract(t *testing.T, cli DescribeDescriber, goldenPath stri
 	t.Helper()
 
 	if err := VerifyDescribeContract(cli, goldenPath); err != nil {
-		t.Fatal(err)
+		failFatal(t, err)
 	}
 }
 
@@ -97,7 +97,7 @@ func DescribeContractFromBinary(t *testing.T, binary string) string {
 
 	contract, err := CaptureDescribeContract(t.Context(), binary)
 	if err != nil {
-		t.Fatal(err)
+		failFatal(t, err)
 	}
 
 	return contract

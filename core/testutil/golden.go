@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"testing"
 )
 
 // goldenDirPerm is the permission of a directory created for a golden file.
@@ -85,6 +86,15 @@ func compareGolden(got []byte, goldenPath string) (bool, error) {
 	}
 
 	return bytes.Equal(got, want), nil
+}
+
+// failFatal fails t with a finding's exact text. It formats with %s because
+// t.Fatal would append a newline and double the trailing blank line of a
+// finding that embeds rendered JSON.
+func failFatal(t *testing.T, err error) {
+	t.Helper()
+
+	t.Fatalf("%s", err)
 }
 
 // finding renders one harness failure message as an error. A finding is a
