@@ -34,8 +34,9 @@ func (*typedRootHandler[T]) isRootHandler() {}
 // name, the root's command path and [PhaseRun]. cfg is the resolved config;
 // positional arguments come from [ArgsFromContext].
 //
-// An argument that names a subcommand is dispatched to that subcommand. A
-// nil handler fails CLI construction with [ErrMissingHandler].
+// An argument that names a subcommand is dispatched to that subcommand; every
+// other argument is a positional argument of the root. A nil handler fails
+// CLI construction with [ErrMissingHandler].
 func WithRootHandler[T any](fn func(ctx context.Context, cfg *T) error) CLIOption {
 	return func(s *cliSpec) {
 		if fn == nil {
