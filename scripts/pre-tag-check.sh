@@ -15,6 +15,9 @@
 #   scripts/pre-tag-check.sh v5.1.0 --fast     # tree checks + workflow gates only
 #                                              # (use ONLY when a green `nix run .#check-all`
 #                                              #  exists for the exact HEAD being tagged)
+#   scripts/pre-tag-check.sh core/v0.1.0 --fast  # sub-module tag: same tree checks, the
+#                                              # module's CHANGELOG, tests + lint run in
+#                                              # <module>/, the website build is skipped
 # Exit 0 = safe to tag and push. Anything else = DO NOT TAG.
 set -euo pipefail
 
@@ -29,7 +32,9 @@ fail() {
 }
 
 [ -n "$TAG" ] || fail "usage: pre-tag-check.sh <tag> [--fast]"
-[[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || fail "tag '$TAG' is not a valid semver tag"
+[[ "$TAG" =~ ^([a-z][a-z0-9]*/)?v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] ||
+	fail "tag '$TAG' is not a valid semver tag (vX.Y.Z or <module>/vX.Y.Z)"
+MODULE_DIR="${BASH_REMATCH[1]:-}"
 
 echo "=== pre-tag-check: $TAG (mode: $MODE) ==="
 
@@ -59,10 +64,14 @@ if [ "$(git rev-parse HEAD)" != "$(git rev-parse "origin/$BRANCH")" ]; then
 	fi
 fi
 
-# 4. CHANGELOG must carry a section for the tag (release notes source of truth).
-VERSION_NO_V="${TAG#v}"
-if ! grep -q "^## \[$VERSION_NO_V\]" CHANGELOG.md; then
-	fail "CHANGELOG.md has no '## [$VERSION_NO_V]' section; draft it from [Unreleased] first"
+# 4. The CHANGELOG must carry a section for the tag (release notes source of
+#    truth): the root CHANGELOG.md, or <module>/CHANGELOG.md for a sub-module tag.
+VERSION_NO_V="${TAG##*/}"
+VERSION_NO_V="${VERSION_NO_V#v}"
+CHANGELOG="${MODULE_DIR}CHANGELOG.md"
+[ -f "$CHANGELOG" ] || fail "$CHANGELOG does not exist; write it before tagging $TAG"
+if ! grep -q "^## \[$VERSION_NO_V\]" "$CHANGELOG"; then
+	fail "$CHANGELOG has no '## [$VERSION_NO_V]' section; draft it from [Unreleased] first"
 fi
 
 # 5. Full battery (default) — build+test+lint+fmt+tidy across all 9 modules.
@@ -75,12 +84,18 @@ else
 fi
 
 # 6. The release workflow's own gates, re-run locally (GOEXPERIMENT matches ci.yml).
-echo "--- go test ./... -race (release workflow gate) ---"
-GOEXPERIMENT=jsonv2 go test ./... -count=1 -timeout 120s -race || fail "release workflow tests failed"
+echo "--- go test ./... -race (release workflow gate, ${MODULE_DIR:-.}) ---"
+(
+	cd "${MODULE_DIR:-.}"
+	GOEXPERIMENT=jsonv2 go test ./... -count=1 -timeout 120s -race
+) || fail "release workflow tests failed"
 
-echo "--- golangci-lint run ./... (release workflow gate) ---"
+echo "--- golangci-lint run ./... (release workflow gate, ${MODULE_DIR:-.}) ---"
 command -v golangci-lint >/dev/null || fail "golangci-lint not on PATH (enter: nix develop)"
-golangci-lint run ./... || fail "release workflow lint failed"
+(
+	cd "${MODULE_DIR:-.}"
+	golangci-lint run ./...
+) || fail "release workflow lint failed"
 
 # 7. Workflow sanity grep: the pushed tag must still trigger a workflow that
 #    actually runs tests+lint before publishing (guards against silent workflow rot).
@@ -96,10 +111,14 @@ scripts/check-workflow-smoke.sh || fail "workflow smoke failed"
 # 8. Website build + JSON-LD: the hosting workflow validates the landing page's
 #    SoftwareApplication JSON-LD after every build (website.yml); the pre-tag gate
 #    must prove the same thing locally, so no tag is cut with broken structured data.
-echo "--- website build + JSON-LD validation (hosting workflow gate) ---"
-command -v pnpm >/dev/null || fail "pnpm not on PATH (enter: nix develop)"
-(cd website && pnpm install --frozen-lockfile --prefer-offline && pnpm run build) || fail "website build failed"
-python3 scripts/check-jsonld.py || fail "JSON-LD validation failed (landing page structured data)"
+if [ -n "$MODULE_DIR" ]; then
+	echo "--- website build skipped: $TAG is a sub-module tag cut from the same tree as the root tag ---"
+else
+	echo "--- website build + JSON-LD validation (hosting workflow gate) ---"
+	command -v pnpm >/dev/null || fail "pnpm not on PATH (enter: nix develop)"
+	(cd website && pnpm install --frozen-lockfile --prefer-offline && pnpm run build) || fail "website build failed"
+	python3 scripts/check-jsonld.py || fail "JSON-LD validation failed (landing page structured data)"
+fi
 
 echo ""
 echo "ALL PRE-TAG CHECKS PASSED for $TAG. Safe to: git tag -a $TAG && git push origin $TAG"
