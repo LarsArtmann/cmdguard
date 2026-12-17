@@ -4,6 +4,14 @@ on:
   push:
     tags:
       - "v*"
+      - "core/v*"
+      - "flightrecorder/v*"
+      - "glamour/v*"
+      - "lint/v*"
+      - "prompts/v*"
+      - "schema/v*"
+      - "spinner/v*"
+      - "telemetry/v*"
   workflow_dispatch:
 
 permissions:
@@ -20,6 +28,8 @@ jobs:
   release:
     needs: call-lint
     runs-on: ubuntu-latest
+    outputs:
+      module_dir: ${{ steps.module.outputs.dir }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -30,12 +40,36 @@ jobs:
         with:
           go-version: "1.27"
 
-      - name: Verify tests pass
-        run: go test ./... -count=1 -timeout 120s -race
-
       - name: Extract version from tag
         id: version
-        run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+        run: |
+          version="${GITHUB_REF#refs/tags/}"
+          echo "VERSION=$version" >> "$GITHUB_OUTPUT"
+          echo "NAME=${version//\//-}" >> "$GITHUB_OUTPUT"
+
+      # A root tag (v5.2.0) publishes the repository root; a module tag
+      # (lint/v0.5.0, core/v0.1.0) publishes that directory.
+      - name: Resolve the tagged module
+        id: module
+        env:
+          VERSION: ${{ steps.version.outputs.VERSION }}
+        run: |
+          case "$VERSION" in
+            */*) dir="${VERSION%%/*}" ;;
+            *) dir="." ;;
+          esac
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+
+      - name: Verify tests pass
+        working-directory: ${{ steps.module.outputs.dir }}
+        run: go test ./... -count=1 -timeout 120s -race
+
+      # The root module is built on the engine in core/, which the root test
+      # run above does not include.
+      - name: Verify the engine's tests pass (root tags only)
+        if: steps.module.outputs.dir == '.'
+        working-directory: core
+        run: go test ./... -count=1 -timeout 120s -race
 
       - name: Create GitHub Release
         if: github.event_name == 'push'
@@ -44,3 +78,60 @@ jobs:
           tag_name: ${{ steps.version.outputs.VERSION }}
           generate_release_notes: true
           draft: false
+
+  # Every tag gets three evidence files: an SPDX and a CycloneDX SBOM of the
+  # tagged module's directory, and the license report of its dependency graph.
+  sbom:
+    needs: release
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27"
+
+      - name: Extract version from tag
+        id: version
+        run: |
+          version="${GITHUB_REF#refs/tags/}"
+          echo "VERSION=$version" >> "$GITHUB_OUTPUT"
+          echo "NAME=${version//\//-}" >> "$GITHUB_OUTPUT"
+
+      - name: SBOM (SPDX)
+        uses: anchore/sbom-action@cbc38865ddc58538a945a03d89c790e960422bf2 # v0.24.4
+        with:
+          path: ${{ needs.release.outputs.module_dir }}
+          format: spdx-json
+          artifact-name: sbom-${{ steps.version.outputs.NAME }}-spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+
+      - name: SBOM (CycloneDX)
+        uses: anchore/sbom-action@cbc38865ddc58538a945a03d89c790e960422bf2 # v0.24.4
+        with:
+          path: ${{ needs.release.outputs.module_dir }}
+          format: cyclonedx-json
+          artifact-name: sbom-${{ steps.version.outputs.NAME }}-cyclonedx.json
+          upload-artifact: false
+          upload-release-assets: false
+
+      # go-licenses v2 keeps its main package at the module root, so `go
+      # install` names the binary `v2`.
+      - name: License report
+        env:
+          MODULE_DIR: ${{ needs.release.outputs.module_dir }}
+          NAME: ${{ steps.version.outputs.NAME }}
+        run: |
+          go install github.com/google/go-licenses/v2@v2.0.1
+          (cd "$MODULE_DIR" && "$(go env GOPATH)/bin/v2" report ./... > "$RUNNER_TEMP/licenses-$NAME.csv")
+
+      - name: Attach the evidence to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.VERSION }}
+          NAME: ${{ steps.version.outputs.NAME }}
+        run: |
+          gh release upload "$VERSION" "sbom-$NAME-spdx.json" "sbom-$NAME-cyclonedx.json" "$RUNNER_TEMP/licenses-$NAME.csv" --clobber
