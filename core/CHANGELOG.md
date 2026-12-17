@@ -32,9 +32,11 @@ ADR-002 (`docs/adr/002-core-module-split.md` in the repository).
 - **Custom flag types:** `Duration`, `Enum`, `LogLevel`, `LogFormat`, `URL`,
   `Email`, `Port`, `FilePath`, `HostPort`, and the `TypeCodec` registry for
   consumer-defined types.
-- **Config files:** JSON, YAML and TOML through loader interfaces, strict
-  unknown-key checking, nested structs, and `config explain` for the source of
-  every field.
+- **Config files:** any format through the `ConfigFileLoader` interface
+  (`WithConfigFileLoader`), strict unknown-key checking, nested structs, and
+  `config explain` for the source of every field. The batteries-on module
+  `github.com/larsartmann/cmdguard/v5` ships the JSON, YAML and TOML loader
+  (`WithConfigFile`).
 - **Dependency injection** on `samber/do/v2`: scoped services, clone and
   override for tests, health checks, and graceful shutdown on SIGINT and
   SIGTERM.
