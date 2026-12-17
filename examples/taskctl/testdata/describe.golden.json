@@ -167,7 +167,7 @@
           "shorthand": "P",
           "type": "string",
           "default": "medium",
-          "usage": "Priority",
+          "usage": "Priority (one of: low, medium, high)",
           "values": [
             "low",
             "medium",
