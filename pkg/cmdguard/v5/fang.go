@@ -2,11 +2,14 @@ package v5
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
+	"strings"
 
 	"charm.land/fang/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/term"
 	"github.com/spf13/cobra"
 
 	core "github.com/larsartmann/cmdguard/core"
@@ -32,6 +35,60 @@ func writeErrorWithHint(w io.Writer, styles fang.Styles, err error) {
 	_, _ = fmt.Fprintf(w, "Hint: %s\n", hint)
 }
 
+// fangUsagePrefixes lists the message prefixes fang's DefaultErrorHandler
+// treats as usage errors. fang matches them against the first bytes of the
+// message, and a cmdguard failure keeps its sentinel in front ("failed to
+// parse flags: unknown flag: --x"), so fang no longer recognizes the
+// failure. TestFangUsagePrefixesMatchFang pins this list against fang.
+func fangUsagePrefixes() []string {
+	return []string{
+		"flag needs an argument:",
+		"unknown flag:",
+		"unknown shorthand flag:",
+		"unknown command",
+		"invalid argument",
+	}
+}
+
+// withUsageFooter wraps an error handler so a flag parse failure whose
+// wrapped message fang cannot recognize still prints fang's "Try --help for
+// usage." footer: exactly once, and only where fang prints it (a terminal).
+func withUsageFooter(next fang.ErrorHandler) fang.ErrorHandler {
+	return func(w io.Writer, styles fang.Styles, err error) {
+		next(w, styles, err)
+
+		if !errors.Is(err, core.ErrFlagParseFailed) || fangRecognizesUsageError(err) {
+			return
+		}
+
+		if file, ok := w.(term.File); ok && !term.IsTerminal(file.Fd()) {
+			return
+		}
+
+		_, _ = fmt.Fprintln(w, lipgloss.JoinHorizontal(
+			lipgloss.Left,
+			styles.ErrorText.UnsetWidth().Render("Try"),
+			styles.Program.Flag.Render(" --help "),
+			styles.ErrorText.UnsetWidth().UnsetMargins().UnsetTransform().Render("for usage."),
+		))
+		_, _ = fmt.Fprintln(w)
+	}
+}
+
+// fangRecognizesUsageError reports whether fang's default handler already
+// prints the usage footer for err.
+func fangRecognizesUsageError(err error) bool {
+	message := err.Error()
+
+	for _, prefix := range fangUsagePrefixes() {
+		if strings.HasPrefix(message, prefix) {
+			return true
+		}
+	}
+
+	return false
+}
+
 // fangExecute runs the command tree through fang, translating the neutral
 // ExecutorPlan into fang options. Later options win in fang, so the plan's
 // silent-errors handler is appended last to override both the user's handler
@@ -47,6 +104,8 @@ type (
 // Execute dispatches to fang with the plan-derived options.
 func fangExecute(ctx context.Context, cmd *cobra.Command, plan core.ExecutorPlan) error {
 	var opts []fang.Option
+
+	var userOpts []fang.Option
 
 	if userOpts, ok := plan.Bag[fangOptionsKey{}].([]fang.Option); ok {
 		opts = append(opts, userOpts...)
@@ -65,7 +124,12 @@ func fangExecute(ctx context.Context, cmd *cobra.Command, plan core.ExecutorPlan
 	}
 
 	if plan.ErrorHints && !plan.CustomErrorView {
-		opts = append(opts, fang.WithErrorHandler(writeErrorWithHint))
+		opts = append(opts, fang.WithErrorHandler(withUsageFooter(writeErrorWithHint)))
+	} else if !plan.CustomErrorView && !plan.SilentErrors && len(userOpts) == 0 {
+		// Hints off and no consumer handler anywhere: fang's own handler,
+		// wrapped, because an appended handler would override an error
+		// handler a consumer passed through raw fang options.
+		opts = append(opts, fang.WithErrorHandler(withUsageFooter(fang.DefaultErrorHandler)))
 	}
 
 	if plan.SilentErrors {
