@@ -52,6 +52,12 @@ type cliSpec struct {
 	customErrorView  bool
 	pluginErr        error
 	exitPolicy       ExitCodePolicy
+	// rootHandler holds the typed root handler set by WithRootHandler; nil
+	// leaves the root command without a RunE (it prints help).
+	rootHandler rootHandler
+	// rootCompletionFn is the root command's ValidArgsFunction, set by
+	// WithRootCompletion. Nil leaves the root without one.
+	rootCompletionFn CompletionFunc
 }
 
 type cobraGroup struct {
@@ -166,6 +172,9 @@ type CLI[T any] struct {
 	execSignal os.Signal
 	// configExplainWired guards idempotent registration of the config command.
 	configExplainWired bool
+	// rootHandlerWired guards against wrapping the root handler chain a
+	// second time (see wireRootHandler).
+	rootHandlerWired bool
 	// execPlan is the plan handed to the executor of the CURRENT Execute call.
 	// It is rebuilt from the live spec on every run, mirroring flowCtx.
 	execPlan ExecutorPlan
@@ -253,6 +262,10 @@ func NewCLI[T any](name, short string, defaults T, opts ...CLIOption) (*CLI[T], 
 	if err != nil {
 		return nil, fmt.Errorf("short=%q, initializing CLI %q: %w", short, name, err)
 	}
+
+	// Install the root handler chain now, before any Execute, so cleanup
+	// hooks (wrapped at Execute time) run outside it.
+	cli.wireRootCommand()
 
 	return cli, nil
 }

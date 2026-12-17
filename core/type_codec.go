@@ -26,9 +26,10 @@ func registerStringFlag(flags *pflag.FlagSet, name, short, value, usage string) 
 	}
 }
 
-// registerStringFlagFromTag registers a string flag using FlagTag fields and
-// returns nil. The help text is used verbatim; the String kind handler and the
-// enum handlers list their accepted values through helpWithValues instead.
+// registerStringFlagFromTag registers a string flag from a FlagTag's name,
+// shorthand, default, and help. The help text is used as given:
+// dispatchRegister has already completed it with the accepted values, so no
+// handler adds the list itself.
 func registerStringFlagFromTag(flags *pflag.FlagSet, tag FlagTag) error {
 	registerStringFlag(flags, tag.Name, tag.Short, tag.Default, tag.Help)
 
@@ -52,6 +53,32 @@ func helpWithValues(help string, values []string) string {
 	}
 
 	return help + suffix
+}
+
+// listedValues returns the values a flag's help text lists: the `values`
+// tag or, for the log level and log format types, the built-in list their
+// parse step enforces when the tag names none. nil when the flag has no list.
+func listedValues(tag FlagTag) []string {
+	if len(tag.Values) > 0 {
+		return tag.Values
+	}
+
+	switch tag.Type {
+	case reflect.TypeFor[LogLevel]():
+		return logLevelAllowed
+	case reflect.TypeFor[LogFormat]():
+		return logFormatAllowed
+	default:
+		return nil
+	}
+}
+
+// tagHelpWithValues returns tag's help text followed by the values the flag
+// accepts. Flag registration and [FlagRegistry.GenerateHelp] both render a
+// flag's usage through it, so --help, the describe contract's usage, and the
+// generated help cannot drift.
+func tagHelpWithValues(tag FlagTag) string {
+	return helpWithValues(tag.Help, listedValues(tag))
 }
 
 // TypeCodecFunc is a functional adapter for TypeCodec. A nil RegisterFunc
@@ -213,7 +240,13 @@ func handledByTypeRegistry(tr *typeRegistry, typ reflect.Type) bool {
 }
 
 // dispatchRegister dispatches flag registration to the TypeCodec registry.
+// Every flag kind is registered through here — the count handler, a type or
+// kind handler, and the string fallback — so this is the one place a usage
+// text is completed with the values the flag is validated against (issue
+// #43): a kind cannot be validated against a list its usage fails to show.
 func dispatchRegister(tr *typeRegistry, flags *pflag.FlagSet, tag FlagTag) error {
+	tag.Help = tagHelpWithValues(tag)
+
 	if tag.Count {
 		if tr.countHandler != nil {
 			err := tr.countHandler.Register(flags, tag)
