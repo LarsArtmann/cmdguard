@@ -7,9 +7,7 @@ import (
 	"encoding/json/v2"
 	"errors"
 	"fmt"
-	"os"
 	"os/exec"
-	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -50,6 +48,25 @@ type ExitObservation struct {
 	Err           string `json:"err,omitempty"`
 }
 
+// Harness misuse reports. Each carries the exact text its Assert* wrapper
+// has always printed, so routing the wrapper through the core cannot change
+// a caller's test output.
+var (
+	errMatrixNoCases    error = errors.New("AssertExitMatrix: no cases")
+	errMatrixNilMapper  error = errors.New("AssertExitMatrix: nil ExitMapper; pass the library's ExitCode")
+	errMatrixNilRunner  error = errors.New("AssertExitMatrix: nil ExitRunner; pass the CLI")
+	errNonZeroNilErr    error = errors.New("AssertNonZeroExit: expected an error, got nil")
+	errNonZeroNilMapper error = errors.New("AssertNonZeroExit: nil ExitMapper; pass the library's ExitCode")
+	errSweepNoCases     error = errors.New("AssertFailureModesExitNonZero: no cases")
+)
+
+// exitMatrixDriftFormat is the drift report of the exit-code matrix golden:
+// the golden path, the command that regenerates it, and the rendered
+// observations, so a spec that cannot rerun still sees the diff.
+const exitMatrixDriftFormat = "exit-code matrix drifted from %s\n" +
+	"regenerate with: go test ./... -run <TestName> -update-golden\n" +
+	"got:\n%s"
+
 // AssertExitMatrix runs every case through the CLI's in-process exit seam and
 // asserts four things per row: the hook's code equals WantCode, a failing run
 // called the hook exactly once, a successful run never called it, and the hook
@@ -58,33 +75,107 @@ type ExitObservation struct {
 //
 // The harness fails when a row is simply wrong; it cannot fail silently
 // because the last assertion compares two independently produced codes.
+//
+// It is the *testing.T wrapper over VerifyExitMatrix: one subtest per case,
+// reporting the core's findings.
 func AssertExitMatrix(t *testing.T, runner ExitRunner, mapper ExitMapper, cases []ExitCase) {
 	t.Helper()
 
+	if err := checkExitMatrix(runner, mapper, cases); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.Name, func(t *testing.T) {
+			_, findings := verifyExitCase(t.Context(), runner, mapper, tc)
+
+			reportFindings(t, findings)
+		})
+	}
+}
+
+// VerifyExitMatrix is the error-returning core of AssertExitMatrix, for
+// harnesses that have no *testing.T such as a Ginkgo/Gomega fleet:
+//
+//	Expect(testutil.VerifyExitMatrix(ctx, runner, v5.ExitCode, cases)).To(Succeed())
+//
+// It runs every case through the CLI's in-process exit seam and checks the
+// same four things per row as AssertExitMatrix. It reports nil when every row
+// holds; otherwise the error names every mismatching case, one line per
+// broken invariant.
+func VerifyExitMatrix(ctx context.Context, runner ExitRunner, mapper ExitMapper, cases []ExitCase) error {
+	if err := checkExitMatrix(runner, mapper, cases); err != nil {
+		return err
+	}
+
+	_, failed, findings := observeExitMatrix(ctx, runner, mapper, cases)
+
+	return matrixError("exit matrix", failed, len(cases), findings)
+}
+
+// checkExitMatrix rejects a matrix call that cannot verify anything, with
+// the messages AssertExitMatrix has always printed.
+func checkExitMatrix(runner ExitRunner, mapper ExitMapper, cases []ExitCase) error {
 	if len(cases) == 0 {
-		t.Fatal("AssertExitMatrix: no cases")
+		return errMatrixNoCases
 	}
 
 	if mapper == nil {
-		t.Fatal("AssertExitMatrix: nil ExitMapper; pass the library's ExitCode")
+		return errMatrixNilMapper
 	}
 
-	casesCopy := cases
-
-	for _, tc := range casesCopy {
-		t.Run(tc.Name, func(t *testing.T) {
-			obs := observeExitCase(t, runner, mapper, tc)
-			if obs.Code != tc.WantCode {
-				t.Errorf("%s: exit hook got %d, want %d (err=%q)", tc.Name, obs.Code, tc.WantCode, obs.Err)
-			}
-		})
+	if runner == nil {
+		return errMatrixNilRunner
 	}
+
+	return nil
+}
+
+// observeExitMatrix runs every case once and returns the observations, the
+// number of cases that broke an invariant, and all their findings.
+func observeExitMatrix(
+	ctx context.Context,
+	runner ExitRunner,
+	mapper ExitMapper,
+	cases []ExitCase,
+) ([]ExitObservation, int, []error) {
+	observations := make([]ExitObservation, 0, len(cases))
+	failed := 0
+
+	var findings []error
+
+	for _, tc := range cases {
+		obs, caseFindings := verifyExitCase(ctx, runner, mapper, tc)
+		observations = append(observations, obs)
+
+		if len(caseFindings) == 0 {
+			continue
+		}
+
+		failed++
+		findings = append(findings, caseFindings...)
+	}
+
+	return observations, failed, findings
+}
+
+// matrixError folds one matrix run into a single error that names every
+// mismatching case (each finding starts with its case name). It reports nil
+// when no case failed.
+func matrixError(label string, failed, total int, findings []error) error {
+	if failed == 0 {
+		return nil
+	}
+
+	return fmt.Errorf("%s: %d of %d case(s) failed:\n%w", label, failed, total, errors.Join(findings...))
 }
 
 // AssertExitMatrixGolden is AssertExitMatrix plus a committed golden of every
 // observation. With -update-golden (see RegisterUpdateGoldensFlag) it rewrites
 // the golden instead of comparing, so a taxonomy change becomes a reviewed
 // data diff rather than a silent test edit.
+//
+// It is the *testing.T wrapper over VerifyExitMatrixGolden.
 func AssertExitMatrixGolden(t *testing.T, runner ExitRunner, mapper ExitMapper, cases []ExitCase, goldenPath string) {
 	t.Helper()
 
@@ -92,45 +183,59 @@ func AssertExitMatrixGolden(t *testing.T, runner ExitRunner, mapper ExitMapper, 
 
 	observations := make([]ExitObservation, 0, len(cases))
 	for _, tc := range cases {
-		observations = append(observations, observeExitCase(t, runner, mapper, tc))
+		obs, findings := observeExitCase(t.Context(), runner, mapper, tc)
+		reportFindings(t, findings)
+		observations = append(observations, obs)
 	}
 
+	if err := compareExitMatrixGolden(observations, goldenPath); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// VerifyExitMatrixGolden is the error-returning core of
+// AssertExitMatrixGolden: VerifyExitMatrix plus a committed golden of every
+// observation. It reports nil when every row holds and the golden matches.
+// With -update-golden (see RegisterUpdateGoldensFlag) it rewrites the golden
+// and reports nil instead of comparing, so a taxonomy change becomes a
+// reviewed data diff rather than a silent test edit.
+func VerifyExitMatrixGolden(
+	ctx context.Context,
+	runner ExitRunner,
+	mapper ExitMapper,
+	cases []ExitCase,
+	goldenPath string,
+) error {
+	if err := checkExitMatrix(runner, mapper, cases); err != nil {
+		return err
+	}
+
+	observations, failed, findings := observeExitMatrix(ctx, runner, mapper, cases)
+	if err := matrixError("exit matrix", failed, len(cases), findings); err != nil {
+		return err
+	}
+
+	return compareExitMatrixGolden(observations, goldenPath)
+}
+
+// compareExitMatrixGolden renders the observations and applies the golden
+// convention to them.
+func compareExitMatrixGolden(observations []ExitObservation, goldenPath string) error {
 	got, err := marshalExitObservations(observations)
 	if err != nil {
-		t.Fatalf("marshalling exit observations: %v", err)
+		return fmt.Errorf("marshalling exit observations: %w", err)
 	}
 
-	if updateGoldensRequested() {
-		const goldenDirPerm = 0o755
-
-		const goldenFilePerm = 0o600
-
-		if mkErr := os.MkdirAll(filepath.Dir(goldenPath), goldenDirPerm); mkErr != nil {
-			t.Fatalf("creating golden dir: %v", mkErr)
-		}
-
-		if writeErr := os.WriteFile(goldenPath, got, goldenFilePerm); writeErr != nil {
-			t.Fatalf("writing golden: %v", writeErr)
-		}
-
-		return
+	matched, cmpErr := compareGolden(got, goldenPath)
+	if cmpErr != nil {
+		return cmpErr
 	}
 
-	want, readErr := os.ReadFile(goldenPath)
-	if readErr != nil {
-		if os.IsNotExist(readErr) {
-			t.Fatalf("golden %s missing; run with -update-golden to create it", goldenPath)
-		}
-
-		t.Fatalf("reading golden: %v", readErr)
+	if !matched {
+		return finding(exitMatrixDriftFormat, goldenPath, got)
 	}
 
-	if !bytes.Equal(got, want) {
-		t.Fatalf(
-			"exit-code matrix drifted from %s\nregenerate with: go test ./... -run <TestName> -update-golden\ngot:\n%s",
-			goldenPath, got,
-		)
-	}
+	return nil
 }
 
 // AssertNonZeroExit asserts that a failing operation maps to a non-zero code,
@@ -138,27 +243,61 @@ func AssertExitMatrixGolden(t *testing.T, runner ExitRunner, mapper ExitMapper, 
 func AssertNonZeroExit(t *testing.T, mapper ExitMapper, err error) {
 	t.Helper()
 
+	verifyErr := VerifyNonZeroExit(mapper, err)
+	if verifyErr == nil {
+		return
+	}
+
+	// A missing error or mapper cannot be continued past — the caller would
+	// dereference a nil error next — so those two keep failing fast.
+	if errors.Is(verifyErr, errNonZeroNilErr) || errors.Is(verifyErr, errNonZeroNilMapper) {
+		t.Fatal(verifyErr)
+	}
+
+	t.Error(verifyErr)
+}
+
+// VerifyNonZeroExit is the error-returning core of AssertNonZeroExit: it
+// reports nil when mapper maps err to a non-zero code, and an error when the
+// failure would look like success — for handler-level checks that already
+// hold the error but no CLI, and for harnesses without a *testing.T:
+//
+//	Expect(testutil.VerifyNonZeroExit(v5.ExitCode, err)).To(Succeed())
+func VerifyNonZeroExit(mapper ExitMapper, err error) error {
 	if err == nil {
-		t.Fatal("AssertNonZeroExit: expected an error, got nil")
+		return errNonZeroNilErr
 	}
 
 	if mapper == nil {
-		t.Fatal("AssertNonZeroExit: nil ExitMapper; pass the library's ExitCode")
+		return errNonZeroNilMapper
 	}
 
 	if code := mapper(err); code == 0 {
-		t.Errorf("error %v maps to exit 0; a failure must never look like success", err)
+		return finding("error %v maps to exit 0; a failure must never look like success", err)
 	}
+
+	return nil
 }
 
-// observeExitCase runs one row and enforces the seam invariants.
-func observeExitCase(t *testing.T, runner ExitRunner, mapper ExitMapper, tc ExitCase) ExitObservation {
-	t.Helper()
+// verifyExitCase is observeExitCase plus the expected code: the want-code
+// finding comes last, the order the harness has always printed.
+func verifyExitCase(ctx context.Context, runner ExitRunner, mapper ExitMapper, tc ExitCase) (ExitObservation, []error) {
+	obs, findings := observeExitCase(ctx, runner, mapper, tc)
 
+	if obs.Code != tc.WantCode {
+		findings = append(findings, finding("%s: exit hook got %d, want %d (err=%q)", tc.Name, obs.Code, tc.WantCode, obs.Err))
+	}
+
+	return obs, findings
+}
+
+// observeExitCase runs one row and returns what it observed together with
+// every seam invariant the row broke.
+func observeExitCase(ctx context.Context, runner ExitRunner, mapper ExitMapper, tc ExitCase) (ExitObservation, []error) {
 	hookCalls := 0
 	hookCode := 0
 
-	err := runner.ExecuteWithArgsToExit(t.Context(), tc.Args, func(code int) {
+	err := runner.ExecuteWithArgsToExit(ctx, tc.Args, func(code int) {
 		hookCalls++
 		hookCode = code
 	})
@@ -169,37 +308,49 @@ func observeExitCase(t *testing.T, runner ExitRunner, mapper ExitMapper, tc Exit
 		obs.ErrorExitCode = mapper(err)
 	}
 
+	var findings []error
+
 	if tc.WantErrIs != nil {
 		if err == nil || !errors.Is(err, tc.WantErrIs) {
-			t.Errorf("%s: error %v does not match %v", tc.Name, err, tc.WantErrIs)
+			findings = append(findings, finding("%s: error %v does not match %v", tc.Name, err, tc.WantErrIs))
 		}
 	}
 
 	if tc.WantCode == 0 {
 		if err != nil {
-			t.Errorf("%s: want success, got error %v", tc.Name, err)
+			findings = append(findings, finding("%s: want success, got error %v", tc.Name, err))
 		}
 
 		if hookCalls != 0 {
-			t.Errorf("%s: successful run called the exit hook %d time(s) with %d", tc.Name, hookCalls, hookCode)
+			findings = append(findings, finding("%s: successful run called the exit hook %d time(s) with %d", tc.Name, hookCalls, hookCode))
 		}
 
-		return obs
+		return obs, findings
 	}
 
 	if err == nil {
-		t.Errorf("%s: want failure code %d, got success", tc.Name, tc.WantCode)
+		findings = append(findings, finding("%s: want failure code %d, got success", tc.Name, tc.WantCode))
 	}
 
 	if hookCalls != 1 {
-		t.Errorf("%s: failing run called the exit hook %d time(s), want exactly 1", tc.Name, hookCalls)
+		findings = append(findings, finding("%s: failing run called the exit hook %d time(s), want exactly 1", tc.Name, hookCalls))
 	}
 
 	if obs.ErrorExitCode != obs.Code {
-		t.Errorf("%s: hook code %d != ExitCode(err) %d (err=%q)", tc.Name, obs.Code, obs.ErrorExitCode, obs.Err)
+		findings = append(findings, finding("%s: hook code %d != ExitCode(err) %d (err=%q)", tc.Name, obs.Code, obs.ErrorExitCode, obs.Err))
 	}
 
-	return obs
+	return obs, findings
+}
+
+// reportFindings fails t with one line per finding — the shape the harness
+// always printed: one file:line-prefixed line per broken invariant.
+func reportFindings(t *testing.T, findings []error) {
+	t.Helper()
+
+	for _, f := range findings {
+		t.Error(f)
+	}
 }
 
 // marshalExitObservations renders observations as stable, indented JSON.
@@ -232,14 +383,34 @@ type ProcessResult struct {
 // RunBinary runs a built CLI binary with args and captures its exit status and
 // both streams. It uses Run (not Output) because Output refuses a non-zero exit
 // and would hide the very code under test.
+//
+// It is the *testing.T wrapper over RunBinaryResult.
 func RunBinary(t *testing.T, binary string, args ...string) ProcessResult {
 	t.Helper()
 
+	result, err := RunBinaryResult(t.Context(), binary, args...)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return result
+}
+
+// RunBinaryResult is the error-returning core of RunBinary, for harnesses
+// that have no *testing.T such as a Ginkgo/Gomega fleet:
+//
+//	result, err := testutil.RunBinaryResult(ctx, binary, "deploy")
+//
+// It runs a built CLI binary with args and captures its exit status and both
+// streams. An error means the process could not run at all; every exit code,
+// including a signal death, is a result. It uses Run (not Output) because
+// Output refuses a non-zero exit and would hide the very code under test.
+func RunBinaryResult(ctx context.Context, binary string, args ...string) (ProcessResult, error) {
 	var stdout, stderr bytes.Buffer
 
 	//nolint:gosec // G702: binary and args come from the test, not untrusted input
 	cmd := exec.CommandContext(
-		t.Context(),
+		ctx,
 		binary,
 		args...)
 	cmd.Stdout = &stdout
@@ -251,7 +422,7 @@ func RunBinary(t *testing.T, binary string, args ...string) ProcessResult {
 	if err != nil {
 		exitErr, ok := errors.AsType[*exec.ExitError](err)
 		if !ok {
-			t.Fatalf("running %s %v: %v", binary, args, err)
+			return ProcessResult{Code: 0, Signaled: false, Stdout: "", Stderr: ""}, fmt.Errorf("running %s %v: %w", binary, args, err)
 		}
 
 		result.Code = exitErr.ExitCode()
@@ -261,31 +432,81 @@ func RunBinary(t *testing.T, binary string, args ...string) ProcessResult {
 	result.Stdout = stdout.String()
 	result.Stderr = stderr.String()
 
-	return result
+	return result, nil
 }
 
 // AssertFailureModesExitNonZero runs each argument set against a built binary
 // and asserts the process fails. It is the only layer that can prove
 // ExecuteAndExit actually reached os.Exit with a failure code.
+//
+// It is the *testing.T wrapper over VerifyFailureModesExitNonZero: one
+// subtest per argument set.
 func AssertFailureModesExitNonZero(t *testing.T, binary string, cases [][]string) {
 	t.Helper()
 
 	if len(cases) == 0 {
-		t.Fatal("AssertFailureModesExitNonZero: no cases")
+		t.Fatal(errSweepNoCases)
 	}
 
 	for _, args := range cases {
 		t.Run(args2name(args), func(t *testing.T) {
-			result := RunBinary(t, binary, args...)
-			if result.Signaled {
-				t.Fatalf("%v: process died by signal, want a controlled failure", args)
-			}
-
-			if result.Code == 0 {
-				t.Errorf("%v: exited 0, want non-zero (stderr=%q)", args, result.Stderr)
+			if err := verifyFailureMode(t.Context(), binary, args); err != nil {
+				t.Error(err)
 			}
 		})
 	}
+}
+
+// VerifyFailureModesExitNonZero is the error-returning core of
+// AssertFailureModesExitNonZero, for harnesses that have no *testing.T such
+// as a Ginkgo/Gomega fleet:
+//
+//	Expect(testutil.VerifyFailureModesExitNonZero(ctx, binary, failureArgs)).To(Succeed())
+//
+// It runs each argument set against a built binary and requires a
+// controlled, non-zero exit — the only layer that can prove ExecuteAndExit
+// actually reached os.Exit with a failure code. It reports nil when every
+// case fails as required; otherwise the error names every argument set that
+// did not.
+func VerifyFailureModesExitNonZero(ctx context.Context, binary string, cases [][]string) error {
+	if len(cases) == 0 {
+		return errSweepNoCases
+	}
+
+	failed := 0
+
+	var findings []error
+
+	for _, args := range cases {
+		err := verifyFailureMode(ctx, binary, args)
+		if err == nil {
+			continue
+		}
+
+		failed++
+		findings = append(findings, err)
+	}
+
+	return matrixError("failure-mode sweep", failed, len(cases), findings)
+}
+
+// verifyFailureMode runs one argument set against binary and reports nil
+// when the process fails in a controlled, non-zero way.
+func verifyFailureMode(ctx context.Context, binary string, args []string) error {
+	result, err := RunBinaryResult(ctx, binary, args...)
+	if err != nil {
+		return err
+	}
+
+	if result.Signaled {
+		return finding("%v: process died by signal, want a controlled failure", args)
+	}
+
+	if result.Code == 0 {
+		return finding("%v: exited 0, want non-zero (stderr=%q)", args, result.Stderr)
+	}
+
+	return nil
 }
 
 // args2name renders an argument list as a subtest name.
