@@ -71,6 +71,8 @@ Duplicate detection keys on the cobra command name.
 | `Execute(ctx) error` | Run the CLI |
 | `ExecuteWithArgs(ctx, args) error` | Run with explicit arguments; safe to call repeatedly |
 | `ExecuteAndExit(ctx)` | Run and exit with the mapped code |
+| `ExecuteToExit(ctx, exit) error` | Run and call `exit` once with the mapped code on failure: the testable seam (since v5.1.0) |
+| `ExecuteWithArgsToExit(ctx, args, exit) error` | The same seam with explicit arguments (since v5.1.0) |
 | `Shutdown(ctx) error` | Tear down the DI scope explicitly |
 
 ### Introspection
@@ -92,7 +94,7 @@ Duplicate detection keys on the cobra command name.
 | `Config() *T` | The resolved config |
 | `Name()`, `Short()`, `Long()` | Identity strings |
 | `SetLong(long)`, `SetVersion(version)` | Mutate identity |
-| `OutputFormat()`, `SetOutputFormat(f)` | Read or set the output format |
+| `OutputFormat() core.OutputFormat`, `SetOutputFormat(f core.OutputFormat)` | Read or set the output format (convert to go-output's `output.Format` for renderers) |
 | `NoColor() bool` | Whether color output is disabled |
 
 ### DI and health
@@ -104,14 +106,11 @@ Duplicate detection keys on the cobra command name.
 | `HealthCheck(ctx) error` | First failing health check |
 | `HealthCheckResults() map[string]error` | All service results |
 | `HealthCheckResultsWithContext(ctx) map[string]error` | All results, context-aware |
-| `RecordAuditHealthCheck(ctx) map[string]error` | Results, also recorded in the audit log |
 
 ### Audit and escape hatches
 
 | Method | Purpose |
 | --- | --- |
-| `AuditLog() *auditlog.Plugin` | The audit plugin, when enabled |
-| `AuditLogReport() *auditlog.Report` | A report snapshot |
 | `RootCommand() *cobra.Command` | The underlying cobra tree |
 | `FlowContext() *BranchingFlowContext` | The execution flow tree |
 | `RegisterLocalCommandFlags(cmd) error` | Opt a subcommand into root-local flags |
@@ -136,7 +135,12 @@ Duplicate detection keys on the cobra command name.
 ### Errors and display
 
 `WithSilenceErrors`, `WithSilenceUsage`, `WithoutSilenceUsage`,
-`WithoutErrorHints`, `WithOnError(fn)`.
+`WithoutErrorHints`, `WithOnError(fn)`, `WithExitCodePolicy(policy)`
+(since v5.1.0: codes per envelope class, per signal, and for timeouts).
+
+An `ExitCodePolicy` names `ByClass` (envelope class to code), `OnCancel`
+(signal to code) and `OnTimeout` (the timeout code). The zero policy keeps every
+code at `1`.
 
 ### Fang styling
 
@@ -157,6 +161,7 @@ Duplicate detection keys on the cobra command name.
 ### Execution and middleware
 
 `WithMiddleware[T](mw...)`, `WithContextMiddleware[T](mw...)`,
+`WithRootHandler[T](fn)`, `WithRootCompletion(fn)` (both since v5.2.0),
 `WithPlugin(plugin)`, `WithHelpTransform(fn)`, `WithOutputFormat(format)`.
 
 ### Introspection
@@ -184,6 +189,9 @@ Duplicate detection keys on the cobra command name.
 | `NewExitError(code, err) (*ExitError, error)` | Validated 0-255 exit error |
 | `ErrorHint(err) string` | One actionable fix sentence |
 | `ErrorCode(err) string` | Stable snake_case machine code |
+| `AuditLog[T](cli) *auditlog.Plugin` | The audit plugin, when enabled |
+| `AuditLogReport[T](cli) *auditlog.Report` | A report snapshot |
+| `RecordAuditHealthCheck[T](cli, ctx) map[string]error` | Health results, also recorded in the audit log |
 | `ValidateConfig(cfg) error` | Validate a config struct |
 | `ParseFlagTags(cfg) ([]FlagTag, error)` | The tag vocabulary |
 | `ConfigKeys(cfg) ([]ConfigKey, error)` | The config key vocabulary |
