@@ -127,6 +127,28 @@ timeout := v5.TimeoutMiddleware[AppConfig](5 * time.Second)
 
 `TimeoutMiddleware` guarantees the derived context and the error mapping, not forcible cancellation: a handler that ignores its context cannot be interrupted.
 
+## Root-Run CLIs
+
+A CLI whose root command is the tool itself (`myapp ./path`, no subcommand) gets
+the same chain through `WithRootHandler`. Positional arguments come from
+`v5.ArgsFromContext(ctx)`:
+
+```go
+cli, err := v5.NewCLI[AppConfig]("myapp", "My app", AppConfig{},
+    v5.WithRootHandler(func(ctx context.Context, cfg *AppConfig) error {
+        return process(cfg, v5.ArgsFromContext(ctx))
+    }),
+    v5.WithRootCompletion(completePaths),
+)
+```
+
+The handler runs last in the chain: context middleware outermost, plain
+middleware inside, `WithCleanup` hooks around everything, and required root
+flags are validated before it. `CommandMetadata` carries the CLI name, the
+root's command path and `PhaseRun`. An argument that names a subcommand is
+still dispatched to that subcommand. Without the option the root keeps printing
+help, as before.
+
 ## Sub-module Middleware
 
 | Module | Constructor | Notes |
