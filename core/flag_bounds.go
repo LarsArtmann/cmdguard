@@ -100,15 +100,8 @@ func (r *FlagRegistry) validateDefaults() error {
 }
 
 func validateTagDefault(tag FlagTag, vr *validatorRegistry) error {
-	if len(tag.Values) > 0 && !slices.Contains(tag.Values, tag.Default) {
-		return fmt.Errorf(
-			"%w: flag %q default %q, allowed: %v: %w",
-			ErrInvalidFlagDefault,
-			tag.Name,
-			tag.Default,
-			tag.Values,
-			ErrInvalidEnum,
-		)
+	if err := validateDefaultValues(tag); err != nil {
+		return err
 	}
 
 	if tag.Validate == "" || !rulesResolvable(tag.Validate, vr) {
@@ -130,6 +123,43 @@ func validateTagDefault(tag FlagTag, vr *validatorRegistry) error {
 				err,
 			)
 		}
+	}
+
+	return nil
+}
+
+// validateDefaultValues checks the tag default against the allowed values.
+// For a slice or array field the default is a comma-separated list and every
+// element must be allowed; for any other field the default itself must be.
+func validateDefaultValues(tag FlagTag) error {
+	if len(tag.Values) == 0 {
+		return nil
+	}
+
+	if !isListKind(tag.Type) {
+		if !slices.Contains(tag.Values, tag.Default) {
+			return fmt.Errorf(
+				"%w: flag %q default %q, allowed: %v: %w",
+				ErrInvalidFlagDefault,
+				tag.Name,
+				tag.Default,
+				tag.Values,
+				ErrInvalidEnum,
+			)
+		}
+
+		return nil
+	}
+
+	element, disallowed := firstDisallowed(splitSliceValue(tag.Default), tag.Values)
+	if disallowed {
+		return fmt.Errorf(
+			"%w: flag %q default %q: %w",
+			ErrInvalidFlagDefault,
+			tag.Name,
+			tag.Default,
+			newEnumElementError(tag.Name, element, tag.Values),
+		)
 	}
 
 	return nil

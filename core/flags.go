@@ -264,6 +264,10 @@ func (r *FlagRegistry) validateEnumValue(cmd *cobra.Command, tag FlagTag) error 
 		return nil
 	}
 
+	if isListKind(tag.Type) {
+		return r.validateListElements(cmd, tag)
+	}
+
 	value, present := r.resolvedValue(cmd, tag)
 	if !present {
 		return nil
@@ -274,6 +278,40 @@ func (r *FlagRegistry) validateEnumValue(cmd *cobra.Command, tag FlagTag) error 
 	}
 
 	return nil
+}
+
+// validateListElements validates every element of a slice or array flag
+// against the allowed values. An explicit empty list has nothing to reject.
+func (r *FlagRegistry) validateListElements(cmd *cobra.Command, tag FlagTag) error {
+	element, disallowed := firstDisallowed(r.resolvedListElements(cmd, tag), tag.Values)
+	if disallowed {
+		return newEnumElementError(tag.Name, element, tag.Values)
+	}
+
+	return nil
+}
+
+// resolvedListElements returns the elements a list flag resolves to at run
+// time, with the precedence of resolvedValue: explicit flag > environment >
+// tag default. An explicit value is read element by element from the flag
+// itself, so a value quoted on the command line (`--items '"a,b"'`) is still
+// one element; an environment or default value is split exactly as flag
+// parsing splits it.
+func (r *FlagRegistry) resolvedListElements(cmd *cobra.Command, tag FlagTag) []string {
+	flag := r.lookupFlagForValidation(cmd, tag.Name)
+	if flag != nil && flag.Changed {
+		if list, ok := flag.Value.(pflag.SliceValue); ok {
+			return list.GetSlice()
+		}
+
+		return splitSliceValue(flag.Value.String())
+	}
+
+	if value, ok := r.envValue(tag); ok {
+		return splitSliceValue(value)
+	}
+
+	return splitSliceValue(tag.Default)
 }
 
 // resolvedValue returns the value a flag resolves to at run time, using the

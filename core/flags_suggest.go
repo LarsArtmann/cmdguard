@@ -83,7 +83,9 @@ func editDistance(a, b string) int {
 	return prev[bLen]
 }
 
-// GenerateHelp generates help text for all flags.
+// GenerateHelp generates help text for all flags. A flag's text is rendered
+// through the same tagHelpWithValues as its cobra usage, so the accepted
+// values are listed here too.
 func (r *FlagRegistry) GenerateHelp() string {
 	var lines []string
 
@@ -93,7 +95,7 @@ func (r *FlagRegistry) GenerateHelp() string {
 			line += ", -" + tag.Short
 		}
 
-		line += "\t" + tag.Help
+		line += "\t" + tagHelpWithValues(tag)
 		if tag.Default != "" {
 			line += " (default: " + tag.Default + ")"
 		}

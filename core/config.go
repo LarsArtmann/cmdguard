@@ -92,13 +92,9 @@ func validateTagWithRegistry(v reflect.Value, tag FlagTag, vr *validatorRegistry
 	}
 
 	if len(tag.Values) > 0 {
-		value := formatFieldValue(field)
-		if value == "" {
-			return nil
-		}
-
-		if !slices.Contains(tag.Values, value) {
-			return NewConfigError(tag.Field, NewEnumError(value, tag.Values))
+		err := validateFieldValues(field, tag)
+		if err != nil {
+			return NewConfigError(tag.Field, err)
 		}
 	}
 
@@ -107,6 +103,31 @@ func validateTagWithRegistry(v reflect.Value, tag FlagTag, vr *validatorRegistry
 		if err != nil {
 			return NewConfigError(tag.Field, err)
 		}
+	}
+
+	return nil
+}
+
+// validateFieldValues checks a field value against the allowed values. A
+// slice or array field must hold allowed elements only (an empty list passes);
+// any other field must be empty or hold an allowed value.
+func validateFieldValues(field reflect.Value, tag FlagTag) error {
+	if isListKind(field.Type()) {
+		element, disallowed := firstDisallowed(listFieldElements(field), tag.Values)
+		if disallowed {
+			return newEnumElementError(tag.Name, element, tag.Values)
+		}
+
+		return nil
+	}
+
+	value := formatFieldValue(field)
+	if value == "" {
+		return nil
+	}
+
+	if !slices.Contains(tag.Values, value) {
+		return NewEnumError(value, tag.Values)
 	}
 
 	return nil

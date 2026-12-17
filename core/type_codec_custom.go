@@ -14,13 +14,13 @@ func (r *typeRegistry) registerCustomTypes() {
 	r.registerGoDurationHandler()
 }
 
+// registerEnumTypes registers the Enum-like types. None of the handlers
+// completes its help text with the allowed values itself: dispatchRegister
+// does that for every kind, from tag.Values or, for the log types, from the
+// built-in list (see listedValues).
 func (r *typeRegistry) registerEnumTypes() {
 	enumHandler := TypeCodecFunc{
-		RegisterFunc: func(flags *pflag.FlagSet, tag FlagTag) error {
-			registerStringFlag(flags, tag.Name, tag.Short, tag.Default, helpWithValues(tag.Help, tag.Values))
-
-			return nil
-		},
+		RegisterFunc: registerStringFlagFromTag,
 		ParseFunc: func(value string, tag FlagTag) (any, error) {
 			return ParseEnum(value, tag.Values)
 		},
@@ -30,21 +30,9 @@ func (r *typeRegistry) registerEnumTypes() {
 	}
 	r.byType[reflect.TypeFor[Enum]()] = enumHandler
 
-	makeEnumLikeHandler := func(
-		parseFunc func(string) (any, error),
-		defaultAllowed []string,
-	) TypeCodecFunc {
+	makeEnumLikeHandler := func(parseFunc func(string) (any, error)) TypeCodecFunc {
 		return TypeCodecFunc{
-			RegisterFunc: func(flags *pflag.FlagSet, tag FlagTag) error {
-				allowed := tag.Values
-				if len(allowed) == 0 {
-					allowed = defaultAllowed
-				}
-
-				registerStringFlag(flags, tag.Name, tag.Short, tag.Default, helpWithValues(tag.Help, allowed))
-
-				return nil
-			},
+			RegisterFunc: registerStringFlagFromTag,
 			ParseFunc: func(value string, _ FlagTag) (any, error) {
 				return parseFunc(value)
 			},
@@ -56,11 +44,9 @@ func (r *typeRegistry) registerEnumTypes() {
 
 	r.byType[reflect.TypeFor[LogLevel]()] = makeEnumLikeHandler(
 		func(v string) (any, error) { return ParseLogLevel(v) },
-		logLevelAllowed,
 	)
 	r.byType[reflect.TypeFor[LogFormat]()] = makeEnumLikeHandler(
 		func(v string) (any, error) { return ParseLogFormat(v) },
-		logFormatAllowed,
 	)
 }
 
