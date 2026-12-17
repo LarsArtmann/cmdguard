@@ -238,10 +238,10 @@ func TestWithRootHandler_CleanupHooksWrapRootHandler(t *testing.T) {
 			t.Parallel()
 
 			var (
-				order         []string
-				seenCmdName   string
-				seenRunErr    error
-				seenCfg       *rootHandlerConfig
+				order       []string
+				seenCmdName string
+				seenRunErr  error
+				seenCfg     *rootHandlerConfig
 			)
 
 			cli, err := NewCLI("myapp", "My app", rootHandlerConfig{},
@@ -800,7 +800,7 @@ func TestWithRootHandler_SubcommandNameStillDispatchesToSubcommand(t *testing.T)
 		{name: "subcommand argument runs the subcommand", args: []string{"sub"}, wantSub: 1},
 		{name: "other argument runs the root handler", args: []string{"./path"}, wantRoot: 1},
 		{name: "no argument runs the root handler", args: []string{}, wantRoot: 1},
-		{name: "help flag prints help instead of running the handler", args: []string{"--help"}},
+		{name: "help flag prints help instead of running the handler", args: []string{"--help"}, wantOut: "Usage:"},
 	}
 
 	for _, tt := range tests {

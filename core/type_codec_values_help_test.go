@@ -2,19 +2,23 @@ package core
 
 import (
 	"bytes"
+	"reflect"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
 
 	"github.com/larsartmann/cmdguard/core/testutil"
 )
 
-// The `values` tag is enforced for plain string fields by
-// FlagRegistry.ValidateFlags, so their help text must name the accepted
-// values (issue #43). helpWithValues is the one place that formats the
-// "(one of: ...)" suffix, shared by the String kind handler and the enum
-// handlers so the two cannot drift.
+// The `values` tag is enforced by FlagRegistry.ValidateFlags, so a flag's
+// help text must name the accepted values (issue #43). helpWithValues is the
+// one place that formats the "(one of: ...)" suffix; dispatchRegister applies
+// it to every kind a flag is registered through, and GenerateHelp renders
+// through the same helper, so --help, the describe contract's usage, and the
+// generated help cannot drift.
 
 type valuesHelpToolchain string
 
@@ -44,6 +48,18 @@ type valuesHelpLogLevelConfig struct {
 
 type valuesHelpSelfListingLogLevelConfig struct {
 	Level LogLevel `flag:"level" help:"Log level (one of: debug, info, warn, error)"`
+}
+
+type valuesHelpLogLevelTaggedConfig struct {
+	Level LogLevel `flag:"level" help:"Log level" values:"debug,error"`
+}
+
+type valuesHelpLogFormatConfig struct {
+	Format LogFormat `flag:"format" help:"Log format"`
+}
+
+type valuesHelpSelfListingLogFormatConfig struct {
+	Format LogFormat `flag:"format" help:"Log format (one of: text, json)"`
 }
 
 func TestHelpWithValues(t *testing.T) {

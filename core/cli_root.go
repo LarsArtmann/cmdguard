@@ -103,11 +103,11 @@ func (cli *CLI[T]) wireRootHandler() {
 		handler: func(ctx context.Context, cfg *T, _ NoFlags) error {
 			return fn(ctx, cfg)
 		},
-		config:              cli.config,
-		flags:               NoFlags{},
-		phase:               "root command " + cli.spec.name,
-		info:                CommandMetadata{Name: cli.spec.name, Phase: PhaseRun, HasRunE: true},
-		middlewares:         cli.extractMiddleware(),
+		config:             cli.config,
+		flags:              NoFlags{},
+		phase:              "root command " + cli.spec.name,
+		info:               CommandMetadata{Name: cli.spec.name, Phase: PhaseRun, HasRunE: true},
+		middlewares:        cli.extractMiddleware(),
 		contextMiddlewares: cli.extractContextMiddleware(),
 	})
 }
