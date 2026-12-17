@@ -1,0 +1,76 @@
+name: Fleet sweep
+
+# Weekly read-only sweep of the consumer fleet: go vet and golangci-lint in
+# every repository of scripts/fleet-sweep.sh, so a regression in a consumer
+# surfaces without someone running the script by hand. The default token
+# reaches the public repositories only; a FLEET_TOKEN secret with repo scope
+# extends the sweep to the private ones. The job collects evidence: it never
+# fails on a finding, the summary and the artifact carry the table.
+on:
+  schedule:
+    - cron: "41 5 * * 1" # 05:41 UTC every Monday
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fleet-sweep
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.27"
+
+      - name: Install golangci-lint
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        with:
+          version: v2.16.0
+          install-only: true
+
+      - name: Clone the fleet
+        env:
+          GH_TOKEN: ${{ secrets.FLEET_TOKEN || github.token }}
+          FLEET_ROOT: ${{ runner.temp }}/fleet
+        run: |
+          mkdir -p "$FLEET_ROOT"
+          for repo in $(scripts/fleet-sweep.sh --list); do
+            if ! gh repo clone "LarsArtmann/$repo" "$FLEET_ROOT/$repo" -- --depth 1 --quiet 2>/dev/null; then
+              echo "SKIP $repo (not readable with this token)"
+            fi
+          done
+
+      - name: Sweep
+        env:
+          FLEET_ROOT: ${{ runner.temp }}/fleet
+        run: scripts/fleet-sweep.sh | tee fleet-sweep.txt
+
+      - name: Write the job summary
+        if: always()
+        run: |
+          {
+            echo "# Fleet sweep"
+            echo
+            echo "- repositories swept: $(grep -c 'vet=' fleet-sweep.txt || true)"
+            echo "- go vet failures: $(grep -c 'vet=FAIL' fleet-sweep.txt || true)"
+            echo "- golangci-lint findings: $(awk -F'lint_issues=' '/lint_issues=/ {s+=$2} END {print s+0}' fleet-sweep.txt)"
+            echo
+            echo '```'
+            cat fleet-sweep.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the table
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fleet-sweep-${{ github.run_id }}
+          path: fleet-sweep.txt
