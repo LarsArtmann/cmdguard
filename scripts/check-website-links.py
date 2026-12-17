@@ -71,7 +71,11 @@ def check_page_metadata(page: str, text: str) -> None:
     if not title or not title.group(1).strip():
         failures.append(f"{relative}: empty <title>")
 
-    described = "".join(description.groups()) if description else ""
+    described = (
+        next((group for group in description.groups() if group), "")
+        if description
+        else ""
+    )
     if not described.strip():
         failures.append(f"{relative}: empty description meta tag")
 
