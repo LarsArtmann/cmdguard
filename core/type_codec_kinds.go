@@ -41,7 +41,13 @@ func (r *typeRegistry) registerCountHandler() {
 
 func (r *typeRegistry) registerStringKind() {
 	r.byKind[reflect.String] = TypeCodecFunc{
-		RegisterFunc: registerStringFlagFromTag,
+		RegisterFunc: func(flags *pflag.FlagSet, tag FlagTag) error {
+			// ValidateFlags rejects a value outside the `values` tag, so the
+			// help text names the accepted values.
+			registerStringFlag(flags, tag.Name, tag.Short, tag.Default, helpWithValues(tag.Help, tag.Values))
+
+			return nil
+		},
 		ParseFunc: func(value string, _ FlagTag) (any, error) {
 			return value, nil
 		},

@@ -3,7 +3,6 @@ package core
 import (
 	"fmt"
 	"reflect"
-	"strings"
 	"time"
 
 	"github.com/spf13/pflag"
@@ -16,17 +15,9 @@ func (r *typeRegistry) registerCustomTypes() {
 }
 
 func (r *typeRegistry) registerEnumTypes() {
-	enumHelp := func(tag FlagTag) string {
-		if len(tag.Values) > 0 {
-			return fmt.Sprintf("%s (one of: %s)", tag.Help, strings.Join(tag.Values, ", "))
-		}
-
-		return tag.Help
-	}
-
 	enumHandler := TypeCodecFunc{
 		RegisterFunc: func(flags *pflag.FlagSet, tag FlagTag) error {
-			registerStringFlag(flags, tag.Name, tag.Short, tag.Default, enumHelp(tag))
+			registerStringFlag(flags, tag.Name, tag.Short, tag.Default, helpWithValues(tag.Help, tag.Values))
 
 			return nil
 		},
@@ -50,8 +41,7 @@ func (r *typeRegistry) registerEnumTypes() {
 					allowed = defaultAllowed
 				}
 
-				help := fmt.Sprintf("%s (one of: %s)", tag.Help, strings.Join(allowed, ", "))
-				registerStringFlag(flags, tag.Name, tag.Short, tag.Default, help)
+				registerStringFlag(flags, tag.Name, tag.Short, tag.Default, helpWithValues(tag.Help, allowed))
 
 				return nil
 			},

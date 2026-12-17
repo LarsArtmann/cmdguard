@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"maps"
 	"reflect"
+	"strings"
 	"sync"
 
 	"github.com/spf13/pflag"
@@ -25,11 +26,32 @@ func registerStringFlag(flags *pflag.FlagSet, name, short, value, usage string) 
 	}
 }
 
-// registerStringFlagFromTag registers a string flag using FlagTag fields and returns nil.
+// registerStringFlagFromTag registers a string flag using FlagTag fields and
+// returns nil. The help text is used verbatim; the String kind handler and the
+// enum handlers list their accepted values through helpWithValues instead.
 func registerStringFlagFromTag(flags *pflag.FlagSet, tag FlagTag) error {
 	registerStringFlag(flags, tag.Name, tag.Short, tag.Default, tag.Help)
 
 	return nil
+}
+
+// helpWithValues returns help followed by the accepted values as an
+// "(one of: a, b)" suffix, so the list a value is validated against is
+// readable in --help. It is the single place that formats the suffix; every
+// flag kind that validates against a value list must render its help through
+// it. Help that already carries the exact suffix is returned unchanged, and
+// without values the help is returned as is.
+func helpWithValues(help string, values []string) string {
+	if len(values) == 0 {
+		return help
+	}
+
+	suffix := " (one of: " + strings.Join(values, ", ") + ")"
+	if strings.Contains(help, suffix) {
+		return help
+	}
+
+	return help + suffix
 }
 
 // TypeCodecFunc is a functional adapter for TypeCodec. A nil RegisterFunc
