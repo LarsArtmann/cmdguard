@@ -118,9 +118,10 @@ func TestHelpWithValues(t *testing.T) {
 	}
 }
 
-// TestFlagUsageListsValues pins which flag kinds list their accepted values:
-// the String kind (plain and named string fields) and the enum handlers.
-// Every other kind keeps its help text byte-identical.
+// TestFlagUsageListsValues pins which usage texts carry the value list:
+// every flag kind that has a `values` tag (it is validated against it), plus
+// the log types with their built-in list. A kind without a values tag keeps
+// its help text byte-identical.
 func TestFlagUsageListsValues(t *testing.T) {
 	t.Parallel()
 
@@ -130,11 +131,32 @@ func TestFlagUsageListsValues(t *testing.T) {
 	type intConfig struct {
 		Workers int `flag:"workers" help:"Worker count" values:"1,2"`
 	}
+	type countConfig struct {
+		Verbosity int `flag:"verbosity" help:"Verbosity" count:"true" values:"0,1,2"`
+	}
 	type sliceConfig struct {
 		Tags []string `flag:"tags" help:"Tags" values:"a,b"`
 	}
+	type arrayConfig struct {
+		Tags [2]string `flag:"tags" help:"Tags" values:"a,b"`
+	}
 	type urlConfig struct {
 		Endpoint URL `flag:"endpoint" help:"Endpoint" values:"http://a,http://b"`
+	}
+	type portConfig struct {
+		Port Port `flag:"port" help:"Port to listen on" values:"80,443"`
+	}
+	type durationConfig struct {
+		Timeout Duration `flag:"timeout" help:"How long to wait" values:"30s,1m"`
+	}
+	type enumNoValuesConfig struct {
+		Mode Enum `flag:"mode" help:"Deploy mode"`
+	}
+	type sliceNoValuesConfig struct {
+		Tags []string `flag:"tags" help:"Tags"`
+	}
+	type portNoValuesConfig struct {
+		Port Port `flag:"port" help:"Port to listen on"`
 	}
 
 	tests := []struct {
@@ -168,10 +190,16 @@ func TestFlagUsageListsValues(t *testing.T) {
 			want: "Toolchain (one of: go, rust)",
 		},
 		{
-			name: "enum with values is unchanged",
+			name: "enum with values lists them",
 			cfg:  valuesHelpEnumConfig{},
 			flag: "mode",
 			want: "Deploy mode (one of: dev, prod)",
+		},
+		{
+			name: "enum without a values tag is unchanged",
+			cfg:  enumNoValuesConfig{},
+			flag: "mode",
+			want: "Deploy mode",
 		},
 		{
 			name: "log level keeps its builtin list",
@@ -180,34 +208,82 @@ func TestFlagUsageListsValues(t *testing.T) {
 			want: "Log level (one of: debug, info, warn, error)",
 		},
 		{
+			name: "log level with a values tag lists the tag's values",
+			cfg:  valuesHelpLogLevelTaggedConfig{},
+			flag: "level",
+			want: "Log level (one of: debug, error)",
+		},
+		{
 			name: "log level help that already lists the values is unchanged",
 			cfg:  valuesHelpSelfListingLogLevelConfig{},
 			flag: "level",
 			want: "Log level (one of: debug, info, warn, error)",
 		},
 		{
-			name: "bool with a values tag is unchanged",
+			name: "log format keeps its builtin list",
+			cfg:  valuesHelpLogFormatConfig{},
+			flag: "format",
+			want: "Log format (one of: text, json)",
+		},
+		{
+			name: "slice with a values tag lists them",
+			cfg:  sliceConfig{},
+			flag: "tags",
+			want: "Tags (one of: a, b)",
+		},
+		{
+			name: "array with a values tag lists them",
+			cfg:  arrayConfig{},
+			flag: "tags",
+			want: "Tags (one of: a, b)",
+		},
+		{
+			name: "value type with a values tag lists them",
+			cfg:  urlConfig{},
+			flag: "endpoint",
+			want: "Endpoint (one of: http://a, http://b)",
+		},
+		{
+			name: "port with a values tag lists them",
+			cfg:  portConfig{},
+			flag: "port",
+			want: "Port to listen on (one of: 80, 443)",
+		},
+		{
+			name: "duration with a values tag lists them",
+			cfg:  durationConfig{},
+			flag: "timeout",
+			want: "How long to wait (one of: 30s, 1m)",
+		},
+		{
+			name: "bool with a values tag lists them",
 			cfg:  boolConfig{},
 			flag: "verbose",
-			want: "Verbose output",
+			want: "Verbose output (one of: true, false)",
 		},
 		{
-			name: "int with a values tag is unchanged",
+			name: "int with a values tag lists them",
 			cfg:  intConfig{},
 			flag: "workers",
-			want: "Worker count",
+			want: "Worker count (one of: 1, 2)",
 		},
 		{
-			name: "slice with a values tag is unchanged",
-			cfg:  sliceConfig{},
+			name: "count flag with a values tag lists them",
+			cfg:  countConfig{},
+			flag: "verbosity",
+			want: "Verbosity (one of: 0, 1, 2)",
+		},
+		{
+			name: "slice without values is unchanged",
+			cfg:  sliceNoValuesConfig{},
 			flag: "tags",
 			want: "Tags",
 		},
 		{
-			name: "value type with a values tag is unchanged",
-			cfg:  urlConfig{},
-			flag: "endpoint",
-			want: "Endpoint",
+			name: "value type without values is unchanged",
+			cfg:  portNoValuesConfig{},
+			flag: "port",
+			want: "Port to listen on",
 		},
 	}
 
@@ -237,6 +313,255 @@ func TestFlagUsageListsValues(t *testing.T) {
 			if !strings.Contains(cmd.Flags().FlagUsages(), tt.want) {
 				t.Errorf("flag usages should contain %q, got:\n%s", tt.want, cmd.Flags().FlagUsages())
 			}
+		})
+	}
+}
+
+// TestEnumLikeUsagePinnedByteForByte pins the exact usage text of the enum
+// handlers: the suffix moved from the handlers into dispatchRegister, and
+// their output had to stay byte-identical.
+func TestEnumLikeUsagePinnedByteForByte(t *testing.T) {
+	t.Parallel()
+
+	type enumNoValuesConfig struct {
+		Mode Enum `flag:"mode" help:"Deploy mode"`
+	}
+
+	tests := []struct {
+		name string
+		cfg  any
+		flag string
+		want string
+	}{
+		{
+			name: "enum with a values tag",
+			cfg:  valuesHelpEnumConfig{},
+			flag: "mode",
+			want: "Deploy mode (one of: dev, prod)",
+		},
+		{
+			name: "enum without a values tag",
+			cfg:  enumNoValuesConfig{},
+			flag: "mode",
+			want: "Deploy mode",
+		},
+		{
+			name: "log level",
+			cfg:  valuesHelpLogLevelConfig{},
+			flag: "level",
+			want: "Log level (one of: debug, info, warn, error)",
+		},
+		{
+			name: "log level with a values tag",
+			cfg:  valuesHelpLogLevelTaggedConfig{},
+			flag: "level",
+			want: "Log level (one of: debug, error)",
+		},
+		{
+			name: "log level help that already lists the values",
+			cfg:  valuesHelpSelfListingLogLevelConfig{},
+			flag: "level",
+			want: "Log level (one of: debug, info, warn, error)",
+		},
+		{
+			name: "log format",
+			cfg:  valuesHelpLogFormatConfig{},
+			flag: "format",
+			want: "Log format (one of: text, json)",
+		},
+		{
+			name: "log format help that already lists the values",
+			cfg:  valuesHelpSelfListingLogFormatConfig{},
+			flag: "format",
+			want: "Log format (one of: text, json)",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			_, cmd := setupFlagTest(t, tt.cfg)
+
+			flag := cmd.Flags().Lookup(tt.flag)
+			if flag == nil {
+				t.Fatalf("expected flag %q to be registered", tt.flag)
+			}
+
+			testutil.AssertFieldEqString(t, flag.Usage, tt.want, tt.flag+" usage")
+
+			// The rendered usage line carries that text and lists the values
+			// exactly as often as the usage does: never twice.
+			line := usageLine(t, cmd.Flags().FlagUsages(), tt.flag)
+			if !strings.Contains(line, tt.want) {
+				t.Errorf("usage line should contain %q, got:\n%s", tt.want, line)
+			}
+
+			testutil.AssertEqual(
+				t,
+				strings.Count(line, "(one of:"),
+				strings.Count(tt.want, "(one of:"),
+			)
+		})
+	}
+}
+
+// usageLine returns the FlagUsages line that declares flag name.
+func usageLine(t *testing.T, usages, name string) string {
+	t.Helper()
+
+	for line := range strings.SplitSeq(usages, "\n") {
+		for field := range strings.FieldsSeq(line) {
+			if field == "--"+name {
+				return line
+			}
+		}
+	}
+
+	t.Fatalf("no usage line for flag %q in:\n%s", name, usages)
+
+	return ""
+}
+
+// TestDispatchRegisterCompletesHelpForEveryKind pins the single place: the
+// registration dispatcher completes the usage text of every kind, so no
+// handler has to know about the list.
+func TestDispatchRegisterCompletesHelpForEveryKind(t *testing.T) {
+	t.Parallel()
+
+	registry := newTypeRegistry()
+	registry.registerGoDurationHandler()
+
+	tests := []struct {
+		name string
+		tag  FlagTag
+	}{
+		{name: "string kind", tag: FlagTag{Type: reflect.TypeFor[string]()}},
+		{name: "named string type", tag: FlagTag{Type: reflect.TypeFor[valuesHelpToolchain]()}},
+		{name: "slice kind", tag: FlagTag{Type: reflect.TypeFor[[]string]()}},
+		{name: "array kind takes the string fallback", tag: FlagTag{Type: reflect.TypeFor[[2]string]()}},
+		{name: "url type", tag: FlagTag{Type: reflect.TypeFor[URL]()}},
+		{name: "port type", tag: FlagTag{Type: reflect.TypeFor[Port]()}},
+		{name: "duration type", tag: FlagTag{Type: reflect.TypeFor[Duration]()}},
+		{name: "go duration type", tag: FlagTag{Type: reflect.TypeFor[time.Duration]()}},
+		{name: "bool kind", tag: FlagTag{Type: reflect.TypeFor[bool]()}},
+		{name: "int kind", tag: FlagTag{Type: reflect.TypeFor[int]()}},
+		{name: "float kind", tag: FlagTag{Type: reflect.TypeFor[float64]()}},
+		{name: "enum type", tag: FlagTag{Type: reflect.TypeFor[Enum]()}},
+		{name: "log level type", tag: FlagTag{Type: reflect.TypeFor[LogLevel]()}},
+		{name: "log format type", tag: FlagTag{Type: reflect.TypeFor[LogFormat]()}},
+		{name: "count flag", tag: FlagTag{Type: reflect.TypeFor[int](), Count: true}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			fs := pflag.NewFlagSet("test", pflag.ContinueOnError)
+
+			tag := tt.tag
+			tag.Name = "probe"
+			tag.Help = "Probe help"
+			tag.Values = []string{"x", "y"}
+
+			testutil.AssertNoError(t, dispatchRegister(registry, fs, tag))
+
+			flag := fs.Lookup("probe")
+			if flag == nil {
+				t.Fatal("expected the probe flag to be registered")
+			}
+
+			testutil.AssertFieldEqString(t, flag.Usage, "Probe help (one of: x, y)", "probe usage")
+		})
+	}
+}
+
+// TestGenerateHelpListsValues pins that the registry's own help text lists
+// the values through the same helper as the cobra usage, and stays
+// byte-identical for flags without a list.
+func TestGenerateHelpListsValues(t *testing.T) {
+	t.Parallel()
+
+	type sliceConfig struct {
+		Tags []string `flag:"tags" help:"Tags" default:"a,b" values:"a,b"`
+	}
+	type portConfig struct {
+		Port Port `flag:"port" help:"Port to listen on" default:"80" values:"80,443"`
+	}
+	type noValuesConfig struct {
+		Name    string   `flag:"name"    help:"The name"`
+		Verbose bool     `flag:"verbose" help:"Verbose output"`
+		Workers int      `flag:"workers" help:"Worker count"`
+		Tags    []string `flag:"tags"    help:"Tags"`
+		Home    URL      `flag:"home"    help:"Home URL"`
+		Wait    Duration `flag:"wait"    help:"How long to wait"`
+	}
+
+	tests := []struct {
+		name string
+		cfg  any
+		// want is the complete generated help.
+		want string
+	}{
+		{
+			name: "string with values",
+			cfg:  valuesHelpStringConfig{},
+			want: "  --toolchain\tToolchain to build with (one of: go, rust)",
+		},
+		{
+			name: "string help that already lists the values is unchanged",
+			cfg:  valuesHelpSelfListingConfig{},
+			want: "  --toolchain\tToolchain (one of: go, rust)",
+		},
+		{
+			name: "slice with values",
+			cfg:  sliceConfig{},
+			want: "  --tags\tTags (one of: a, b) (default: a,b)",
+		},
+		{
+			name: "value type with values",
+			cfg:  portConfig{},
+			want: "  --port\tPort to listen on (one of: 80, 443) (default: 80)",
+		},
+		{
+			name: "log level lists its builtin values",
+			cfg:  valuesHelpLogLevelConfig{},
+			want: "  --level\tLog level (one of: debug, info, warn, error)",
+		},
+		{
+			name: "enum lists the tag values",
+			cfg:  valuesHelpEnumConfig{},
+			want: "  --mode\tDeploy mode (one of: dev, prod)",
+		},
+		{
+			name: "string without values is unchanged",
+			cfg:  valuesHelpPlainStringConfig{},
+			want: "  --name\tThe name",
+		},
+		{
+			name: "kinds without values are unchanged",
+			cfg:  noValuesConfig{},
+			want: strings.Join([]string{
+				"  --name\tThe name",
+				"  --verbose\tVerbose output",
+				"  --workers\tWorker count",
+				"  --tags\tTags",
+				"  --home\tHome URL",
+				"  --wait\tHow long to wait",
+			}, "\n"),
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			registry, err := NewFlagRegistry(tt.cfg)
+			if err != nil {
+				t.Fatalf("NewFlagRegistry: %v", err)
+			}
+
+			testutil.AssertFieldEqString(t, registry.GenerateHelp(), tt.want, "generated help")
 		})
 	}
 }
