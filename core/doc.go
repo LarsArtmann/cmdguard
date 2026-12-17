@@ -151,6 +151,12 @@
 //	    ),
 //	)
 //
+// A root command that runs itself (myapp ./path) joins the same chain:
+//
+//	core.WithRootHandler(func(ctx context.Context, cfg *AppConfig) error {
+//	    return nil
+//	})
+//
 // # Version and Doctor Commands
 //
 // Add built-in helper commands:
