@@ -16,7 +16,7 @@
       "shorthand": "e",
       "type": "string",
       "default": "dev",
-      "usage": "Target environment",
+      "usage": "Target environment (one of: dev, staging, prod)",
       "env": "FIXTURE_ENV",
       "values": [
         "dev",
@@ -80,7 +80,7 @@
           "shorthand": "e",
           "type": "string",
           "default": "dev",
-          "usage": "Target environment",
+          "usage": "Target environment (one of: dev, staging, prod)",
           "inherited": true
         },
         {
@@ -153,7 +153,7 @@
           "shorthand": "e",
           "type": "string",
           "default": "dev",
-          "usage": "Target environment",
+          "usage": "Target environment (one of: dev, staging, prod)",
           "inherited": true
         },
         {
@@ -205,7 +205,7 @@
               "shorthand": "e",
               "type": "string",
               "default": "dev",
-              "usage": "Target environment",
+              "usage": "Target environment (one of: dev, staging, prod)",
               "inherited": true
             },
             {
