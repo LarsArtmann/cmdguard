@@ -72,7 +72,7 @@ func main() {
 | `count`    | Counting flag (`-vvv` becomes 3). The field must be `int`                   | `count:"true"`             |
 | `local`    | Owning command only, not inherited by subcommands. Bool tag                 | `local:"true"`             |
 | `hidden`   | Excluded from `--help`, fully functional. Bool tag                          | `hidden:"true"`            |
-| `values`   | Comma-separated allowed values, enforced as an enum                         | `values:"dev,prod"`        |
+| `values`   | Comma-separated allowed values, enforced as an enum and listed in the flag's help | `values:"dev,prod"`        |
 | `validate` | Rule list, enforced after parsing and against the default at construction   | `validate:"min=1,max=100"` |
 | `prompt`   | Prompt text shown when the flag is missing (needs the prompts sub-module)   | `prompt:"Your name?"`      |
 | `secret`   | Redacts the value in `config explain`, `describe`, docs, and schemas        | `secret:"true"`            |
@@ -114,7 +114,7 @@ Ten rules ship built in; this is the whole registry (source of truth: `flags_val
 
 `min`/`max` are type-aware: on string kinds (and `URL`/`Email`/`HostPort`/`FilePath`) they rewrite to length bounds; on durations (`Duration`, `time.Duration`) to duration bounds; on everything else they stay numeric. Prefer the explicit `minlen`/`maxlen`/`dmin`/`dmax` forms when you want the domain spelled out.
 
-`values:"a,b,c"` rejects anything outside the list with `ErrInvalidEnum`.
+`values:"a,b,c"` rejects anything outside the list with `ErrInvalidEnum`. The list is also shown in the flag's help text and in the `describe` contract as `(one of: a, b, c)`, for every flag kind that enforces it: strings, `Enum`, log levels, slices (each element is checked on its own) and the validated value types. A help text that already ends with that exact list is left alone.
 
 Rules run against whatever the flag resolves to (flag → env → default), and tag defaults are re-checked at construction — an impossible default fails `NewCLI` with `ErrInvalidFlagDefault`, so a bad default never reaches users.
 

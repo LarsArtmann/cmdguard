@@ -72,6 +72,11 @@ code you did not ask for. Class keys are the envelope classes from the error
 reference (`flag`, `config`, `command`, `service`, `output`, `audit`,
 `exit_code`, `doctor`); `unknown` is a class like any other.
 
+Usage errors are classified too: an unknown flag, a missing flag value or an
+unknown shorthand carries the `flag` class and the `flag_parse_failed` code, so
+`"flag": 2` above gives a typo the same exit code as an invalid value. The
+error also carries a `Hint:` line, and a near miss adds `(did you mean --name?)`.
+
 ## Why out-of-range codes are clamped
 
 `os.Exit` keeps only the low 8 bits of the status. A foreign `ExitCoder`
