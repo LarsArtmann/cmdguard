@@ -1,0 +1,19 @@
+{
+  // Lint the MDX docs only. MDX is markdown plus JSX components, so the
+  // rules that flag markup are off; Go samples keep their tabs and shell
+  // samples their "$" prompt; table alignment is not a rule. The rest is
+  // markdownlint's default set (heading order, fenced-code languages, list
+  // and heading spacing).
+  "globs": ["src/**/*.mdx"],
+  "config": {
+    "default": true,
+    "MD010": { "code_blocks": false },
+    "MD013": false,
+    "MD014": false,
+    "MD024": { "siblings_only": true },
+    "MD033": false,
+    "MD036": false,
+    "MD041": false,
+    "MD060": false
+  }
+}

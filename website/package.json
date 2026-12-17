@@ -28,12 +28,13 @@
   },
   "type": "module",
   "scripts": {
-    "dev": "astro dev",
+    "astro": "astro",
     "build": "node scripts/stamp-deploy-meta.mjs && astro build && node scripts/fix-csp.mjs",
-    "preview": "astro preview",
-    "typecheck": "astro check",
     "clean": "rm -rf dist .astro node_modules/.cache",
-    "astro": "astro"
+    "dev": "astro dev",
+    "lint:md": "markdownlint-cli2",
+    "preview": "astro preview",
+    "typecheck": "astro check"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
