@@ -22,7 +22,7 @@ type FlagTag struct {
 	Short    string
 	Default  string
 	Help     string
-	Values   []string // Allowed values (`values` tag); string and enum flags list them in their help text
+	Values   []string // Allowed values (`values` tag); a flag's usage text lists them
 	Required bool
 	Field    string
 	Type     reflect.Type
