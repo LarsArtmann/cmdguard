@@ -216,7 +216,7 @@ def check_security_txt(failures: list[str]) -> bool:
 
     try:
         # RFC 3339 timestamp; the trailing Z means UTC
-        expiry = datetime.fromisoformat(expires.replace("Z", "+00:00"))
+        expiry = datetime.fromisoformat(expires)
     except ValueError:
         print(f"FAIL {SECURITY_TXT}: Expires is not an RFC 3339 date: {expires!r}")
         failures.append(f"{SECURITY_TXT}: Expires is not an RFC 3339 date: {expires!r}")
