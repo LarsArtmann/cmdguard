@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"os"
 
-	v5 "github.com/larsartmann/cmdguard/v5/pkg/cmdguard/v5"
+	core "github.com/larsartmann/cmdguard/core"
 )
 
 type config struct {
@@ -20,24 +20,24 @@ type greetFlags struct {
 }
 
 func main() {
-	app, err := v5.NewApp(
+	app, err := core.NewApp(
 		"fixtureapp",
 		"Fixture CLI for the binary contract capture test",
 		config{Verbose: 0},
-		func(cli *v5.CLI[config]) error {
-			leaf, cmdErr := v5.NewCommand(
+		func(cli *core.CLI[config]) error {
+			leaf, cmdErr := core.NewCommand(
 				"greet",
 				greetFlags{Name: ""},
 				func(_ context.Context, _ *config, _ greetFlags) error { return nil },
-				v5.WithShort("Greet someone"),
+				core.WithShort("Greet someone"),
 			)
 			if cmdErr != nil {
 				return fmt.Errorf("building greet command: %w", cmdErr)
 			}
 
-			return v5.AddCommand(cli, leaf)
+			return core.AddCommand(cli, leaf)
 		},
-		v5.WithEnvPrefix("FIXTURE_APP_"),
+		core.WithEnvPrefix("FIXTURE_APP_"),
 	)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)

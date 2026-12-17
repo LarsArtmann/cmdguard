@@ -12,7 +12,7 @@ import (
 
 	"github.com/samber/do/v2"
 
-	v5 "github.com/larsartmann/cmdguard/v5/pkg/cmdguard/v5"
+	core "github.com/larsartmann/cmdguard/core"
 )
 
 type config struct{}
@@ -39,12 +39,11 @@ func (m *shutdownMarker) Shutdown() error {
 }
 
 func main() {
-	cli, err := v5.NewCLI(
+	cli, err := core.NewCLI(
 		"exitapp",
 		"exit-code fixture",
 		config{},
-		v5.WithFang(false),
-		v5.WithExitCodePolicy(v5.ExitCodePolicy{
+		core.WithExitCodePolicy(core.ExitCodePolicy{
 			OnTimeout: 124,
 			ByClass:   nil,
 			OnCancel: map[os.Signal]int{
@@ -59,28 +58,28 @@ func main() {
 
 	marker := &shutdownMarker{path: os.Getenv("EXITAPP_SHUTDOWN_MARKER")}
 
-	if provideErr := v5.Provide(cli.Scope(), func(do.Injector) (*shutdownMarker, error) {
+	if provideErr := core.Provide(cli.Scope(), func(do.Injector) (*shutdownMarker, error) {
 		return marker, nil
 	}); provideErr != nil {
 		os.Exit(91)
 	}
 
-	if _, invokeErr := v5.Invoke[*shutdownMarker](cli.Scope()); invokeErr != nil {
+	if _, invokeErr := core.Invoke[*shutdownMarker](cli.Scope()); invokeErr != nil {
 		os.Exit(92)
 	}
 
 	add := func(name string, run func(context.Context) error) {
-		cmd, cmdErr := v5.NewCommand(
+		cmd, cmdErr := core.NewCommand(
 			name,
-			v5.NoFlags{},
-			func(ctx context.Context, _ *config, _ v5.NoFlags) error { return run(ctx) },
-			v5.WithShort(name+" fixture command"),
+			core.NoFlags{},
+			func(ctx context.Context, _ *config, _ core.NoFlags) error { return run(ctx) },
+			core.WithShort(name+" fixture command"),
 		)
 		if cmdErr != nil {
 			os.Exit(93)
 		}
 
-		if addErr := v5.AddCommand(cli, cmd); addErr != nil {
+		if addErr := core.AddCommand(cli, cmd); addErr != nil {
 			os.Exit(94)
 		}
 	}
@@ -88,7 +87,7 @@ func main() {
 	add("ok", func(context.Context) error { return nil })
 	add("fail", func(context.Context) error { return errors.New("fixture failure") })
 	add("exit42", func(context.Context) error {
-		exitErr, exitErrErr := v5.NewExitError(42, errors.New("fixture exit 42"))
+		exitErr, exitErrErr := core.NewExitError(42, errors.New("fixture exit 42"))
 		if exitErrErr != nil {
 			return exitErrErr
 		}
@@ -96,7 +95,7 @@ func main() {
 		return exitErr
 	})
 	add("foreign256", func(context.Context) error { return foreignExitError{code: 256} })
-	add("timeout", func(context.Context) error { return v5.ErrCommandTimeout })
+	add("timeout", func(context.Context) error { return core.ErrCommandTimeout })
 	add("block", func(ctx context.Context) error {
 		<-ctx.Done()
 
