@@ -112,6 +112,7 @@ build/
 .eslintcache
 .cache/
 .parcel-cache/
+website/lhci-reports/
 pnpm-debug.log*
 yarn-debug.log*
 yarn-error.log*
