@@ -2,45 +2,61 @@ package testutil
 
 import (
 	"bytes"
-	"flag"
+	"context"
+	"errors"
+	"fmt"
 	"io"
-	"os"
 	"os/exec"
-	"path/filepath"
 	"testing"
 )
-
-// RegisterUpdateGoldensFlag wires the -update-golden convention flag into a
-// test binary. It is a NO-OP when any package in the binary already
-// registered the flag (the core v5 drift tests own their own registration);
-// a double registration panics at init with "flag redefined", which is how
-// the 2026-11-11 CI red on a docs-only commit happened. Call it from an
-// init in the package whose goldens the harness guards:
-//
-//	func init() { testutil.RegisterUpdateGoldensFlag() }
-//
-// AssertDescribeContract always honors the flag whether this binary
-// registered it here or somewhere else.
-func RegisterUpdateGoldensFlag() {
-	if flag.Lookup("update-golden") != nil {
-		return
-	}
-
-	flag.Bool("update-golden", false, "rewrite the describe-contract goldens")
-}
-
-// updateGoldensRequested reports whether the binary's -update-golden flag is
-// set, regardless of which package registered it.
-func updateGoldensRequested() bool {
-	f := flag.Lookup("update-golden")
-
-	return f != nil && f.Value.String() == "true"
-}
 
 // DescribeDescriber is the slice of *v5.CLI[T] the harness needs. Structural
 // on purpose: consumers keep their concrete CLI[T] type at the call site.
 type DescribeDescriber interface {
 	WriteDescription(w io.Writer) error
+}
+
+// errNilDescriber reports a contract check without a CLI to describe.
+var errNilDescriber error = errors.New("AssertDescribeContract: nil DescribeDescriber")
+
+// describeDriftFormat is the drift report of the describe contract: the
+// golden path and the command that regenerates it.
+const describeDriftFormat = "describe contract drifted from %s\n" +
+	"regenerate with: go test ./... -run TestDescribeContract -update-golden"
+
+// VerifyDescribeContract is the error-returning core of
+// AssertDescribeContract, for harnesses that have no *testing.T such as a
+// Ginkgo/Gomega fleet:
+//
+//	Expect(testutil.VerifyDescribeContract(cli, "testdata/describe.json")).To(Succeed())
+//
+// It reports nil when the CLI's machine contract (the `describe` JSON)
+// matches the committed golden file, and the drift otherwise. With
+// -update-golden (see RegisterUpdateGoldensFlag) it rewrites the golden and
+// reports nil.
+//
+// The golden captures the FULL command tree: every command's flags, env
+// names, defaults, required/secret markers, and the schema version.
+func VerifyDescribeContract(cli DescribeDescriber, goldenPath string) error {
+	if cli == nil {
+		return errNilDescriber
+	}
+
+	var buf bytes.Buffer
+	if err := cli.WriteDescription(&buf); err != nil {
+		return fmt.Errorf("WriteDescription: %w", err)
+	}
+
+	matched, err := compareGolden(buf.Bytes(), goldenPath)
+	if err != nil {
+		return err
+	}
+
+	if !matched {
+		return finding(describeDriftFormat, goldenPath)
+	}
+
+	return nil
 }
 
 // AssertDescribeContract fails the test when the CLI's machine contract
@@ -55,44 +71,22 @@ type DescribeDescriber interface {
 func AssertDescribeContract(t *testing.T, cli DescribeDescriber, goldenPath string) {
 	t.Helper()
 
-	var buf bytes.Buffer
-	if err := cli.WriteDescription(&buf); err != nil {
-		t.Fatalf("WriteDescription: %v", err)
+	if err := VerifyDescribeContract(cli, goldenPath); err != nil {
+		t.Fatal(err)
 	}
+}
 
-	got := buf.String()
-
-	if updateGoldensRequested() {
-		const goldenDirPerm = 0o755
-
-		if mkErr := os.MkdirAll(filepath.Dir(goldenPath), goldenDirPerm); mkErr != nil {
-			t.Fatalf("creating golden dir: %v", mkErr)
-		}
-
-		const goldenFilePerm = 0o600
-
-		if writeErr := os.WriteFile(goldenPath, []byte(got), goldenFilePerm); writeErr != nil {
-			t.Fatalf("writing golden: %v", writeErr)
-		}
-
-		return
-	}
-
-	want, err := os.ReadFile(goldenPath)
+// CaptureDescribeContract is the error-returning core of
+// DescribeContractFromBinary: it runs a built CLI binary with its hidden
+// `describe` command and returns the JSON contract — the CI-side capture
+// for consumers whose CLI is exercised as a process, not a library.
+func CaptureDescribeContract(ctx context.Context, binary string) (string, error) {
+	out, err := exec.CommandContext(ctx, binary, "describe").Output()
 	if err != nil {
-		if os.IsNotExist(err) {
-			t.Fatalf("golden %s missing; run with -update-golden to create it", goldenPath)
-		}
-
-		t.Fatalf("reading golden: %v", err)
+		return "", fmt.Errorf("%s describe: %w", binary, err)
 	}
 
-	if got != string(want) {
-		t.Fatalf(
-			"describe contract drifted from %s\nregenerate with: go test ./... -run TestDescribeContract -update-golden",
-			goldenPath,
-		)
-	}
+	return string(out), nil
 }
 
 // DescribeContractFromBinary runs a built CLI binary with its hidden
@@ -101,12 +95,10 @@ func AssertDescribeContract(t *testing.T, cli DescribeDescriber, goldenPath stri
 func DescribeContractFromBinary(t *testing.T, binary string) string {
 	t.Helper()
 
-	ctx := t.Context()
-
-	out, err := exec.CommandContext(ctx, binary, "describe").Output()
+	contract, err := CaptureDescribeContract(t.Context(), binary)
 	if err != nil {
-		t.Fatalf("%s describe: %v", binary, err)
+		t.Fatal(err)
 	}
 
-	return string(out)
+	return contract
 }
