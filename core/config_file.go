@@ -133,14 +133,22 @@ func collectKeysRecursive(raw map[string]jsontext.Value, keys map[string]bool) {
 	}
 }
 
-// fieldValueToString converts a reflect.Value to its string representation.
-// Delegates to the unified formatFieldValue in flag_helpers.go.
+// fieldValueToString converts a reflect.Value to the string a flag default is
+// declared in. A slice or array is joined with commas — the form a `default`
+// tag and an environment variable use and flag parsing splits — never as the
+// space-separated list a slice prints as ("[a b]"), which would come back as
+// the single element "a b".
 func fieldValueToString(field reflect.Value) (string, bool) {
 	if !field.IsValid() {
 		return "", false
 	}
 
-	result := formatFieldValue(field)
+	var result string
+	if isListKind(field.Type()) {
+		result = strings.Join(listFieldElements(field), ",")
+	} else {
+		result = formatFieldValue(field)
+	}
 
 	return result, result != ""
 }
