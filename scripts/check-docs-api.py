@@ -4,7 +4,7 @@
 Checks, in order:
   1. No doc page still teaches an obsolete major (``v4.`` / ``cmdguard/v4``),
      except the changelog and the v4-to-v5 migration page where v4 is the subject.
-  2. Every ``v5.X`` / ``cli.X`` / sub-module ``X.Y`` symbol mentioned in the docs
+  2. Every ``v5.X`` / ``cli.X`` / ``core.X`` / sub-module ``X.Y`` symbol mentioned in the docs
      exists in the source tree.
   3. Every full Go program embedded in the docs compiles against the local v5 API.
   4. Every guide carries a "Where to go next" section.
@@ -28,6 +28,12 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "website", "src", "content", "docs")
 SITE_SRC = os.path.join(ROOT, "website", "src")
+
+# The engine lives in its own module since the core split (ADR-002); the v5
+# package re-exports every core symbol through generated aliases, so a `v5.X`
+# or `cli.X` in the docs is resolved against both directories.
+V5_DIR = os.path.join(ROOT, "pkg", "cmdguard", "v5")
+CORE_DIR = os.path.join(ROOT, "core")
 
 STALE_MAJOR = re.compile(r"\bv4\.[A-Za-z_]|cmdguard/v4\b")
 ALLOWED_V4 = {
@@ -150,15 +156,16 @@ def go_sources(directory: str, export: bool) -> set[str]:
 
 
 def check_symbols() -> None:
-    core_exports = go_sources(os.path.join(ROOT, "pkg", "cmdguard", "v5"), export=True)
-    cli_methods = go_sources(os.path.join(ROOT, "pkg", "cmdguard", "v5"), export=False)
+    v5_exports = go_sources(V5_DIR, export=True) | go_sources(CORE_DIR, export=True)
+    cli_methods = go_sources(V5_DIR, export=False) | go_sources(CORE_DIR, export=False)
     module_exports = {
         name: go_sources(path, export=True) for name, path in SUBMODULES.items()
     }
 
     known: dict[str, set[str]] = {
-        "v5": core_exports,
+        "v5": v5_exports,
         "cli": cli_methods,
+        "core": go_sources(CORE_DIR, export=True) | go_sources(CORE_DIR, export=False),
         **module_exports,
     }
 
@@ -166,7 +173,8 @@ def check_symbols() -> None:
         with open(path, encoding="utf-8") as handle:
             for line_number, line in enumerate(handle, start=1):
                 for qualifier, symbol in re.findall(
-                    r"\b(v5|cli|schema|glamour|prompts|spinner|telemetry|flightrecorder)\.([A-Z]\w*)",
+                    r"\b(v5|cli|core|schema|glamour|prompts|spinner|telemetry|flightrecorder)"
+                    r"\.([A-Z]\w*)",
                     line,
                 ):
                     if qualifier == "cli" and symbol == "X":
@@ -208,12 +216,16 @@ def compile_samples() -> None:
         module = os.path.join(work, "go.mod")
         requires = [
             "github.com/larsartmann/cmdguard/v5 v5.0.0",
+            "github.com/larsartmann/cmdguard/core v0.1.0",
             *[f"github.com/larsartmann/cmdguard/{name} v0.0.0" for name in SUBMODULES],
             "github.com/samber/do/v2 v2.1.0",
             "github.com/larsartmann/go-output v0.38.7",
             "github.com/larsartmann/samber-do-auditlog v0.12.1",
         ]
-        replaces = ["github.com/larsartmann/cmdguard/v5 => " + ROOT] + [
+        replaces = [
+            "github.com/larsartmann/cmdguard/v5 => " + ROOT,
+            "github.com/larsartmann/cmdguard/core => " + CORE_DIR,
+        ] + [
             f"github.com/larsartmann/cmdguard/{name} => {path}"
             for name, path in SUBMODULES.items()
         ]
