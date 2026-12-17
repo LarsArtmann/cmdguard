@@ -216,7 +216,7 @@ func TestVerifyDescribeContractUpdateGolden(t *testing.T) {
 	}
 
 	// Without the flag the same call now passes against the rewritten file.
-	assertFinding(t, VerifyDescribeContract(stubDescriber{contract: contract}, goldenPath))
+	assertFinding(t, VerifyDescribeContract(stubDescriber{contract: contract}, goldenPath), nil)
 }
 
 func TestVerifyExitMatrix(t *testing.T) {
@@ -239,21 +239,21 @@ func TestVerifyExitMatrix(t *testing.T) {
 			cases:  exitMatrixRows(),
 		},
 		{
-			name:    "wrong want code",
-			runner:  fakeRunner{behavior: "failure", code: 1},
-			mapper:  fakeMapper,
-			cases:   []ExitCase{{Name: "wrong want", Args: []string{"fail"}, WantCode: 42, WantErrIs: nil}},
-			subs:    []string{"exit matrix: 1 of 1 case(s) failed:", `wrong want: exit hook got 1, want 42 (err="command failed")`},
+			name:   "wrong want code",
+			runner: fakeRunner{behavior: "failure", code: 1},
+			mapper: fakeMapper,
+			cases:  []ExitCase{{Name: "wrong want", Args: []string{"fail"}, WantCode: 42, WantErrIs: nil}},
+			subs:   []string{"exit matrix: 1 of 1 case(s) failed:", `wrong want: exit hook got 1, want 42 (err="command failed")`},
 		},
 		{
-			name: "hook disagrees with the mapper",
+			name:   "hook disagrees with the mapper",
 			runner: fakeRunner{behavior: "failure", code: 1},
 			mapper: func(error) int { return 7 },
 			cases:  []ExitCase{{Name: "disagree", Args: []string{"fail"}, WantCode: 1, WantErrIs: nil}},
 			subs:   []string{`disagree: hook code 1 != ExitCode(err) 7 (err="command failed")`},
 		},
 		{
-			name: "error identity mismatch",
+			name:   "error identity mismatch",
 			runner: fakeRunner{behavior: "failure", code: 1},
 			mapper: fakeMapper,
 			cases:  []ExitCase{{Name: "identity", Args: []string{"fail"}, WantCode: 1, WantErrIs: os.ErrNotExist}},
@@ -262,10 +262,10 @@ func TestVerifyExitMatrix(t *testing.T) {
 			notMatch: os.ErrNotExist,
 		},
 		{
-			name:    "want success got error",
-			runner:  fakeRunner{behavior: "failure", code: 1},
-			mapper:  fakeMapper,
-			cases:   []ExitCase{{Name: "want ok", Args: []string{"fail"}, WantCode: 0, WantErrIs: nil}},
+			name:   "want success got error",
+			runner: fakeRunner{behavior: "failure", code: 1},
+			mapper: fakeMapper,
+			cases:  []ExitCase{{Name: "want ok", Args: []string{"fail"}, WantCode: 0, WantErrIs: nil}},
 			subs: []string{
 				"want ok: want success, got error command failed",
 				"want ok: successful run called the exit hook 1 time(s) with 1",
@@ -273,11 +273,11 @@ func TestVerifyExitMatrix(t *testing.T) {
 			},
 		},
 		{
-			name:    "failing row never called the hook",
-			runner:  fakeRunner{behavior: "no-hook", code: 0},
-			mapper:  fakeMapper,
-			cases:   []ExitCase{{Name: "no hook", Args: []string{"fail"}, WantCode: 1, WantErrIs: nil}},
-			subs:    []string{"no hook: failing run called the exit hook 0 time(s), want exactly 1"},
+			name:   "failing row never called the hook",
+			runner: fakeRunner{behavior: "no-hook", code: 0},
+			mapper: fakeMapper,
+			cases:  []ExitCase{{Name: "no hook", Args: []string{"fail"}, WantCode: 1, WantErrIs: nil}},
+			subs:   []string{"no hook: failing run called the exit hook 0 time(s), want exactly 1"},
 		},
 		{
 			name: "no cases",
@@ -300,9 +300,9 @@ func TestVerifyExitMatrix(t *testing.T) {
 			subs:   []string{"AssertExitMatrix: nil ExitRunner; pass the CLI"},
 		},
 		{
-			name:    "only the mismatching rows are named",
-			runner:  fakeRunner{behavior: "failure", code: 1},
-			mapper:  fakeMapper,
+			name:   "only the mismatching rows are named",
+			runner: fakeRunner{behavior: "failure", code: 1},
+			mapper: fakeMapper,
 			cases: []ExitCase{
 				{Name: "success", Args: []string{"ok"}, WantCode: 0, WantErrIs: nil},
 				{Name: "broken", Args: []string{"fail"}, WantCode: 9, WantErrIs: nil},
@@ -372,9 +372,9 @@ func TestVerifyExitMatrixGolden(t *testing.T) {
 			notSubs: []string{"stale"},
 		},
 		{
-			name:   "missing golden carries the update hint",
-			cases:  exitMatrixRows(),
-			subs:   []string{"golden {GOLDEN} missing; run with -update-golden to create it"},
+			name:  "missing golden carries the update hint",
+			cases: exitMatrixRows(),
+			subs:  []string{"golden {GOLDEN} missing; run with -update-golden to create it"},
 		},
 		{
 			name: "a failing row is reported before the golden is read",
@@ -447,7 +447,7 @@ func TestVerifyExitMatrixGoldenUpdateGolden(t *testing.T) {
 	}
 
 	// Without the flag the same call now passes against the rewritten file.
-	assertFinding(t, VerifyExitMatrixGolden(t.Context(), runner, fakeMapper, exitMatrixRows(), goldenPath))
+	assertFinding(t, VerifyExitMatrixGolden(t.Context(), runner, fakeMapper, exitMatrixRows(), goldenPath), nil)
 }
 
 func TestVerifyNonZeroExit(t *testing.T) {
@@ -512,10 +512,10 @@ func TestRunBinaryResult(t *testing.T) {
 		posixOnly    bool
 	}{
 		{
-			name:     "exit 0 is a result",
-			binary:   os.Args[0],
-			args:     []string{"-test.run=^$"},
-			wantCode: 0,
+			name:       "exit 0 is a result",
+			binary:     os.Args[0],
+			args:       []string{"-test.run=^$"},
+			wantCode:   0,
 			wantOutput: "PASS",
 		},
 		{
@@ -631,12 +631,14 @@ func TestVerifyFailureModesExitNonZero(t *testing.T) {
 	t.Run("every failure mode passes", func(t *testing.T) {
 		t.Parallel()
 
-		assertFinding(t, VerifyFailureModesExitNonZero(t.Context(), binary, [][]string{
+		err := VerifyFailureModesExitNonZero(t.Context(), binary, [][]string{
 			{"fail"},
 			{"exit42"},
 			{"foreign256"},
 			{"timeout"},
-		}))
+		})
+
+		assertFinding(t, err, nil)
 	})
 
 	t.Run("a green case is named and the others are not", func(t *testing.T) {
