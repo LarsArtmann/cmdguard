@@ -250,6 +250,7 @@ var WithOutputFormatName = core.WithOutputFormatName
 var WithPlugin = core.WithPlugin
 var WithPromptOnMissing = core.WithPromptOnMissing
 var WithRangeArgs = core.WithRangeArgs
+var WithRootCompletion = core.WithRootCompletion
 var WithShort = core.WithShort
 var WithSignalHandling = core.WithSignalHandling
 var WithSilenceErrors = core.WithSilenceErrors
@@ -438,6 +439,10 @@ func WithPostRunE[T, F any](postRunE func(ctx context.Context, cfg *T, flags F) 
 
 func WithPreRunE[T, F any](preRunE func(ctx context.Context, cfg *T, flags F) error) CommandOption {
 	return core.WithPreRunE[T, F](preRunE)
+}
+
+func WithRootHandler[T any](fn func(ctx context.Context, cfg *T) error) CLIOption {
+	return core.WithRootHandler[T](fn)
 }
 
 func WithSubcommands[T, F any](cmds ...Command[T, F]) CommandOption {
