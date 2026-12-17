@@ -88,7 +88,7 @@ Health checking is not locked inside `doctor`:
 | `cli.HealthCheck(ctx) error` | The first failure, or nil |
 | `cli.HealthCheckResults() map[string]error` | All service results |
 | `cli.HealthCheckResultsWithContext(ctx) map[string]error` | All results, context-aware |
-| `cli.RecordAuditHealthCheck(ctx) map[string]error` | Results, also recorded in the audit log |
+| `v5.RecordAuditHealthCheck(cli, ctx) map[string]error` | Results, also recorded in the audit log (batteries-on module) |
 
 ```go
 if err := cli.HealthCheck(ctx); err != nil {

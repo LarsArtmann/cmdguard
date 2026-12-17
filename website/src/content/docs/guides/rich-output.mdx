@@ -116,11 +116,16 @@ cli, err := v5.NewCLI[AppConfig]("myapp", "My application", AppConfig{},
 )
 
 // After flag parsing:
-format := cli.OutputFormat()           // resolved format, defaults to table
-cli.SetOutputFormat(output.FormatJSON) // runtime override
+format := output.Format(cli.OutputFormat()) // go-output's type, defaults to table
+cli.SetOutputFormat(core.OutputFormat(output.FormatJSON)) // runtime override
 ```
 
-`cli.OutputFormat()` returns the parsed flag value or `FormatTable` when `WithOutputFormat` was not used. An invalid value fails with `ErrUnsupportedFormat`.
+`cli.OutputFormat()` returns the parsed flag value as a `core.OutputFormat`
+(a string type, so it converts without a call) or `FormatTable` when
+`WithOutputFormat` was not used; convert it to go-output's `output.Format`
+before passing it to a renderer, and convert back for `SetOutputFormat`,
+whose parameter type comes from `github.com/larsartmann/cmdguard/core`. An
+invalid value fails with `ErrUnsupportedFormat`.
 
 ## Errors and Discovery
 
