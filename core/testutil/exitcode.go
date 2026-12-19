@@ -383,7 +383,11 @@ func marshalExitObservations(observations []ExitObservation) ([]byte, error) {
 		return nil, fmt.Errorf("encoding exit observations: %w", err)
 	}
 
-	buf.WriteByte('\n')
+	// Exactly one trailing newline: the encoder may already end with one,
+	// and a golden is compared byte for byte.
+	if buf.Len() == 0 || buf.Bytes()[buf.Len()-1] != '\n' {
+		buf.WriteByte('\n')
+	}
 
 	return buf.Bytes(), nil
 }
