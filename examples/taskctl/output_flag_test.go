@@ -100,8 +100,7 @@ func TestTableCommands_OutputFlagJSON(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			cli := newEmptyTestCLI(t)
 
-			var stdout string
-			stdout = captureStdout(t, func() {
+			stdout := captureStdout(t, func() {
 				if err := cli.ExecuteWithArgs(context.Background(), tc.args); err != nil {
 					t.Errorf("execute %v: %v", tc.args, err)
 				}
