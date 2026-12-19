@@ -5,8 +5,9 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
-	"io/fs"
 	"maps"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -122,7 +123,7 @@ func (d decl) matches(name string, got decl) error {
 	wantAlias := "testutil." + name
 
 	if d.kind == kindFunc {
-		return d.matchesFunc(name, wantAlias, got)
+		return d.matchesFunc(wantAlias, got)
 	}
 
 	if got.kind != d.kind {
@@ -146,10 +147,10 @@ func (d decl) matches(name string, got decl) error {
 // number of type parameters, parameters and results as in core/testutil and
 // only when it forwards to the same-named core function. A generic function
 // has to take the wrapper route.
-func (d decl) matchesFunc(name, wantAlias string, got decl) error {
+func (d decl) matchesFunc(wantAlias string, got decl) error {
 	if got.kind == kindVar {
 		if d.typeParams != 0 {
-			return fmt.Errorf("generic function re-exported as a variable alias")
+			return fmt.Errorf("generic function cannot be a variable alias; write a wrapper that calls %s", wantAlias)
 		}
 
 		if got.alias != wantAlias {
@@ -182,27 +183,36 @@ func (d decl) matchesFunc(name, wantAlias string, got decl) error {
 	return nil
 }
 
-// exportedDecls parses the non-test Go files of dir and returns every
-// exported package-level identifier of package testutil with its shape.
+// exportedDecls parses the non-test Go files of dir (not recursively, so a
+// testdata tree is not read) and returns every exported package-level
+// identifier of package testutil with its shape.
 func exportedDecls(t *testing.T, fset *token.FileSet, dir string) map[string]decl {
 	t.Helper()
 
-	files, err := parser.ParseDir(fset, dir, func(entry fs.FileInfo) bool {
-		name := entry.Name()
-
-		return strings.HasSuffix(name, ".go") && !strings.HasSuffix(name, "_test.go")
-	}, 0)
+	entries, err := os.ReadDir(dir)
 	if err != nil {
-		t.Fatalf("parsing %s: %v", dir, err)
-	}
-
-	pkg, ok := files["testutil"]
-	if !ok {
-		t.Fatalf("no package testutil in %s (found %v)", dir, slices.Sorted(maps.Keys(files)))
+		t.Fatalf("reading %s: %v", dir, err)
 	}
 
 	decls := make(map[string]decl)
-	for _, file := range pkg.Files {
+
+	for _, entry := range entries {
+		name := entry.Name()
+		if entry.IsDir() || !strings.HasSuffix(name, ".go") || strings.HasSuffix(name, "_test.go") {
+			continue
+		}
+
+		path := filepath.Join(dir, name)
+
+		file, parseErr := parser.ParseFile(fset, path, nil, 0)
+		if parseErr != nil {
+			t.Fatalf("parsing %s: %v", path, parseErr)
+		}
+
+		if file.Name.Name != "testutil" {
+			t.Fatalf("%s is package %s, want testutil", path, file.Name.Name)
+		}
+
 		collectDecls(file, decls)
 	}
 
@@ -233,8 +243,8 @@ func collectDecls(file *ast.File, decls map[string]decl) {
 
 // collectGenDecl records the exported specs of one import-free GenDecl.
 func collectGenDecl(node *ast.GenDecl, decls map[string]decl) {
-	switch {
-	case node.Tok == token.TYPE:
+	switch node.Tok {
+	case token.TYPE:
 		for _, spec := range node.Specs {
 			typeSpec, ok := spec.(*ast.TypeSpec)
 			if !ok || !typeSpec.Name.IsExported() {
@@ -247,7 +257,7 @@ func collectGenDecl(node *ast.GenDecl, decls map[string]decl) {
 				alias:      aliasTarget(typeSpec.Type),
 			}
 		}
-	case node.Tok == token.VAR, node.Tok == token.CONST:
+	case token.VAR, token.CONST:
 		kind := kindVar
 		if node.Tok == token.CONST {
 			kind = kindConst
