@@ -1,5 +1,11 @@
 # Status Report — lint/v0.4.0 Release, Pristine-Help Contract Fix, Fleet Batch (SU9–SU13, SU20, SU42, §e1/§e2)
 
+> **Live remainder:** archived 2026-12-18 (cadence: 26 live reports against the 23 limit).
+> Every prose item and every §a/§b table row carries an inline verdict (annotation passes of
+> 2026-12-18): done with evidence, except §d3 (NOT-DO) and SU21 (NOT-DO, retired by the §g2
+> owner decision). The open work is routed, not lost: §d1 to `TODO_LIST.md` Session follow-ups
+> SU50, §d2 to SU52, §d5 to SU51; the testutil godoc follow-up is carried by SA15.
+
 - **Timestamp:** 2026-11-21 17:02 CET
 - **Session window:** ~12:57–17:00 CET, continuing from `2026-11-21_13-10_todo-batch-execution-ci-format-repair-status.md`
 - **Repos touched:** cmdguard (this repo), docs-gates, SKILLS/docs-health, pingen-spike, crm, nsfw-classifier, Code-To-CV-Agent, crush-config

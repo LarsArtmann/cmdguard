@@ -102,3 +102,14 @@ a `> **Live remainder:**` banner.
 | ---------------------------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | 2026-11-08_12-00_pareto-v2-executed-v5-shipped.md    | ARCHIVE        | v5.0.0 ship report; owner-gated queue fully resolved by the 2026-11-11 master-merge session (inline verdicts this sweep)    |
 | 2026-11-08_08-04_whole-list-execution-v5-verified.md | ARCHIVE        | Tier B/C/D closure report; both repeated-Execute bugs shipped in v5.0.0, §c decisions executed (inline verdicts this sweep) |
+
+## 2026-12-18 archive batch
+
+Reports archived to bring the live count back under the cadence threshold
+(26 against 23) and past the 45-day age limit. Each was gate-clean before the
+move (`check-rows --strict`, `bare-rows`, `prose-items` = 0 findings) and
+carries a `> **Live remainder:**` banner.
+
+| File                                                                  | Classification | Reason                                                                                                                                                              |
+| --------------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-21_17-02_lint-release-pristine-contract-fleet-batch-status.md | ARCHIVE        | lint/v0.4.0 release and fleet batch report; every row and item carries an inline verdict, open work routed to TODO_LIST SU50 to SU52 (annotation passes 2026-12-18) |
