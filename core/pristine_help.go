@@ -41,6 +41,20 @@ func stashPristineHelpText(cmd *cobra.Command) {
 	}
 }
 
+// restorePristineHelpText returns the live Long and Example of every command
+// in the tree to the snapshot taken by stashPristineHelpText, undoing what an
+// earlier help transform pass left behind. Every Execute re-runs the
+// registered transforms over the live fields, so without this reset a second
+// Execute would style already-styled bytes (ANSI escapes wrapped twice). A
+// command without a readable snapshot keeps its live text.
+func restorePristineHelpText(cmd *cobra.Command) {
+	cmd.Long, cmd.Example = pristineHelpFor(cmd)
+
+	for _, sub := range cmd.Commands() {
+		restorePristineHelpText(sub)
+	}
+}
+
 // pristineHelpFor returns the command's pre-transform Long and Example text.
 // Absent or malformed annotations fall back to the live fields: annotations
 // are internal, machine-written data, and neither Describe nor GenerateDocs

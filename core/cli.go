@@ -577,8 +577,20 @@ func (cli *CLI[T]) extractCleanupHooks() []func(*cobra.Command, *T, error) error
 	return nil
 }
 
+// applyHelpTransforms runs the registered help transforms over the live
+// command tree, styling it for the terminal. The pristine snapshot is taken
+// first and the live fields are then reset to it, so a repeated Execute
+// re-styles the original text instead of stacking a second layer of styling
+// on top of the first: terminal help is byte-identical on every Execute of
+// the same CLI. A CLI without transforms keeps its live fields untouched.
 func (cli *CLI[T]) applyHelpTransforms() {
 	stashPristineHelpText(cli.rootCmd)
+
+	if len(cli.spec.helpTransforms) == 0 {
+		return
+	}
+
+	restorePristineHelpText(cli.rootCmd)
 
 	for _, fn := range cli.spec.helpTransforms {
 		fn(cli.rootCmd)
