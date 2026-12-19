@@ -64,9 +64,13 @@ func captureStream(t *testing.T, stream **os.File, fn func()) string {
 		t.Fatalf("closing capture pipe: %v", closeErr)
 	}
 	*stream = saved
+
+	// Wait for the reader to drain the pipe and see EOF (closing the read
+	// end early would cut it off mid-read and lose large payloads).
+	out := <-read
 	_ = r.Close()
 
-	return <-read
+	return out
 }
 
 // jsonPayload extracts the outermost JSON object from captured stderr, which
