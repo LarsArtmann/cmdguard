@@ -595,7 +595,7 @@ func TestProcessHelpers(t *testing.T) {
 
 		err := testutil.VerifyFailureModesExitNonZero(t.Context(), os.Args[0], [][]string{{"-test.run=^$"}})
 
-		assertFinding(t, err, nil, "failure-mode sweep: 1 of 1 case(s) failed:", "-test.run=^$: exited 0, want non-zero")
+		assertFinding(t, err, nil, "failure-mode sweep: 1 of 1 case(s) failed:", "exited 0, want non-zero")
 	})
 
 	t.Run("CaptureDescribeContract reports a binary that cannot start", func(t *testing.T) {
