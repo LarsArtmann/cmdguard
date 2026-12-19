@@ -136,11 +136,12 @@ func (d decl) matches(name string, got decl) error {
 	return nil
 }
 
-// matchesFunc applies the function rule: a non-generic function is a variable
-// alias of the same-named core function (the alias IS that function, so the
-// signature cannot differ); a generic function is a wrapper with the same
-// number of type parameters, parameters and results that forwards to the
-// same-named core function.
+// matchesFunc applies the function rule: a non-generic function is normally a
+// variable alias of the same-named core function (the alias IS that function,
+// so the signature cannot differ); a wrapper is accepted only with the same
+// number of type parameters, parameters and results as in core/testutil and
+// only when it forwards to the same-named core function. A generic function
+// has to take the wrapper route.
 func (d decl) matchesFunc(name, wantAlias string, got decl) error {
 	if got.kind == kindVar {
 		if d.typeParams != 0 {
