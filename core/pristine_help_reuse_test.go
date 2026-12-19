@@ -217,7 +217,11 @@ func assertTreeStyledOnce(t *testing.T, root *cobra.Command, marker string, fiel
 		if cmd.Long != wantLong || cmd.Example != wantExample {
 			t.Errorf(
 				"%s: live help must be the pristine text styled exactly once: got long=%q example=%q, want long=%q example=%q",
-				cmd.CommandPath(), cmd.Long, cmd.Example, wantLong, wantExample,
+				cmd.CommandPath(),
+				cmd.Long,
+				cmd.Example,
+				wantLong,
+				wantExample,
 			)
 		}
 	}
@@ -274,7 +278,11 @@ func TestHelpTransform_TerminalHelpIsStableAcrossExecutes(t *testing.T) {
 			}
 
 			if first != second {
-				t.Errorf("terminal help must be byte-identical across repeated Execute.\nfirst:\n%s\nsecond:\n%s", first, second)
+				t.Errorf(
+					"terminal help must be byte-identical across repeated Execute.\nfirst:\n%s\nsecond:\n%s",
+					first,
+					second,
+				)
 			}
 		})
 	}
@@ -437,7 +445,11 @@ func TestHelpTransform_NoneLeavesHelpUntouchedAcrossExecutes(t *testing.T) {
 				if cmd.Long != long || cmd.Example != example {
 					t.Errorf(
 						"%s: live help must stay untouched without a transform: got long=%q example=%q, want long=%q example=%q",
-						cmd.CommandPath(), cmd.Long, cmd.Example, long, example,
+						cmd.CommandPath(),
+						cmd.Long,
+						cmd.Example,
+						long,
+						example,
 					)
 				}
 			}
