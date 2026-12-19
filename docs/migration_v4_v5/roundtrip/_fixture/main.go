@@ -29,7 +29,11 @@ type RunFlags struct {
 
 func main() {
 	//cmdguard-lint:ignore CG008 migration roundtrip fixture: minimal v4 consumer, version wiring is out of scope
-	cli, err := v4.NewCLI("fixture", "Fixture consumer", AppConfig{}) //cmdguard-lint:ignore CG011 migration roundtrip fixture: minimal v4 consumer, output wiring is out of scope
+	cli, err := v4.NewCLI(
+		"fixture",
+		"Fixture consumer",
+		AppConfig{},
+	) //cmdguard-lint:ignore CG011 migration roundtrip fixture: minimal v4 consumer, output wiring is out of scope
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1) //cmdguard-lint:ignore CG010 fixture: v4 codemod input, deliberately un-migrated
@@ -37,7 +41,11 @@ func main() {
 
 	runCmd, err := v4.NewCommand("run", RunFlags{},
 		func(ctx context.Context, cfg *AppConfig, f RunFlags) error {
-			fmt.Printf("run %s (timeout %s)\n", f.Name, cfg.Timeout.String()) //cmdguard-lint:ignore CG012 fixture: v4 codemod input, deliberately un-migrated
+			fmt.Printf(
+				"run %s (timeout %s)\n",
+				f.Name,
+				cfg.Timeout.String(),
+			) //cmdguard-lint:ignore CG012 fixture: v4 codemod input, deliberately un-migrated
 			return nil
 		},
 		v4.WithShort("Run the fixture"),
