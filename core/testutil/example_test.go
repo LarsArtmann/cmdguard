@@ -175,9 +175,10 @@ func ExampleVerifyExitMatrixGolden() {
   {
     "name": "failure",
     "code": 1,
-    "error_exit_code": 1
+    "error_exit_code": 1,
+    "err": "deploy failed"
   }
-
+]
 `)
 	if err != nil {
 		fmt.Println(err)
