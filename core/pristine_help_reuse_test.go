@@ -2,6 +2,7 @@ package core
 
 import (
 	"bytes"
+	"maps"
 	"strings"
 	"testing"
 
@@ -95,9 +96,7 @@ func helpAnnotations(cmd *cobra.Command) map[string]string {
 	}
 
 	for _, sub := range cmd.Commands() {
-		for path, encoded := range helpAnnotations(sub) {
-			found[path] = encoded
-		}
+		maps.Copy(found, helpAnnotations(sub))
 	}
 
 	return found
@@ -186,7 +185,10 @@ func TestHelpTransform_RepeatedExecuteStylesEachTextOnce(t *testing.T) {
 			}
 
 			if got := strings.Count(scan.Example, reuseMarker); tt.fields.example && got != 1 {
-				t.Errorf("Example must carry the transform output exactly once: got %d markers in %q", got, scan.Example)
+				t.Errorf(
+					"Example must carry the transform output exactly once: got %d markers in %q",
+					got, scan.Example,
+				)
 			}
 
 			assertTreeStyledOnce(t, cli.RootCommand(), reuseMarker, tt.fields)
@@ -254,7 +256,7 @@ func TestHelpTransform_TerminalHelpIsStableAcrossExecutes(t *testing.T) {
 
 			cli, _, _ := newPristineCLI(t, opts...)
 
-			var outputs []string
+			outputs := make([]string, 0, 2)
 
 			for range 2 {
 				var out bytes.Buffer
@@ -374,7 +376,8 @@ func TestHelpTransform_RegisteredBetweenExecutesAppliesOnce(t *testing.T) {
 
 				if scan.Long != wantLong+styled || scan.Example != wantExample+styled {
 					t.Errorf(
-						"execute %d: live help must carry every registered transform exactly once: got long=%q example=%q, want long=%q example=%q",
+						"execute %d: live help must carry every registered transform exactly once: "+
+							"got long=%q example=%q, want long=%q example=%q",
 						i+1, scan.Long, scan.Example, wantLong+styled, wantExample+styled,
 					)
 				}
