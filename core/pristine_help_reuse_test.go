@@ -18,6 +18,10 @@ const reuseMarker = " <<styled>>"
 // stack: once, twice (the reuse case), and once more.
 const reuseRuns = 3
 
+// reuseRootLong is a root long description for the tests that show the
+// root's help.
+const reuseRootLong = "# App\n\nRoot description."
+
 // helpFields selects which of a command's help texts a test transform touches.
 type helpFields struct {
 	long    bool
@@ -217,27 +221,38 @@ func assertTreeStyledOnce(t *testing.T, root *cobra.Command, marker string, fiel
 	}
 }
 
-// TestHelpTransform_TerminalHelpIsStableAcrossExecutes shows the help of the
-// scan command twice on the same CLI: what the terminal prints after the
-// second Execute must be byte-identical to the first.
+// TestHelpTransform_TerminalHelpIsStableAcrossExecutes shows a command's
+// help twice on the same CLI: what the terminal prints after the second
+// Execute must be byte-identical to the first.
 func TestHelpTransform_TerminalHelpIsStableAcrossExecutes(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
 		name string
+		// long is the root's long description; empty leaves the root
+		// without one.
+		long string
 		args []string
 	}{
 		{name: "long help flag", args: []string{"scan", "--help"}},
 		{name: "short help flag", args: []string{"scan", "-h"}},
 		{name: "help command", args: []string{"help", "scan"}},
+		{name: "root help", long: reuseRootLong, args: []string{"--help"}},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			cli, _, _ := newPristineCLI(t,
-				WithHelpTransform(markerTransform(reuseMarker, helpFields{long: true, example: true})))
+			opts := []CLIOption{
+				WithHelpTransform(markerTransform(reuseMarker, helpFields{long: true, example: true})),
+			}
+
+			if tt.long != "" {
+				opts = append(opts, WithCLILong(tt.long))
+			}
+
+			cli, _, _ := newPristineCLI(t, opts...)
 
 			var outputs []string
 
