@@ -106,8 +106,8 @@ resolved (struck with evidence in the report itself) or routed to ROADMAP
 
 <!-- check-rows:ledger -->
 
-| # | Task | Notes | Priority | Status |
-| - | ---- | ----- | -------- | ------ |
+| #    | Task                                                                                         | Notes                                                                                                   | Priority | Status  |
+| ---- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | -------- | ------- |
 | SEC1 | Audit the fleet repos for long-lived cloud keys in CI and apply the WIF playbook where found | asked in the 2026-11-22_14-53 report (§g item 3); `scripts/fleet-sweep.sh` is a vet and lint sweep only | Low      | 🔴 TODO |
 
 ---
@@ -133,8 +133,8 @@ Harvested from `docs/status/2026-10-04_07-11_cmdguard-lint-sub-module-build.md` 
 
 <!-- check-rows:ledger -->
 
-| #    | Task                                                                                         | Notes                                                                                                   | Priority | Status  |
-| ---- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | -------- | ------- |
+| # | Task | Notes | Priority | Status |
+| - | ---- | ----- | -------- | ------ |
 
 ---
 

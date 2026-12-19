@@ -105,9 +105,6 @@ tasks — do not convert them to TODO rows without an owner answer.
 8. **`describe` help style:** should the machine contract carry an explicit
    `help_style: "plain"` marker (an additive schema field), or is the implicit
    pristine-text rule enough? Carried from the 2026-11-21_23-10 report §f 17.
-   `attribute.ref` condition so only `refs/heads/master` can impersonate the
-   deploy service account, and is a `workflow_dispatch` from master the only
-   exception? Carried from the 2026-11-22_14-53 report §g item 2.
 9. **WIF provider ref condition:** should the GitHub OIDC provider carry an
    `attribute.ref` condition so only `refs/heads/master` can impersonate the
    deploy service account, and is a `workflow_dispatch` from master the only
