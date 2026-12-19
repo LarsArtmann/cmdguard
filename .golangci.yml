@@ -299,6 +299,13 @@ linters:
       - path: core/cli_command.go$
         linters:
           - gochecknoglobals
+      # pkg/testutil is the hand-maintained re-export of core/testutil under the
+      # v5.1.0 import path: every non-generic function is a package-level var
+      # alias, and the one wrapper that returns an error forwards it verbatim.
+      - path: pkg/testutil/reexport\.go$
+        linters:
+          - gochecknoglobals
+          - wrapcheck
       - path: pkg/cmdguard/v5/example_test.go$
         linters:
           - forbidigo
