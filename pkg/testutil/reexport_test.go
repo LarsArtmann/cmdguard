@@ -61,60 +61,80 @@ func TestReexportParity(t *testing.T) {
 		}
 	}
 
-	t.Run("every core/testutil export is re-exported", func(t *testing.T) {
-		t.Parallel()
+	tests := []struct {
+		name  string
+		check func(t *testing.T, core, ours map[string]decl)
+	}{
+		{"every core/testutil export is re-exported", checkCompleteReexport},
+		{"nothing is exported beyond core/testutil", checkNoExtraExports},
+	}
 
-		missing := make([]string, 0, len(core))
-		mismatched := make([]string, 0, len(core))
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 
-		for _, name := range slices.Sorted(maps.Keys(core)) {
-			got, ok := ours[name]
-			if !ok {
-				missing = append(missing, name)
+			tc.check(t, core, ours)
+		})
+	}
+}
 
-				continue
-			}
+// checkCompleteReexport fails naming every core/testutil export this package
+// does not pass on, and every re-export whose declaration shape differs.
+func checkCompleteReexport(t *testing.T, core, ours map[string]decl) {
+	t.Helper()
 
-			if err := core[name].matches(name, got); err != nil {
-				mismatched = append(mismatched, fmt.Sprintf("%s: %v", name, err))
-			}
+	missing := make([]string, 0, len(core))
+	mismatched := make([]string, 0, len(core))
+
+	for _, name := range slices.Sorted(maps.Keys(core)) {
+		got, ok := ours[name]
+		if !ok {
+			missing = append(missing, name)
+
+			continue
 		}
 
-		if len(missing) > 0 {
-			t.Errorf(
-				"%d core/testutil export(s) are not re-exported by this package; add an alias or a wrapper for: %s",
-				len(missing),
-				strings.Join(missing, ", "),
-			)
+		if err := core[name].matches(name, got); err != nil {
+			mismatched = append(mismatched, fmt.Sprintf("%s: %v", name, err))
 		}
+	}
 
-		if len(mismatched) > 0 {
-			t.Errorf(
-				"%d re-export(s) do not match their core/testutil declaration:\n%s",
-				len(mismatched),
-				strings.Join(mismatched, "\n"),
-			)
+	if len(missing) > 0 {
+		t.Errorf(
+			"%d core/testutil export(s) are not re-exported by this package; add an alias or a wrapper for: %s",
+			len(missing),
+			strings.Join(missing, ", "),
+		)
+	}
+
+	if len(mismatched) > 0 {
+		t.Errorf(
+			"%d re-export(s) do not match their core/testutil declaration:\n%s",
+			len(mismatched),
+			strings.Join(mismatched, "\n"),
+		)
+	}
+}
+
+// checkNoExtraExports fails naming every identifier this package exports
+// that core/testutil does not declare.
+func checkNoExtraExports(t *testing.T, core, ours map[string]decl) {
+	t.Helper()
+
+	extra := make([]string, 0, len(ours))
+
+	for _, name := range slices.Sorted(maps.Keys(ours)) {
+		if _, ok := core[name]; !ok {
+			extra = append(extra, name)
 		}
-	})
+	}
 
-	t.Run("nothing is exported beyond core/testutil", func(t *testing.T) {
-		t.Parallel()
-
-		extra := make([]string, 0, len(ours))
-
-		for _, name := range slices.Sorted(maps.Keys(ours)) {
-			if _, ok := core[name]; !ok {
-				extra = append(extra, name)
-			}
-		}
-
-		if len(extra) > 0 {
-			t.Errorf(
-				"this package only re-exports core/testutil; remove or move into core/testutil: %s",
-				strings.Join(extra, ", "),
-			)
-		}
-	})
+	if len(extra) > 0 {
+		t.Errorf(
+			"this package only re-exports core/testutil; remove or move into core/testutil: %s",
+			strings.Join(extra, ", "),
+		)
+	}
 }
 
 // matches reports how got (this package's declaration) fails to re-export d
