@@ -287,5 +287,5 @@ func ExampleVerifyFailureModesExitNonZero() {
 	// Output:
 	// <nil>
 	// failure-mode sweep: 1 of 1 case(s) failed:
-	// [greet]: exited 0, want non-zero (stderr="")
+	// greet: exited 0, want non-zero (stderr="")
 }
