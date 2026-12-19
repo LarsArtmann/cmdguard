@@ -145,20 +145,33 @@ Priority must be one of: `+"`low`"+`, `+"`medium`"+`, `+"`high`"+` (default: `+"
 		v5.WithNoArgs(),
 	)
 
-	// --- stats: OutputTable for terminal output ---
+	// --- stats: multi-format output (own --format keeps documented precedence,
+	// global --output applies when the flag stays at its default) ---
 	v5.Add(b,
 		"stats",
 		&StatsFlags{},
-		func(_ context.Context, _ *AppConfig, _ *StatsFlags) error {
+		func(_ context.Context, _ *AppConfig, flags *StatsFlags) error {
 			store, err := resolveStore(scope)
 			if err != nil {
 				return err
 			}
 
+			// Precedence: the command's own --format flag wins when set away
+			// from its default (see the example below); otherwise the global
+			// --output selection applies, read through the library accessor.
+			format := output.Format(cli.OutputFormat())
+			if flags.Format != "" && flags.Format != string(output.FormatTable) {
+				parsed, parseErr := output.ParseFormat(flags.Format)
+				if parseErr != nil {
+					return v5.NewFlagError("format", parseErr)
+				}
+				format = parsed
+			}
+
 			total, pending, done, byPriority := store.Stats()
 
 			return v5.OutputTable(
-				output.FormatTable,
+				format,
 				[]string{"Metric", "Value"},
 				[][]string{
 					{"Total", strconv.Itoa(total)},
@@ -241,7 +254,8 @@ Use `+"`--force`"+` to skip confirmation prompts in **CI/CD** pipelines.`),
 		"status",
 		&DBFlags{},
 		func(_ context.Context, _ *AppConfig, flags *DBFlags) error {
-			return v5.OutputTable(output.FormatTable, []string{"Environment", "Status"},
+			// Honor the global --output flag; table stays the human default.
+			return v5.OutputTable(output.Format(cli.OutputFormat()), []string{"Environment", "Status"},
 				[][]string{{flags.Env, "connected"}})
 		},
 		v5.WithShort("Check database status"),
@@ -269,7 +283,8 @@ Use `+"`--force`"+` to skip confirmation prompts in **CI/CD** pipelines.`),
 		"show",
 		v5.NoFlags{},
 		func(_ context.Context, cfg *AppConfig, _ v5.NoFlags) error {
-			return v5.OutputTable(output.FormatTable, []string{"Setting", "Value"}, [][]string{
+			// Honor the global --output flag; table stays the human default.
+			return v5.OutputTable(output.Format(cli.OutputFormat()), []string{"Setting", "Value"}, [][]string{
 				{"LogLevel", cfg.LogLevel.String()},
 				{"DataDir", cfg.DataDir},
 				{"Timeout", cfg.Timeout.String()},
@@ -288,7 +303,8 @@ Use `+"`--force`"+` to skip confirmation prompts in **CI/CD** pipelines.`),
 		"edit",
 		v5.NoFlags{},
 		func(_ context.Context, cfg *AppConfig, _ v5.NoFlags) error {
-			return v5.OutputTable(output.FormatTable, []string{"Setting", "Value"}, [][]string{
+			// Honor the global --output flag; table stays the human default.
+			return v5.OutputTable(output.Format(cli.OutputFormat()), []string{"Setting", "Value"}, [][]string{
 				{"config file", "~/.config/taskctl/config.json"},
 				{"LogLevel", cfg.LogLevel.String()},
 				{"DataDir", cfg.DataDir},
