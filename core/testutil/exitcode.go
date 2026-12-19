@@ -7,6 +7,7 @@ import (
 	"encoding/json/v2"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os/exec"
 	"strings"
 	"testing"
@@ -441,7 +442,7 @@ func RunBinaryResult(ctx context.Context, binary string, args ...string) (Proces
 	if runErr != nil {
 		exitErr, ok := errors.AsType[*exec.ExitError](runErr)
 		if !ok {
-			return result, fmt.Errorf("running %s %v: %w", binary, args, runErr)
+			return result, fmt.Errorf("running %s %v: %w", binary, args, withNotFound(runErr))
 		}
 
 		result.Code = exitErr.ExitCode()
@@ -452,6 +453,17 @@ func RunBinaryResult(ctx context.Context, binary string, args ...string) (Proces
 	result.Stderr = stderr.String()
 
 	return result, nil
+}
+
+// withNotFound makes a missing binary match exec.ErrNotFound with Go's
+// standard wording. exec.Command with a path that contains a slash reports
+// the raw "no such file or directory", which does not match exec.ErrNotFound.
+func withNotFound(err error) error {
+	if errors.Is(err, exec.ErrNotFound) || !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+
+	return fmt.Errorf("%w: %w", exec.ErrNotFound, err)
 }
 
 // AssertFailureModesExitNonZero runs each argument set against a built binary
@@ -519,14 +531,24 @@ func verifyFailureMode(ctx context.Context, binary string, args []string) error 
 	}
 
 	if result.Signaled {
-		return finding("%v: process died by signal, want a controlled failure", args)
+		return finding("%s: process died by signal, want a controlled failure", args2label(args))
 	}
 
 	if result.Code == 0 {
-		return finding("%v: exited 0, want non-zero (stderr=%q)", args, result.Stderr)
+		return finding("%s: exited 0, want non-zero (stderr=%q)", args2label(args), result.Stderr)
 	}
 
 	return nil
+}
+
+// args2label renders an argument list for a finding: "deploy --fast", or
+// "(no arguments)".
+func args2label(args []string) string {
+	if len(args) == 0 {
+		return "(no arguments)"
+	}
+
+	return strings.Join(args, " ")
 }
 
 // args2name renders an argument list as a subtest name.

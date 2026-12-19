@@ -83,7 +83,7 @@ func AssertDescribeContract(t *testing.T, cli DescribeDescriber, goldenPath stri
 func CaptureDescribeContract(ctx context.Context, binary string) (string, error) {
 	out, err := exec.CommandContext(ctx, binary, "describe").Output()
 	if err != nil {
-		return "", fmt.Errorf("%s describe: %w", binary, err)
+		return "", fmt.Errorf("%s describe: %w", binary, withNotFound(err))
 	}
 
 	return string(out), nil

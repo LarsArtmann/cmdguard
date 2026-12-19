@@ -77,7 +77,8 @@ func buildFixture() (string, error) {
 		binary += ".exe"
 	}
 
-	out, err := exec.CommandContext(context.Background(), "go", "build", "-o", binary, "./testdata/describeapp").CombinedOutput()
+	out, err := exec.CommandContext(context.Background(), "go", "build", "-o", binary, "./testdata/describeapp").
+		CombinedOutput()
 	if err != nil {
 		return "", fmt.Errorf("building the fixture: %w\n%s", err, out)
 	}
@@ -174,8 +175,7 @@ func ExampleVerifyExitMatrixGolden() {
   {
     "name": "failure",
     "code": 1,
-    "error_exit_code": 1,
-    "err": "deploy failed"
+    "error_exit_code": 1
   }
 
 `)
@@ -192,7 +192,9 @@ func ExampleVerifyExitMatrixGolden() {
 		{Name: "failure", Args: []string{"deploy"}, WantCode: 1, WantErrIs: nil},
 	}
 
-	fmt.Println(testutil.VerifyExitMatrixGolden(context.Background(), exampleRunner{}, exampleMapper, cases, goldenPath))
+	fmt.Println(
+		testutil.VerifyExitMatrixGolden(context.Background(), exampleRunner{}, exampleMapper, cases, goldenPath),
+	)
 	// Output: <nil>
 }
 
