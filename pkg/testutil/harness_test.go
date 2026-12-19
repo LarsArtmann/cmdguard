@@ -209,14 +209,20 @@ func TestAssertionHelpers(t *testing.T) {
 				t.Error("ContainsString reported a missing element")
 			}
 		}},
-		{"AssertStringFieldContains", func(t *testing.T) { testutil.AssertStringFieldContains(t, "hello", "ell", "greeting") }},
+		{
+			"AssertStringFieldContains",
+			func(t *testing.T) { testutil.AssertStringFieldContains(t, "hello", "ell", "greeting") },
+		},
 		{"AssertOutputContains", func(t *testing.T) { testutil.AssertOutputContains(t, "hello", "ell") }},
 		{"AssertPointerEq", func(t *testing.T) { a := 1; testutil.AssertPointerEq(t, &a, &a) }},
 		{"AssertJSONMarshal", func(t *testing.T) { testutil.AssertJSONMarshal(t, []byte(`{"a":1}`), `{"a":1}`) }},
 		{"AssertStringerEq", func(t *testing.T) { testutil.AssertStringerEq(t, time.Duration(0), "0s") }},
 		{"NoOpCobraRun", func(t *testing.T) { testutil.NoOpCobraRun()(nil, nil) }},
 		{"NoOpCobraRunE", func(t *testing.T) { testutil.AssertNoError(t, testutil.NoOpCobraRunE()(nil, nil)) }},
-		{"NoOpRunE", func(t *testing.T) { testutil.AssertNoError(t, testutil.NoOpRunE[int, int](t.Context(), nil, 0)) }},
+		{
+			"NoOpRunE",
+			func(t *testing.T) { testutil.AssertNoError(t, testutil.NoOpRunE[int, int](t.Context(), nil, 0)) },
+		},
 	}
 
 	for _, tc := range tests {
@@ -486,7 +492,11 @@ func TestExitMatrixGolden(t *testing.T) {
 	t.Run("VerifyExitMatrixGolden passes against the written golden", func(t *testing.T) {
 		t.Parallel()
 
-		assertFinding(t, testutil.VerifyExitMatrixGolden(t.Context(), runner, fakeMapper, exitMatrixRows(), goldenPath), nil)
+		assertFinding(
+			t,
+			testutil.VerifyExitMatrixGolden(t.Context(), runner, fakeMapper, exitMatrixRows(), goldenPath),
+			nil,
+		)
 	})
 
 	t.Run("a changed case is a drift", func(t *testing.T) {
@@ -532,9 +542,9 @@ func TestNonZeroExit(t *testing.T) {
 			subs:   []string{"AssertNonZeroExit: expected an error, got nil"},
 		},
 		{
-			name:   "nil mapper",
-			err:    boom,
-			subs:   []string{"AssertNonZeroExit: nil ExitMapper; pass the library's ExitCode"},
+			name: "nil mapper",
+			err:  boom,
+			subs: []string{"AssertNonZeroExit: nil ExitMapper; pass the library's ExitCode"},
 		},
 	}
 

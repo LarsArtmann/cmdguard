@@ -52,7 +52,11 @@ func TestReexportParity(t *testing.T) {
 
 	for _, anchor := range []string{"AssertEqual", "VerifyExitMatrix", "ExitRunner", "FindDeadSentinels"} {
 		if _, ok := core[anchor]; !ok {
-			t.Fatalf("core/testutil no longer declares %s: the scan reads the wrong directory (%s)", anchor, coreTestutilDir)
+			t.Fatalf(
+				"core/testutil no longer declares %s: the scan reads the wrong directory (%s)",
+				anchor,
+				coreTestutilDir,
+			)
 		}
 	}
 
