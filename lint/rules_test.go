@@ -834,6 +834,194 @@ func main() {
 	assertFinding(t, findings, RuleHandRolledOutput, "main.go", 24)
 }
 
+func TestRuleOutputBatteryNotAdoptedNewAppPositive(t *testing.T) {
+	t.Parallel()
+
+	// NewApp is a constructor site like NewCLI: the build callback registers
+	// a NewCommand func-literal handler (through AddCommand) that hand-rolls
+	// fmt.Println, so CG011 fires at the NewApp call and CG012 stays on the
+	// Println line.
+	findings := detectOn(t, map[string]string{
+		"main.go": `package main
+
+import (
+	"context"
+	"fmt"
+
+	v5 "github.com/larsartmann/cmdguard/v5/pkg/cmdguard/v5"
+)
+
+type Config struct{}
+
+func main() {
+	cli, err := v5.NewApp("app", "App", Config{},
+		func(cli *v5.CLI[Config]) error {
+			cmd, err := v5.NewCommand("ping", v5.NoFlags{},
+				func(ctx context.Context, cfg *Config, _ v5.NoFlags) error {
+					fmt.Println("pong")
+					return nil
+				},
+				v5.WithShort("Ping"),
+			)
+			if err != nil {
+				return err
+			}
+
+			return v5.AddCommand(cli, cmd)
+		},
+		v5.WithCLIVersion("1.0.0"),
+	)
+	if err != nil {
+		return
+	}
+
+	_ = cli
+}
+`,
+	})
+
+	assertFinding(t, findings, RuleOutputBatteryNotAdopted, "main.go", 13)
+	assertFinding(t, findings, RuleHandRolledOutput, "main.go", 17)
+}
+
+func TestRuleOutputBatteryNotAdoptedNewAppAcceptsOutputFormat(t *testing.T) {
+	t.Parallel()
+
+	// WithOutputFormat present on NewApp: CG011 stays silent even though the
+	// handler still hand-rolls (CG012 keeps the conversion honest).
+	findings := detectOn(t, map[string]string{
+		"main.go": `package main
+
+import (
+	"context"
+	"fmt"
+
+	output "github.com/larsartmann/go-output"
+	v5 "github.com/larsartmann/cmdguard/v5/pkg/cmdguard/v5"
+)
+
+type Config struct{}
+
+func main() {
+	cli, err := v5.NewApp("app", "App", Config{},
+		func(cli *v5.CLI[Config]) error {
+			cmd, err := v5.NewCommand("ping", v5.NoFlags{},
+				func(ctx context.Context, cfg *Config, _ v5.NoFlags) error {
+					fmt.Println("pong")
+					return nil
+				},
+				v5.WithShort("Ping"),
+			)
+			if err != nil {
+				return err
+			}
+
+			return v5.AddCommand(cli, cmd)
+		},
+		v5.WithCLIVersion("1.0.0"),
+		v5.WithOutputFormat(output.FormatJSON),
+	)
+	if err != nil {
+		return
+	}
+
+	_ = cli
+}
+`,
+	})
+
+	if hasRuleInFile(findings, RuleOutputBatteryNotAdopted, "main.go") {
+		t.Fatalf("unexpected %s with WithOutputFormat on NewApp: %v", RuleOutputBatteryNotAdopted, summarize(findings))
+	}
+
+	assertFinding(t, findings, RuleHandRolledOutput, "main.go", 18)
+}
+
+func TestRuleOutputBatteryNotAdoptedAcceptsOutputFormatName(t *testing.T) {
+	t.Parallel()
+
+	// The core-side spelling: WithOutputFormatName satisfies CG011 too — the
+	// rule accepts either spelling of the option (survives the core split).
+	findings := detectOn(t, map[string]string{
+		"main.go": `package main
+
+import (
+	"context"
+	"fmt"
+
+	v5 "github.com/larsartmann/cmdguard/v5/pkg/cmdguard/v5"
+)
+
+type Config struct{}
+
+func main() {
+	cli, err := v5.NewCLI("app", "App", Config{},
+		v5.WithCLIVersion("1.0.0"),
+		v5.WithOutputFormatName("json"),
+	)
+	if err != nil {
+		return
+	}
+
+	cmd, err := v5.NewCommand("ping", v5.NoFlags{},
+		func(ctx context.Context, cfg *Config, _ v5.NoFlags) error {
+			fmt.Println("pong")
+			return nil
+		},
+		v5.WithShort("Ping"),
+	)
+	_, _ = cli, cmd, err
+}
+`,
+	})
+
+	if hasRuleInFile(findings, RuleOutputBatteryNotAdopted, "main.go") {
+		t.Fatalf("unexpected %s with WithOutputFormatName: %v", RuleOutputBatteryNotAdopted, summarize(findings))
+	}
+
+	assertFinding(t, findings, RuleHandRolledOutput, "main.go", 23)
+}
+
+func TestRuleOutputBatteryNotAdoptedWithoutOutputFormatName(t *testing.T) {
+	t.Parallel()
+
+	// The same file with the option removed: CG011 fires at the NewCLI call.
+	findings := detectOn(t, map[string]string{
+		"main.go": `package main
+
+import (
+	"context"
+	"fmt"
+
+	v5 "github.com/larsartmann/cmdguard/v5/pkg/cmdguard/v5"
+)
+
+type Config struct{}
+
+func main() {
+	cli, err := v5.NewCLI("app", "App", Config{},
+		v5.WithCLIVersion("1.0.0"),
+	)
+	if err != nil {
+		return
+	}
+
+	cmd, err := v5.NewCommand("ping", v5.NoFlags{},
+		func(ctx context.Context, cfg *Config, _ v5.NoFlags) error {
+			fmt.Println("pong")
+			return nil
+		},
+		v5.WithShort("Ping"),
+	)
+	_, _ = cli, cmd, err
+}
+`,
+	})
+
+	assertFinding(t, findings, RuleOutputBatteryNotAdopted, "main.go", 13)
+	assertFinding(t, findings, RuleHandRolledOutput, "main.go", 22)
+}
+
 func TestRuleHandRolledOutputNegatives(t *testing.T) {
 	t.Parallel()
 
