@@ -19,7 +19,7 @@ cmdguard's core has zero dependencies on the optional modules. Each module has i
 
 ## Glamour: Markdown Help
 
-`glamour.WithHelp()` returns a `v5.CLIOption` that renders every command's `Long` and `Example` text as styled markdown. It uses `v5.WithHelpTransform`, so the core does not import the rendering library.
+`glamour.WithHelp()` returns a `v5.CLIOption` that renders every command's `Long` and `Example` text as styled markdown. It uses `v5.WithHelpTransform`, so the core does not import the rendering library. The transform is re-applied to the original text on every `Execute`, so repeated runs never stack styling.
 
 ```go
 import "github.com/larsartmann/cmdguard/glamour"

@@ -53,7 +53,7 @@ Register the service with `v5.Provide(cli.Scope(), func(i do.Injector) (*Databas
 
 ## Repeated Execution
 
-`ExecuteWithArgs` can be called repeatedly on one CLI: every execution resets flag state and the typed config to the post-constructor snapshot, so values from an earlier run never leak into a later one. Because normal completion does not shut the scope down, tests and embedded runners are safe.
+`ExecuteWithArgs` can be called repeatedly on one CLI: every execution resets flag state and the typed config to the post-constructor snapshot, so values from an earlier run never leak into a later one. Because normal completion does not shut the scope down, tests and embedded runners are safe. Help text follows the same rule: every run re-applies `WithHelpTransform` to the pristine text, so styling never stacks.
 
 ## Hooks
 
