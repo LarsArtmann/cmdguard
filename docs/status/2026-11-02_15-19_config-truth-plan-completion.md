@@ -41,12 +41,12 @@ named-type exclusion list (worked only because its fields are unexported).
 
 | Workstream | Required verification                                    | Evidence                                                                                                                                                                                                                                                                                 |
 | ---------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A          | `-race` + manual typo repro with error text reviewed     | `-race` green (core 3.2 s); live repro via `examples/config-explain` with `bad.json`: `unknown config key "log-leve1" (did you mean "LogLevel"?` — text captured, format fixed in QUICKSTART to match reality                                                                            |
-| B          | Unit tests for all four sources + e2e precedence run     | `config_explain_test.go` covers flag/env/config-file/default; live run printed `log-level config-file debug info DEMO_LOG_LEVEL`                                                                                                                                                         |
-| C          | Drift test fails when a fact is removed + output diffed  | **Mutation-verified**: removed the Secret cell → `flag "secret" row does not document "\| yes \|"` FAIL; reverted → green. `examples/docs-generator` output eyeballed: 8-column tables, inherited section, root documented (no committed baseline existed to byte-diff against — see §d) |
-| D          | Schema validates good AND bad config; golden byte-stable | `jsonschema` CLI: good config exit 0, bad config (`typo_key`) exit 1 against the golden; golden regenerated twice, byte-identical (deterministic via sorted `PropertyMap`)                                                                                                               |
-| E          | Doctor pass/fail/partial with exit codes asserted        | `doctor_config_test.go` covers the cases; added the missing **exit-code assertion** (`errors.AsType[*ExitError]`, code == 1)                                                                                                                                                             |
-| F          | Docs reviewed against code; links checked                | ADR-002 + gap matrix written FROM source; relative links checked (only false positives from Go code inside fences); every documented API name grepped against source before publishing                                                                                                   |
+| ~~A~~          | ~~`-race` + manual typo repro with error text reviewed~~ done at `189f4a2` | ~~`-race` green (core 3.2 s); live repro via `examples/config-explain` with `bad.json`: `unknown config key "log-leve1" (did you mean "LogLevel"?` — text captured, format fixed in QUICKSTART to match reality~~ |
+| ~~B~~          | ~~Unit tests for all four sources + e2e precedence run~~ done at `189f4a2` | ~~`config_explain_test.go` covers flag/env/config-file/default; live run printed `log-level config-file debug info DEMO_LOG_LEVEL`~~ |
+| ~~C~~          | ~~Drift test fails when a fact is removed + output diffed~~ done at `189f4a2` | ~~**Mutation-verified**: removed the Secret cell → `flag "secret" row does not document "\| yes \|"` FAIL; reverted → green. `examples/docs-generator` output eyeballed: 8-column tables, inherited section, root documented (no committed baseline existed to byte-diff against — see §d)~~ |
+| ~~D~~          | ~~Schema validates good AND bad config; golden byte-stable~~ done at `189f4a2` | ~~`jsonschema` CLI: good config exit 0, bad config (`typo_key`) exit 1 against the golden; golden regenerated twice, byte-identical (deterministic via sorted `PropertyMap`)~~ |
+| ~~E~~          | ~~Doctor pass/fail/partial with exit codes asserted~~ done at `189f4a2` | ~~`doctor_config_test.go` covers the cases; added the missing **exit-code assertion** (`errors.AsType[*ExitError]`, code == 1)~~ |
+| ~~F~~          | ~~Docs reviewed against code; links checked~~ done at `189f4a2` | ~~ADR-002 + gap matrix written FROM source; relative links checked (only false positives from Go code inside fences); every documented API name grepped against source before publishing~~ |
 
 **Gate runs:** `nix flake check` green; `nix run .#check-all` green on the
 final run (earlier runs failed — honestly documented in §d).
@@ -292,7 +292,7 @@ Ranked roughly by leverage; existing TODO IDs preserved.
 
 **Guardrails / lint**
 
-14. Scope CG009 "example configs stay truthful" (CT1): cross-file design note **→ routed to TODO_LIST Config-Truth Follow-ups section, the cmdguard-lint CG009 idea: example configs stay truthful row**
+14. Scope CG009 "example configs stay truthful" (CT1): cross-file design note **→ routed to TODO_LIST Config-Truth Follow-ups section, the "cmdguard-lint CG009 idea: example configs stay truthful" row**
     in the lint backlog before building.
 15. ~~Enforcement for ADR-002's first hops: a test (or lint rule) that fails~~ **NOT-DO — open bounded work, no living row — needs a TODO row: reflection test or lint rule that rejects a FlagTag validity fact skipping flagMetadata (ADR-002 first hops).**
     ~~when a `FlagTag` validity fact skips `flagMetadata`.~~
@@ -301,7 +301,7 @@ Ranked roughly by leverage; existing TODO IDs preserved.
     ~~dogfood corpus (0 findings) and in BuildFlow's provider tests.~~
 18. ~~Fuzz the key-normalization fold (Unicode/empty/separator edge cases) —~~ **NOT-DO — open bounded work, no living row — needs a TODO row: fuzz foldConfigKey in core/config_keys.go for Unicode, empty and separator edge cases.**
     ~~`config_keys.go` folding logic is hand-rolled.~~
-19. Benchmark `configKeyTree` + explain resolution (cold CLI construction **→ routed to ROADMAP the Flag-representation consolidation row (NOT done in v5 — re-scoped to v6)**
+19. Benchmark `configKeyTree` + explain resolution (cold CLI construction **→ routed to ROADMAP the "Flag-representation consolidation (NOT done in v5 — re-scoped to v6)" row****
     path); decide whether the double-parse (§d8) is worth removing now.
 20. ~~`-race` the doctor + explain e2e paths under fang (currently exercised~~ done — doctor e2e under fang exists and runs in the race suite — TestExecuteFangOn_BatteriesVersionAndDoctorRun (pkg/cmdguard/v5/cli_fang_on_test.go, 86f2d3e); explain stayed opt-out of batteries so it has no fang path
     ~~with fang off).~~
@@ -359,11 +359,11 @@ Ranked roughly by leverage; existing TODO IDs preserved.
 42. ~~P10: machine error codes + generated ERROR_REFERENCE (would fix the catalog-drift class of problem permanently).~~ done at `5fbdb20` (`ErrorCode` + `GenerateErrorReference`, the generated ERROR_REFERENCE table)
 43. ~~P11: validation-semantics hardening (env/config e2e, registration-time~~ done at `847d2c2`
     ~~defaults, Duration bounds).~~
-44. Middleware unification (#8 in ROADMAP): collapse `Middleware[T]` + **→ routed to ROADMAP the middleware unification row (open — v6)**
+44. Middleware unification (#8 in ROADMAP): collapse `Middleware[T]` + **→ routed to ROADMAP the "Unify `Middleware[T]` and `ContextMiddleware[T]`" row (open — v6)**
     `ContextMiddleware[T]`.
-45. Flag-representation consolidation per the new ROADMAP section (target **→ routed to ROADMAP the Flag-representation consolidation row (NOT done in v5 — re-scoped to v6)**
+45. Flag-representation consolidation per the new ROADMAP section (target **→ routed to ROADMAP the "Flag-representation consolidation (NOT done in v5 — re-scoped to v6)" row****
     model already scoped).
-46. Codemod dry-run for `FlagTag.Type` removal on consumers. **→ routed to ROADMAP the Flag-representation consolidation row (NOT done in v5 — re-scoped to v6)**
+46. Codemod dry-run for `FlagTag.Type` removal on consumers. **→ routed to ROADMAP the "Flag-representation consolidation (NOT done in v5 — re-scoped to v6)" row**
 47. ~~Decide batteries×explain default (§g3) before the v5 defaults freeze.~~ done — decided by the v5 defaults freeze — batteries exclude config explain and WithConfigExplainCommand stays opt-in (core/cli_options.go), i.e. option c shipped
 
 **Small self-contained fixes**
@@ -380,22 +380,22 @@ Ranked roughly by leverage; existing TODO IDs preserved.
 
 ## g) Questions I cannot answer myself (up to 3)
 
-1. **Commit strategy:** the working tree holds the entire session (37 files,
-   ~3,000 lines incl. docs) plus 4 staged settle files that keep check-all
-   green. The auto-daemon's last sweep was this morning. Do you want explicit
-   checkpoint commits now (I'd propose: settles → schema module → core
-   config-truth → docgen/secret chain → docs/examples), or does the daemon
-   own everything and I should not touch git?
-2. **Schema release timing:** ship `schema/v0.1.0` now (experimental tag,
-   README caveat, release playbook shape) so consumers can adopt the emitter
-   before v4.3.0, or keep it workspace-local until the `PropertyMap` decode
-   path and godoc examples (items 10/16) land?
-3. **`config explain` defaults:** it is excluded from `WithBatteries()`
-   because it prints resolved values. For v5 (where batteries becomes the
-   default), should explain be (a) batteries-on with secrets-only redaction
-   as today, (b) batteries-on with ALL values redacted unless a
-   `--values` opt-in flag is passed, or (c) stay opt-out of batteries? This
-   decides the security posture of the default CLI.
+1. ~~**Commit strategy:** the working tree holds the entire session (37 files,~~ done — answered by reality — the daemon owns commits; it landed the whole session as 189f4a2 and sweeps ever since; no manual checkpoints were made
+   ~~~3,000 lines incl. docs) plus 4 staged settle files that keep check-all~~
+   ~~green. The auto-daemon's last sweep was this morning. Do you want explicit~~
+   ~~checkpoint commits now (I'd propose: settles → schema module → core~~
+   ~~config-truth → docgen/secret chain → docs/examples), or does the daemon~~
+   ~~own everything and I should not touch git?~~
+2. ~~**Schema release timing:** ship `schema/v0.1.0` now (experimental tag,~~ done at `56fd69b`
+   ~~README caveat, release playbook shape) so consumers can adopt the emitter~~
+   ~~before v4.3.0, or keep it workspace-local until the `PropertyMap` decode~~
+   ~~path and godoc examples (items 10/16) land?~~
+3. ~~**`config explain` defaults:** it is excluded from `WithBatteries()`~~ done — decided — v5 ships batteries without config explain; it stays opt-in via WithConfigExplainCommand, the safe provenance posture
+   ~~because it prints resolved values. For v5 (where batteries becomes the~~
+   ~~default), should explain be (a) batteries-on with secrets-only redaction~~
+   ~~as today, (b) batteries-on with ALL values redacted unless a~~
+   ~~`--values` opt-in flag is passed, or (c) stay opt-out of batteries? This~~
+   ~~decides the security posture of the default CLI.~~
 
 ---
 
