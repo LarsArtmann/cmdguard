@@ -39,14 +39,14 @@ named-type exclusion list (worked only because its fields are unexported).
 
 <!-- check-rows:ledger -->
 
-| Workstream | Required verification                                    | Evidence                                                                                                                                                                                                                                                                                 |
-| ---------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ~~A~~          | ~~`-race` + manual typo repro with error text reviewed~~ done at `189f4a2` | ~~`-race` green (core 3.2 s); live repro via `examples/config-explain` with `bad.json`: `unknown config key "log-leve1" (did you mean "LogLevel"?` — text captured, format fixed in QUICKSTART to match reality~~ |
-| ~~B~~          | ~~Unit tests for all four sources + e2e precedence run~~ done at `189f4a2` | ~~`config_explain_test.go` covers flag/env/config-file/default; live run printed `log-level config-file debug info DEMO_LOG_LEVEL`~~ |
-| ~~C~~          | ~~Drift test fails when a fact is removed + output diffed~~ done at `189f4a2` | ~~**Mutation-verified**: removed the Secret cell → `flag "secret" row does not document "\| yes \|"` FAIL; reverted → green. `examples/docs-generator` output eyeballed: 8-column tables, inherited section, root documented (no committed baseline existed to byte-diff against — see §d)~~ |
-| ~~D~~          | ~~Schema validates good AND bad config; golden byte-stable~~ done at `189f4a2` | ~~`jsonschema` CLI: good config exit 0, bad config (`typo_key`) exit 1 against the golden; golden regenerated twice, byte-identical (deterministic via sorted `PropertyMap`)~~ |
-| ~~E~~          | ~~Doctor pass/fail/partial with exit codes asserted~~ done at `189f4a2` | ~~`doctor_config_test.go` covers the cases; added the missing **exit-code assertion** (`errors.AsType[*ExitError]`, code == 1)~~ |
-| ~~F~~          | ~~Docs reviewed against code; links checked~~ done at `189f4a2` | ~~ADR-002 + gap matrix written FROM source; relative links checked (only false positives from Go code inside fences); every documented API name grepped against source before publishing~~ |
+| Workstream | Required verification                                                          | Evidence                                                                                                                                                                                                                                                                                     |
+| ---------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ~~A~~      | ~~`-race` + manual typo repro with error text reviewed~~ done at `189f4a2`     | ~~`-race` green (core 3.2 s); live repro via `examples/config-explain` with `bad.json`: `unknown config key "log-leve1" (did you mean "LogLevel"?` — text captured, format fixed in QUICKSTART to match reality~~                                                                            |
+| ~~B~~      | ~~Unit tests for all four sources + e2e precedence run~~ done at `189f4a2`     | ~~`config_explain_test.go` covers flag/env/config-file/default; live run printed `log-level config-file debug info DEMO_LOG_LEVEL`~~                                                                                                                                                         |
+| ~~C~~      | ~~Drift test fails when a fact is removed + output diffed~~ done at `189f4a2`  | ~~**Mutation-verified**: removed the Secret cell → `flag "secret" row does not document "\| yes \|"` FAIL; reverted → green. `examples/docs-generator` output eyeballed: 8-column tables, inherited section, root documented (no committed baseline existed to byte-diff against — see §d)~~ |
+| ~~D~~      | ~~Schema validates good AND bad config; golden byte-stable~~ done at `189f4a2` | ~~`jsonschema` CLI: good config exit 0, bad config (`typo_key`) exit 1 against the golden; golden regenerated twice, byte-identical (deterministic via sorted `PropertyMap`)~~                                                                                                               |
+| ~~E~~      | ~~Doctor pass/fail/partial with exit codes asserted~~ done at `189f4a2`        | ~~`doctor_config_test.go` covers the cases; added the missing **exit-code assertion** (`errors.AsType[*ExitError]`, code == 1)~~                                                                                                                                                             |
+| ~~F~~      | ~~Docs reviewed against code; links checked~~ done at `189f4a2`                | ~~ADR-002 + gap matrix written FROM source; relative links checked (only false positives from Go code inside fences); every documented API name grepped against source before publishing~~                                                                                                   |
 
 **Gate runs:** `nix flake check` green; `nix run .#check-all` green on the
 final run (earlier runs failed — honestly documented in §d).
@@ -179,16 +179,16 @@ Ordered by severity; each caught and corrected, but they happened:
 
 1. ~~**Fabricated user-facing claims, caught by verification, not by care:**~~ done — corrected in-session and landed — QUICKSTART shows the real error text, output.FormatJSON is used and the CT4 website claim was removed (189f4a2)
    ~~- QUICKSTART showed an error message format I invented~~
-     ~~(`in /home/me/...yaml: did you mean …?`); the real format is~~
-     ~~`loading config file: "<path>": unknown config key "x" (did you mean "y"?)`.~~
-     ~~Fixed only after running the binary and reading the real output.~~
+   ~~(`in /home/me/...yaml: did you mean …?`); the real format is~~
+   ~~`loading config file: "<path>": unknown config key "x" (did you mean "y"?)`.~~
+   ~~Fixed only after running the binary and reading the real output.~~
    ~~- TUTORIAL claimed a `--output json` runtime flag — no such flag exists;~~
-     ~~JSON is selected via `WithOutputFormat` at construction. Fixed.~~
+   ~~JSON is selected via `WithOutputFormat` at construction. Fixed.~~
    ~~- I then wrote `v4.FormatJSON` — also wrong; cmdguard deliberately does~~
-     ~~not re-export Format* constants (AGENTS.md gotcha I should have~~
-     ~~remembered). Fixed to `output.FormatJSON` from go-output.~~
+   ~~not re-export Format* constants (AGENTS.md gotcha I should have~~
+   ~~remembered). Fixed to `output.FormatJSON` from go-output.~~
    ~~- A TODO_LIST entry (CT4) claimed the website renders generated docs —~~
-     ~~unverified at write time; grep showed it doesn't. Removed.~~
+   ~~unverified at write time; grep showed it doesn't. Removed.~~
 2. ~~**CHANGELOG written before the code it describes.** The `secret` contract~~ done at `189f4a2`
    ~~claim was false for ~an hour of work; I closed it in code (best outcome),~~
    ~~but the write-order was backwards and only self-review caught it.~~
@@ -381,11 +381,12 @@ Ranked roughly by leverage; existing TODO IDs preserved.
 ## g) Questions I cannot answer myself (up to 3)
 
 1. ~~**Commit strategy:** the working tree holds the entire session (37 files,~~ done — answered by reality — the daemon owns commits; it landed the whole session as 189f4a2 and sweeps ever since; no manual checkpoints were made
-   ~~~3,000 lines incl. docs) plus 4 staged settle files that keep check-all~~
+   ```3,000 lines incl. docs) plus 4 staged settle files that keep check-all~~
    ~~green. The auto-daemon's last sweep was this morning. Do you want explicit~~
    ~~checkpoint commits now (I'd propose: settles → schema module → core~~
    ~~config-truth → docgen/secret chain → docs/examples), or does the daemon~~
    ~~own everything and I should not touch git?~~
+   ```
 2. ~~**Schema release timing:** ship `schema/v0.1.0` now (experimental tag,~~ done at `56fd69b`
    ~~README caveat, release playbook shape) so consumers can adopt the emitter~~
    ~~before v4.3.0, or keep it workspace-local until the `PropertyMap` decode~~
