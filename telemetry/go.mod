@@ -4,8 +4,8 @@ go 1.27
 
 require (
 	github.com/larsartmann/cmdguard/v5 v5.1.0
-	go.opentelemetry.io/otel v1.47.0
-	go.opentelemetry.io/otel/trace v1.47.0
+	go.opentelemetry.io/otel v1.48.0
+	go.opentelemetry.io/otel/trace v1.48.0
 )
 
 require (
