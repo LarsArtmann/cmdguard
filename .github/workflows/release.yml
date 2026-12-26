@@ -73,7 +73,7 @@ jobs:
 
       - name: Create GitHub Release
         if: github.event_name == 'push'
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           tag_name: ${{ steps.version.outputs.VERSION }}
           generate_release_notes: true
@@ -101,7 +101,7 @@ jobs:
           echo "NAME=${version//\//-}" >> "$GITHUB_OUTPUT"
 
       - name: SBOM (SPDX)
-        uses: anchore/sbom-action@cbc38865ddc58538a945a03d89c790e960422bf2 # v0.24.4
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: ${{ needs.release.outputs.module_dir }}
           format: spdx-json
@@ -110,7 +110,7 @@ jobs:
           upload-release-assets: false
 
       - name: SBOM (CycloneDX)
-        uses: anchore/sbom-action@cbc38865ddc58538a945a03d89c790e960422bf2 # v0.24.4
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: ${{ needs.release.outputs.module_dir }}
           format: cyclonedx-json
