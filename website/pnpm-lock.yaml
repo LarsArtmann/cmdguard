@@ -37,8 +37,8 @@ importers:
         specifier: ^11.30.0
         version: 11.30.0
       markdownlint-cli2:
-        specifier: ^0.24.2
-        version: 0.24.2
+        specifier: ^0.25.0
+        version: 0.25.0
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -1240,8 +1240,8 @@ packages:
     resolution: {integrity: sha512-KMReFUr0B4t+D+OBkjR3KYqvocp2XaSzO55UcB6mgQMd3KbcE+mWTyvVV7D/zsdEbNnV6acZUutkiHQXvTr1Rw==}
     engines: {node: '>= 8'}
 
-  argparse@3.0.4:
-    resolution: {integrity: sha512-fwWK3Zq22l4XJJjx5mcBHGikIk+hJqO+32dPm0Jur7+rtG5x1scOjSfdT9ZKeWHPpsya/l0HHK4tDImBkTrtvA==}
+  argparse@3.0.5:
+    resolution: {integrity: sha512-U1dXhyJkpza1NJXMyVfCTWtELao3TFxb8BW060AdsHFNCOtfRxPCCB9vQTthvAJJv7WdSX1wFBc6r4/y/zeiyw==}
 
   aria-query@5.3.2:
     resolution: {integrity: sha512-COROpnaoap1E2F000S62r6A60uHZnmlvomhfyT2DlTcrY1OrBKn2UhH7qn5wTC9zMvD0AY7csdPSNwKP+7WiQw==}
@@ -1683,8 +1683,8 @@ packages:
     resolution: {integrity: sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==}
     hasBin: true
 
-  js-yaml@5.5.0:
-    resolution: {integrity: sha512-paNr4LFIFPjeeSmwNYdrb8FafLLG/Cr2Af3GjbsHJ5CxIjH4r0c2emlmRdAtpPAieP1gRVzk6buBbVP5gBMGAg==}
+  js-yaml@5.5.1:
+    resolution: {integrity: sha512-yGfcrUmqLe9gF2XWYmoS05HHltnn8w+OW/F7EYBUXXTnqTRjOcliEcSQ/K4joI5ioKhwkAemxHAnxMNuwT5JLg==}
     hasBin: true
 
   json-schema-traverse@1.0.0:
@@ -1815,8 +1815,8 @@ packages:
     peerDependencies:
       markdownlint-cli2: '>=0.0.4'
 
-  markdownlint-cli2@0.24.2:
-    resolution: {integrity: sha512-bgxzhJkgR7t2puRgePHZYVqKzC90etPzxOC+9ZNATjAVJB2zs7EAolfF1inVsrkgYN+ykVIHIxk0WypG2VVLZA==}
+  markdownlint-cli2@0.25.0:
+    resolution: {integrity: sha512-+Gka+mNxfqZGTimFEfV+dhMUMwVS8yiDJvA7AvKuwt9Y1CIpKSlhb16Kh2JjnZ7LHuddgf0bqv5m9Af3knahRA==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -3570,7 +3570,7 @@ snapshots:
       normalize-path: 3.0.0
       picomatch: 2.3.2
 
-  argparse@3.0.4: {}
+  argparse@3.0.5: {}
 
   aria-query@5.3.2: {}
 
@@ -4105,9 +4105,9 @@ snapshots:
 
   jiti@2.7.0: {}
 
-  js-yaml@5.5.0:
+  js-yaml@5.5.1:
     dependencies:
-      argparse: 3.0.4
+      argparse: 3.0.5
 
   json-schema-traverse@1.0.0: {}
 
@@ -4196,26 +4196,26 @@ snapshots:
 
   markdown-it@15.0.3:
     dependencies:
-      argparse: 3.0.4
+      argparse: 3.0.5
       entities: 8.1.0
       linkify-it: 6.1.2
       mdurl: 2.1.0
       punycode.js: 2.3.1
       uc.micro: 3.0.0
 
-  markdownlint-cli2-formatter-default@0.0.6(markdownlint-cli2@0.24.2):
+  markdownlint-cli2-formatter-default@0.0.6(markdownlint-cli2@0.25.0):
     dependencies:
-      markdownlint-cli2: 0.24.2
+      markdownlint-cli2: 0.25.0
 
-  markdownlint-cli2@0.24.2:
+  markdownlint-cli2@0.25.0:
     dependencies:
       globby: 16.2.4
-      js-yaml: 5.5.0
+      js-yaml: 5.5.1
       jsonc-parser: 3.3.1
       jsonpointer: 5.0.1
       markdown-it: 15.0.3
       markdownlint: 0.42.2
-      markdownlint-cli2-formatter-default: 0.0.6(markdownlint-cli2@0.24.2)
+      markdownlint-cli2-formatter-default: 0.0.6(markdownlint-cli2@0.25.0)
       micromatch: 4.0.8
       smol-toml: 1.9.1
     transitivePeerDependencies:
