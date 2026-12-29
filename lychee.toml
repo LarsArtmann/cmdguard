@@ -11,3 +11,7 @@ exclude_path = [
   'docs/design/archived',
   'docs/proposals/archived',
 ]
+
+# Private repositories answer 404 to a checker that holds only this
+# repository's token, so a link into one is not evidence of rot.
+exclude = ['^https://github\\.com/LarsArtmann/(erraudit|timesheets)/']
