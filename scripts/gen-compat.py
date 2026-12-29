@@ -156,9 +156,28 @@ def emit_wrappers(out, alias, funcs):
         out.append("")
 
 
+def grouped(keyword, entries):
+    """Return one parenthesized declaration block, gofmt-aligned by gofmt itself."""
+    return [f"{keyword} (", *(f"\t{entry}" for entry in entries), ")"]
+
+
 def write_out(path, out):
+    src = "\n".join(out) + "\n"
+    try:
+        src = subprocess.run(
+            ["gofmt"],
+            input=src,
+            text=True,
+            capture_output=True,
+            check=True,
+        ).stdout
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise SystemExit(
+            f"gen-compat: gofmt failed ({exc}); the generated file needs gofmt on PATH"
+        ) from exc
+
     with open(path, "w") as f:
-        f.write("\n".join(out))
+        f.write(src)
 
 
 def generate_v5():
@@ -196,25 +215,21 @@ def generate_v5():
         "// root and core APIs without conversion. OutputFormat is the one",
         "// deliberate exception: the root module keeps the go-output Format alias.",
     ]
-    for name, tp in sorted(types):
-        out.append(f"type {name}{tp} = core.{name}{rhs(tp)}")
+    out += grouped("type", (f"{name}{tp} = core.{name}{rhs(tp)}" for name, tp in sorted(types)))
 
     out.append("")
     out.append(
         "// Sentinel errors re-exported from core (same values, errors.Is-compatible)."
     )
-    for name in sorted(set(sentinels)):
-        out.append(f"var {name} = core.{name}")
+    out += grouped("var", (f"{name} = core.{name}" for name in sorted(set(sentinels))))
 
     out.append("")
     out.append("// Constants re-exported from core.")
-    for name in sorted(set(consts)):
-        out.append(f"const {name} = core.{name}")
+    out += grouped("const", (f"{name} = core.{name}" for name in sorted(set(consts))))
 
     out.append("")
     out.append("// Non-generic package functions re-exported by variable.")
-    for name in sorted(set(plain)):
-        out.append(f"var {name} = core.{name}")
+    out += grouped("var", (f"{name} = core.{name}" for name in sorted(set(plain))))
 
     out.append("")
     out.append("// Generic package functions re-exported by thin wrapper.")
