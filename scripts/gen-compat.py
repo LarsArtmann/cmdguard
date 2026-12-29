@@ -215,7 +215,9 @@ def generate_v5():
         "// root and core APIs without conversion. OutputFormat is the one",
         "// deliberate exception: the root module keeps the go-output Format alias.",
     ]
-    out += grouped("type", (f"{name}{tp} = core.{name}{rhs(tp)}" for name, tp in sorted(types)))
+    out += grouped(
+        "type", (f"{name}{tp} = core.{name}{rhs(tp)}" for name, tp in sorted(types))
+    )
 
     out.append("")
     out.append(
