@@ -169,24 +169,24 @@ edits uncommitted, 2 known red tests (both understood, fixes queued — see b).
 
 ## e) WHAT WE SHOULD IMPROVE
 
-1. **Verify consumers' delivering layer, not just the library API** — the
-   generic-instantiation blind spot survived three releases because every
-   test fixture used the non-generic call form. Fixtures should cover BOTH
-   call shapes (now they do).
-2. **Commit promptly after staging** to stop losing commit messages to the
-   daemon race; for release-tag commits, stage+commit in one command.
-3. **Sub-module test fixture sweep should ride the mechanical rename** —
-   the lint typecheck failure is exactly the "one file missed by the sweep"
-   class; next time run `go vet ./...` per sub-module inside the sweep.
-4. **The 100+ remaining `cmdguard/v4` references in non-Go files**
-   (docs/, website/, README, AGENTS.md) are intentionally untouched — they
-   need the M16 docs pass, not the code sweep. Currently the tree is
-   "code-v5, docs-v4" which is honest for a scaffold branch but must not
-   ship.
-5. **`go install` story for cmdguard-lint** needs a decision + fix (root
-   `cmd/` shim, or replace-free publish shape, or GoReleaser binaries).
-6. **Parallelize the long verifications** (sub-module tests + nix build +
-   fleet smoke ran mostly serially).
+1. ~~**Verify consumers' delivering layer, not just the library API** — the~~ done — "lint/v0.2.1 regression tests cover the generic and non-generic call forms (lint/CHANGELOG [0.2.1])"
+   ~~generic-instantiation blind spot survived three releases because every~~
+   ~~test fixture used the non-generic call form. Fixtures should cover BOTH~~
+   ~~call shapes (now they do).~~
+2. ~~**Commit promptly after staging** to stop losing commit messages to the~~ **NOT-DO — "process lesson only — no artifact; the daemon-race hazard is tracked for the tool side by TODO_LIST SU51".**
+   ~~daemon race; for release-tag commits, stage+commit in one command.~~
+3. ~~**Sub-module test fixture sweep should ride the mechanical rename** —~~ **NOT-DO — "process lesson — no playbook artifact was written; the rename-miss class did not recur (the 2026-12-16 core-module split landed clean)".**
+   ~~the lint typecheck failure is exactly the "one file missed by the sweep"~~
+   ~~class; next time run `go vet ./...` per sub-module inside the sweep.~~
+4. ~~**The 100+ remaining `cmdguard/v4` references in non-Go files**~~ done — "README swept (900fbf6), QUICKSTART/TUTORIAL teach v5, and the website relaunched on v5 (2026-11-11, 14 guides ported + 6 new pages); the residual site-v4-retirement notice is ROADMAP Open Questions 4"
+   ~~(docs/, website/, README, AGENTS.md) are intentionally untouched — they~~
+   ~~need the M16 docs pass, not the code sweep. Currently the tree is~~
+   ~~"code-v5, docs-v4" which is honest for a scaffold branch but must not~~
+   ~~ship.~~
+5. ~~**`go install` story for cmdguard-lint** needs a decision + fix (root~~ **Won't implement — "the publish shape was kept — lint/v0.3.0 through v0.4.0 shipped release-shape replace go.mod files (the v0.3.0 pattern); go get + the BuildFlow provider remain the distribution channel; the formal owner call was never taken".**
+   ~~`cmd/` shim, or replace-free publish shape, or GoReleaser binaries).~~
+6. ~~**Parallelize the long verifications** (sub-module tests + nix build +~~ **NOT-DO — "process lesson — session tooling, not a repo artifact".**
+   ~~fleet smoke ran mostly serially).~~
 
 ## f) UP TO 50 THINGS TO DO NEXT (ranked)
 
