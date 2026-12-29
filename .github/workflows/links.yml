@@ -19,17 +19,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Living documents only: point-in-time reports (docs/status) cite the
-      # links they fixed when they were written. Root-relative links are
-      # internal to the website and are covered by check-website-links.py.
-      - name: Check external links
+      # links they fixed when they were written. Relative links in Markdown
+      # are checked on disk; the site's root-relative links in MDX resolve
+      # against the deployed site, so they are checked in a second pass.
+      - name: Check links in Markdown documents
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           args: >-
             --verbose
             --no-progress
             --config lychee.toml
-            --exclude-link ^/
-            --exclude-mail
             --max-retries 3
             --timeout 20
             README.md
@@ -43,7 +42,21 @@ jobs:
             'docs/adr/*.md'
             'lint/README.md'
             'lint/CHANGELOG.md'
-            'website/src/content/docs/**/*.mdx'
           output: lychee/report.md
+          fail: true
+          token: ${{ github.token }}
+
+      - name: Check links in website pages
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: >-
+            --verbose
+            --no-progress
+            --config lychee.toml
+            --base-url https://cmdguard.lars.software
+            --max-retries 3
+            --timeout 20
+            'website/src/content/docs/**/*.mdx'
+          output: lychee/report-website.md
           fail: true
           token: ${{ github.token }}
