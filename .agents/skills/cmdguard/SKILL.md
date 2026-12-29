@@ -20,7 +20,8 @@ execution via the `Executor` seam, ~9 net-new modules instead of ~80: import
 it when `WithFang(false)`/`WithoutBatteries()` was really a graph request.
 Status at 2026-12-29: `core` is not on the module proxy yet (no tag), and
 master's root module already requires `core v0.1.0`, so a published pin
-reaches the engine only through `v5`. Deliberate differences between the two\nAPIs: `v5.OutputFormat` stays go-output's `output.Format` while the
+reaches the engine only through `v5`. Deliberate differences between the two
+APIs: `v5.OutputFormat` stays go-output's `output.Format` while the
 `cli.OutputFormat()`/`SetOutputFormat` methods speak `core.OutputFormat`
 (and the format option is `core.WithOutputFormatName(name)`, which v5's
 `WithOutputFormat(format)` wraps); the audit-log accessors that were
