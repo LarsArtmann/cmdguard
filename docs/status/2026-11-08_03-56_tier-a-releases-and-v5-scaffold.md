@@ -237,7 +237,7 @@ edits uncommitted, 2 known red tests (both understood, fixes queued — see b).
 25. ~~C2b TUTORIAL parity pass.~~ done — "docs/TUTORIAL.md teaches the v5 defaults (CHANGELOG [5.0.0]); the website TUTORIAL ported with the 2026-11-11 launch"
 26. ~~C3 koanf edge tests (TOML datetimes, YAML anchors, int-vs-float64,~~ done — "pkg/cmdguard/v5/koanf_edge_test.go at HEAD (TOML datetimes, YAML anchors + merge keys, int-vs-float64, empty files); it found the empty-config startup crash, fixed in v5.0.0"
 ~~empty file).~~
-27. C4 dead `pkg/cmdguard/v2` lint-exclusion cleanup + art-dupl re-run.
+~~27. C4 dead `pkg/cmdguard/v2` lint-exclusion cleanup + art-dupl re-run.~~ done — dead pkg/cmdguard/v2 exclusions removed (CHANGELOG [5.0.0] Fixed bullet); no v2 tree exists at HEAD — the exclusion-cleanup substance is done; no post-v5 art-dupl re-run is recorded (last runs 2026-06 reported 0 clone groups)
 ~~28. C5/C6 taskctl + examples into `check-all` + CI leg.~~ done — examples are root-module packages (go list ./...), covered by check-all and ci.yml go test ./... -race
 29. ~~C7 samber-linter baseline committed + flake/CI wiring (W6).~~ done — ".samber-linter-baseline.json committed (33% floor); the ratchet runs in check-all (flake.nix samber-linter leg)"
 30. ~~C8 HealthCheck cluster: dedupe `HealthCheckWithContext` (W2), Scope~~ done — "CLI.HealthCheckWithContext removed (HealthCheck is ctx-aware), Scope delegates to the WithContext variants, and core/cli_healthcheck_ctx_test.go:19 carries the do.HealthcheckerWithContext guard (CHANGELOG [Backfill] W2/W3 notes)"
