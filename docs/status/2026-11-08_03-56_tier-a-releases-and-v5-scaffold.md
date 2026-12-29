@@ -81,19 +81,19 @@ edits uncommitted, 2 known red tests (both understood, fixes queued — see b).
    ~~lint pending — see b2).~~
 8. ~~**All five `TODO(v5)` markers executed (B1.7–B1.9), 0 markers remain:**~~ done — "all five shipped in v5.0.0 (CHANGELOG [5.0.0] renames + ROADMAP breaking-changes table struck done; the TODO(v5) godox exclusion is gone from .golangci.yml)"
    ~~- `CommandInfo` → `CommandMetadata` (repo-wide incl. flightrecorder,~~
-     ~~spinner).~~
+   ~~spinner).~~
    ~~- `TypeHandler` family → `TypeCodec`: type, `TypeCodecFunc`,~~
-     ~~`RegisterTypeCodec` (package-level + FlagRegistry method),~~
-     ~~`PluginRegistrar.TypeCodec` method, files renamed~~
-     ~~`type_codec*.go`, tests `TestTypeCodec_*`, error-hint strings updated.~~
+   ~~`RegisterTypeCodec` (package-level + FlagRegistry method),~~
+   ~~`PluginRegistrar.TypeCodec` method, files renamed~~
+   ~~`type_codec*.go`, tests `TestTypeCodec_*`, error-hint strings updated.~~
    ~~- `SetConfig` **removed** (unsafe post-construction mutation) + its test~~
-     ~~deleted.~~
+   ~~deleted.~~
    ~~- `RegisterInScope` → **generic `RegisterInScope[T]`** (one typed~~
-     ~~provider per call, stored under T's key — the any-key collision class~~
-     ~~is gone; nil-parent + nil-provider errors preserved; test rewritten and~~
-     ~~proves typed resolution via `do.Invoke[string]`).~~
+   ~~provider per call, stored under T's key — the any-key collision class~~
+   ~~is gone; nil-parent + nil-provider errors preserved; test rewritten and~~
+   ~~proves typed resolution via `do.Invoke[string]`).~~
    ~~- `HuhRunner` → `HuhPrompter` (prompts sub-module impl; core~~
-     ~~`PromptRunner` interface untouched — stays huh-agnostic).~~
+   ~~`PromptRunner` interface untouched — stays huh-agnostic).~~
 
 ---
 
