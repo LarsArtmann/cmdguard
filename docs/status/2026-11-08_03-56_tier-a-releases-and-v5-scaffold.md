@@ -287,25 +287,25 @@ edits uncommitted, 2 known red tests (both understood, fixes queued — see b).
 
 ## g) THREE QUESTIONS (cannot answer myself)
 
-1. **v4/v5 branch policy:** when v5.0.0 ships (root module path becomes
-   `/v5` on the release), should `master` stay on v4 for v4.x patch
-   releases (two-branch maintenance with the v5 branch merging to a
-   release branch), or does v5 eventually REPLACE master (v4 frozen at
-   v4.2.1)? This decides how the ~100 non-Go v4 references and the lint
-   module's `CurrentMajor`/corpus are managed across branches.
-2. **`go install` for cmdguard-lint:** keep the documented publish shape
-   (filesystem replaces; `go get`-only consumption, BuildFlow as the
-   distribution channel), or change the tag shape to be install-friendly
-   (drop filesystem replaces at tag time; siblings resolved via real
-   proxy pins — requires root's zero-pseudo sibling requires to become
-   real pins first), or ship release binaries (GoReleaser)? I recommend
-   the second (install-friendly tag shape) once root's sibling pins are
-   real versions — but it changes the documented publish shape every
-   sub-module tags with, so it is yours to call.
-3. **May I push the BuildFlow repository commit** (the lint/v0.2.1 bump,
-   currently local-only on its master) to origin now? The fleet wiring is
-   verified locally; pushing makes CI pick it up but publishes the bump
-   before the v5-era lint release exists.
+1. ~~**v4/v5 branch policy:** when v5.0.0 ships (root module path becomes~~ done — "resolved by action — v5.0.0 shipped from master (tag 2026-11-08; CHANGELOG [4.3.1]: master now tracks v5 and v4 is frozen on release/v4); residual branch-hygiene questions are ROADMAP Open Questions 2"
+   ~~`/v5` on the release), should `master` stay on v4 for v4.x patch~~
+   ~~releases (two-branch maintenance with the v5 branch merging to a~~
+   ~~release branch), or does v5 eventually REPLACE master (v4 frozen at~~
+   ~~v4.2.1)? This decides how the ~100 non-Go v4 references and the lint~~
+   ~~module's `CurrentMajor`/corpus are managed across branches.~~
+2. ~~**`go install` for cmdguard-lint:** keep the documented publish shape~~ **Won't implement — "the owner call was never formally taken; the de-facto answer is keep the documented publish shape — lint/v0.3.0 through v0.4.0 shipped release-shape replace go.mod files and go get + the BuildFlow provider remain the channel; the install-friendly tag shape was not adopted — still an open owner decision".**
+   ~~(filesystem replaces; `go get`-only consumption, BuildFlow as the~~
+   ~~distribution channel), or change the tag shape to be install-friendly~~
+   ~~(drop filesystem replaces at tag time; siblings resolved via real~~
+   ~~proxy pins — requires root's zero-pseudo sibling requires to become~~
+   ~~real pins first), or ship release binaries (GoReleaser)? I recommend~~
+   ~~the second (install-friendly tag shape) once root's sibling pins are~~
+   ~~real versions — but it changes the documented publish shape every~~
+   ~~sub-module tags with, so it is yours to call.~~
+3. ~~**May I push the BuildFlow repository commit** (the lint/v0.2.1 bump,~~ done — "pushed with the master merge (2026-11-11, per the 08-04 decision record §c.5); the pin chain is visible fleet-side — BuildFlow requires lint v0.3.0 (TODO_LIST SU50 evidence)"
+   ~~currently local-only on its master) to origin now? The fleet wiring is~~
+   ~~verified locally; pushing makes CI pick it up but publishes the bump~~
+   ~~before the v5-era lint release exists.~~
 
 ---
 
