@@ -192,67 +192,67 @@ edits uncommitted, 2 known red tests (both understood, fixes queued — see b).
 
 **Immediate (unblock the branch):**
 
-1. Regenerate `docs/ERROR_REFERENCE.md` on the branch (fix b1).
+1. ~~Regenerate `docs/ERROR_REFERENCE.md` on the branch (fix b1).~~ done — "done in the 08-04 close-out; the drift test runs green in CI at HEAD"
 2. ~~Diagnose + fix lint sub-module typecheck failure (b2).~~ done — "2026-12-10: fixed in 3c4d64d — the red was stale v4 expectations in lint/walk_test.go (TestMajorOf), not a typecheck error; at HEAD GOWORK=off go test ./... in lint/ is green (53 tests) and root go vet ./... exits 0"
-3. Rename `TestHuhRunner_*` → `TestHuhPrompter_*` (b3).
-   <!-- ✅ DONE 2026-11-08: renamed on v5-scaffold (TestHuhPrompter_*). -->
+3. ~~Rename `TestHuhRunner_*` → `TestHuhPrompter_*` (b3).~~ done — "renamed on the scaffold; prompts/prompts_test.go carries TestHuhPrompter_* at HEAD"
+   ~~<!-- ✅ DONE 2026-11-08: renamed on v5-scaffold (TestHuhPrompter_*). -->~~
 4. ~~Commit the scaffold as one reviewed commit (b4).~~ done — scaffold committed on v5-scaffold (bulk 9c7f05e + follow-ups); merged to master 359feb3
-5. Re-run full branch battery: root tests, sub-module tests, `-race`,
-   golangci-lint, GOWORK=off per-module builds.
-6. CG002 corpus re-verify with `CurrentMajor = "v5"` (b5) + fix walk_test
-   expectations if any.
-7. B1.4 flip strict-validation default; fix fallout; opt-out test.
-8. B1.5 flip signals+graceful default; fix fallout.
+5. ~~Re-run full branch battery: root tests, sub-module tests, `-race`,~~ done — "full battery green in the 08-04 close (root + 7 modules, lint clean across 8 module runs, flake check); overtaken by the v5.0.0 release battery (tag 2026-11-08 10:52)"
+   ~~golangci-lint, GOWORK=off per-module builds.~~
+6. ~~CG002 corpus re-verify with `CurrentMajor = "v5"` (b5) + fix walk_test~~ done — "corrected run recorded 2026-11-08 (08-04 report §b): erraudit 12xCG002, timesheets 15xCG002 + 1 known TP, gsl/bf clean — zero false positives; shipped fleet-wide in lint/v0.3.0"
+   ~~expectations if any.~~
+7. ~~B1.4 flip strict-validation default; fix fallout; opt-out test.~~ done — "shipped in v5.0.0 — CHANGELOG [5.0.0] batteries-ON entry; pinned by core/cli_defaults_matrix_test.go"
+8. ~~B1.5 flip signals+graceful default; fix fallout.~~ done — "shipped in v5.0.0 — signal handling + graceful DI shutdown are defaults (CHANGELOG [5.0.0]); pinned by core/cli_defaults_matrix_test.go"
 9. ~~B1.6 flip batteries default; fix fallout.~~ done — v5.0.0 ships the production batteries ON by default (CHANGELOG [5.0.0]; cli_defaults_matrix_test.go pins the matrix)
 
 <!-- ✅ DONE 2026-11-08: shipped in v5.0.0 — the flip landed on the v5-scaffold branch, pinned by cli_defaults_matrix_test.go (Without* opt-outs shipped alongside); see the tagged v5.0.0 tree. -->
 
-10. B3.1/B3.2 flip test matrix (each `Without*` proves green; batteries-on
-    suite green; race + lint).
-11. B1.3 Builder sketch (deferred-error Builder + NewApp integration).
-12. B1.11 remove the now-dead `TODO(v5)` godox exclusion in
-    `.golangci.yml`.
-13. `pkg/version` check: make the version package report v5-era version on
-    the branch (currently carries v4.2.1-era content).
-14. Update `.agents/skills/cmdguard/SKILL.md` for v5 (import path, renames,
-    flips) — it documents flag-scoping with source lines that rot.
+10. ~~B3.1/B3.2 flip test matrix (each `Without*` proves green; batteries-on~~ done — "core/cli_defaults_matrix_test.go pins every default and every Without* opt-out (08-04 run)"
+    ~~suite green; race + lint).~~
+11. ~~B1.3 Builder sketch (deferred-error Builder + NewApp integration).~~ done — "shipped in v5.0.0 (CHANGELOG [5.0.0] Builder registration: NewBuilder + Add/AddParent/Try/Check/Build); examples/taskctl migrated"
+12. ~~B1.11 remove the now-dead `TODO(v5)` godox exclusion in~~ done — "removed — CHANGELOG [5.0.0] Fixed bullet; .golangci.yml carries no TODO(v5) godox exclusion at HEAD"
+    ~~`.golangci.yml`.~~
+13. ~~`pkg/version` check: make the version package report v5-era version on~~ done — "pkg/version at HEAD reports VCS-stamped versions on the v5 module path (no v4.2.1-era content); landed with the scaffold (5fbdb20)"
+    ~~the branch (currently carries v4.2.1-era content).~~
+14. ~~Update `.agents/skills/cmdguard/SKILL.md` for v5 (import path, renames,~~ done — ".agents/skills/cmdguard/SKILL.md teaches v5 at HEAD (Published: v5.0.0 2026-11-08; codemod + flips documented); the v5.2.0-surface sync is a newer living row (TODO_LIST R12)"
+    ~~flips) — it documents flag-scoping with source lines that rot.~~
 
 **Tier B completion:**
-15. B2.1 codemod skeleton: import rewrite `/v4`→`/v5`.
-16. B2.2 codemod rename rewrites (CommandMetadata/TypeCodec/HuhPrompter,
-SetConfig/RegisterInScope fixups).
-17. B2.3 dry-run codemod on erraudit; diff review.
-18. B2.4 dry-run codemod on timesheets; diff review.
-19. B2.5 `MIGRATION_v4_v5.md`: flips + renames + codemod usage.
+15. ~~B2.1 codemod skeleton: import rewrite `/v4`→`/v5`.~~ done — "docs/migration_v4_v5/codemod.sh at HEAD (mode 100755, shellcheck-clean per the 08-32 report); shipped in v5.0.0"
+16. ~~B2.2 codemod rename rewrites (CommandMetadata/TypeCodec/HuhPrompter,~~ done — "codemod.sh rewrites the rename set (CommandMetadata, TypeCodec family, HuhPrompter) and prints the manual follow-ups; shipped in v5.0.0 (CHANGELOG [5.0.0] Migration kit)"
+~~SetConfig/RegisterInScope fixups).~~
+17. ~~B2.3 dry-run codemod on erraudit; diff review.~~ done — "erraudit was codemodded to full-suite green against local v5 (08-04 run) and landed upstream as erraudit PR #15 (08-32 report f 34)"
+18. ~~B2.4 dry-run codemod on timesheets; diff review.~~ done — "timesheets committed-HEAD cmd packages were green (08-04 run); its parser break was pre-existing owner WIP and stayed untouched"
+19. ~~B2.5 `MIGRATION_v4_v5.md`: flips + renames + codemod usage.~~ done — "docs/MIGRATION_v4_v5.md at HEAD (flip table + semantic notes); the worked example landed in d83b8f6"
 20. ~~B2.6 migration guide worked example (taskctl before/after).~~ done — "2026-12-10: done — docs/MIGRATION_v4_v5.md:163 carries section 7, Worked example: taskctl (before: 14 error-ladder stanzas; after: one Builder sequence, see examples/taskctl/commands.go:31); added in d83b8f6"
-21. Docs sweep: the ~100 non-Go `cmdguard/v4` references (README, AGENTS,
-docs/, website) — decide v4-vs-v5 split per file.
-22. Root CHANGELOG `[Unreleased]` → v5.0.0 section skeleton.
-23. Decide v5 lint release vehicle (lint/v0.3.0 with CurrentMajor=v5?) and
-its BuildFlow bump.
+21. ~~Docs sweep: the ~100 non-Go `cmdguard/v4` references (README, AGENTS,~~ done — "README swept (900fbf6), website relaunched on v5 (2026-11-11), AGENTS.md parity pass done (08-32 report f 2); the residual site-v4-retirement notice is ROADMAP Open Questions 4"
+~~docs/, website) — decide v4-vs-v5 split per file.~~
+22. ~~Root CHANGELOG `[Unreleased]` → v5.0.0 section skeleton.~~ done — "root CHANGELOG carries [5.0.0] - 2026-11-08, cut from the Unreleased block"
+23. ~~Decide v5 lint release vehicle (lint/v0.3.0 with CurrentMajor=v5?) and~~ done — "decided by action: lint/v0.3.0 tagged 2026-11-08 10:57 with CurrentMajor=v5 and the cmdguard/v5 v5.0.0 pin (lint/CHANGELOG [0.3.0]); BuildFlow carried it (TODO_LIST SU50)"
+~~its BuildFlow bump.~~
 
 **Tier C (unblocked, v4-side — can land on master):**
-24. C2 QUICKSTART parity (batteries, describe, hints, runtime tag
-semantics).
-25. C2b TUTORIAL parity pass.
-26. C3 koanf edge tests (TOML datetimes, YAML anchors, int-vs-float64,
-empty file).
+24. ~~C2 QUICKSTART parity (batteries, describe, hints, runtime tag~~ done — "docs/QUICKSTART.md teaches the v5 defaults (CHANGELOG [5.0.0]); rewritten in the 08-04 run with batteries/describe/hints/runtime-tag sections"
+~~semantics).~~
+25. ~~C2b TUTORIAL parity pass.~~ done — "docs/TUTORIAL.md teaches the v5 defaults (CHANGELOG [5.0.0]); the website TUTORIAL ported with the 2026-11-11 launch"
+26. ~~C3 koanf edge tests (TOML datetimes, YAML anchors, int-vs-float64,~~ done — "pkg/cmdguard/v5/koanf_edge_test.go at HEAD (TOML datetimes, YAML anchors + merge keys, int-vs-float64, empty files); it found the empty-config startup crash, fixed in v5.0.0"
+~~empty file).~~
 27. C4 dead `pkg/cmdguard/v2` lint-exclusion cleanup + art-dupl re-run.
 ~~28. C5/C6 taskctl + examples into `check-all` + CI leg.~~ done — examples are root-module packages (go list ./...), covered by check-all and ci.yml go test ./... -race
-29. C7 samber-linter baseline committed + flake/CI wiring (W6).
-30. C8 HealthCheck cluster: dedupe `HealthCheckWithContext` (W2), Scope
-split-brain (W3), `var _ do.HealthcheckerWithContext` guards (W4).
-31. C10/W5 cancellation tests for the healthcheck path.
+29. ~~C7 samber-linter baseline committed + flake/CI wiring (W6).~~ done — ".samber-linter-baseline.json committed (33% floor); the ratchet runs in check-all (flake.nix samber-linter leg)"
+30. ~~C8 HealthCheck cluster: dedupe `HealthCheckWithContext` (W2), Scope~~ done — "CLI.HealthCheckWithContext removed (HealthCheck is ctx-aware), Scope delegates to the WithContext variants, and core/cli_healthcheck_ctx_test.go:19 carries the do.HealthcheckerWithContext guard (CHANGELOG [Backfill] W2/W3 notes)"
+~~split-brain (W3), `var _ do.HealthcheckerWithContext` guards (W4).~~
+31. ~~C10/W5 cancellation tests for the healthcheck path.~~ done — "core/cli_healthcheck_ctx_test.go TestHealthCheck_HonorsContextCancellation + live/cancelled/background-context coverage (08-04 run C8/C10)"
 32. ~~C9 ERROR_REFERENCE `-update-golden` verification wired into CI.~~ done — "2026-12-10: done — drift test already runs in CI: .github/workflows/ci.yml:45 go test ./... includes TestErrorReferenceDoc (pkg/cmdguard/v5/errors_reference_test.go:16, fails on drift without -update-golden); local run green"
-33. C1 consumer proof: erraudit + timesheets full suites vs HEAD.
-34. W7 README/doc.go healthcheck docs refresh (D18).
+33. ~~C1 consumer proof: erraudit + timesheets full suites vs HEAD.~~ done — "erraudit ran full-suite green against local v5 via the codemod dry-run (08-04 run); the real fleet migration pinned 25 consumers to v5 (2026-11-11 run; TODO_LIST R6 evidence)"
+34. ~~W7 README/doc.go healthcheck docs refresh (D18).~~ done — "README + doc.go describe HealthCheck(ctx) / do.HealthcheckerWithContext (CHANGELOG [Backfill] W7 note, 2026-11-08)"
 
 **Tier D quick wins:**
 35. ~~D19 rewrite/delete the no-op `TestPromptConfirm`.~~ done — the no-op is gone: real tests TestPromptConfirm_DelegatesToRunner/_WrapsError (coverage_improvement_test.go:281,297)
 
 <!-- ✅ DONE 2026-11-08: real tests exist (TestPromptConfirm_DelegatesToRunner + _WrapsError). -->
 
-36. D26 S2: re-check nixpkgs `go_1_27` ≥ 1.27.2; flip if available.
+36. ~~D26 S2: re-check nixpkgs `go_1_27` ≥ 1.27.2; flip if available.~~ done — "nixpkgs go_1_27 = 1.27.3 ≥ 1.27.2 — already satisfied; flake.nix builds with go_1_27 (no flip needed)"
 
 <!-- ✅ DONE 2026-11-08: nixpkgs go_1_27 = 1.27.3; flake already uses it — no flip needed. -->
 
@@ -261,29 +261,29 @@ split-brain (W3), `var _ do.HealthcheckerWithContext` guards (W4).
 
 <!-- ✅ DONE 2026-11-08: D33 — gopls check runs clean on go-composable-business-types (no infertypeargs findings); D34 — git-town.toml main="master" + github-connector=api; library-policy.yaml does not exist in that repo. -->
 
-38. D35 file the docs-gates routed-verdict divergence upstream (repro
-    exists).
-39. D36 script to derive FEATURES/AGENTS dep tables + test counts from
-    go.mod/go test.
+38. ~~D35 file the docs-gates routed-verdict divergence upstream (repro~~ done — "filed and fixed upstream — /home/lars/projects/docs-gates CHANGELOG entry #14 makes routed arrows checked closures (the exact-arrow grammar with the quoted row title), and its route tests pin the repro class"
+    ~~exists).~~
+39. ~~D36 script to derive FEATURES/AGENTS dep tables + test counts from~~ done — "scripts/check-dep-tables.sh at HEAD since fba9a1f (2026-11-08): derives the dependency tables from go.mod and diffs them against the AGENTS.md claim"
+    ~~go.mod/go test.~~
 40. ~~D39 archive the 2026-11-02_00-11 HTML with its .md siblings.~~ done — "2026-12-10: done — f541389 moved the 00-11 HTML and its 00-33 sibling into docs/status/archived/ (00-05 sibling in 7d5b53a); at HEAD git ls-files lists all three under archived/, none in the live folder"
 41. ~~D38 eyeball re-rendered `architecture.svg` + examples/README loop.~~ done — docs/architecture.svg re-rendered 2026-11-08; examples/README covers taskctl/docs-generator/config-explain
 
 <!-- ✅ DONE 2026-11-08: svg re-rendered 2026-11-08 01:34 (fresh); examples/README.md documents the test loop (go test ./examples/taskctl/... -count=1 -race). -->
 
-42. D24 CT2 decision memo (schema sub-module release: ship v0.1.0 vs hold).
+42. ~~D24 CT2 decision memo (schema sub-module release: ship v0.1.0 vs hold).~~ done — "decided and executed: hold through v5.0.0, then tag — schema/v0.1.0 was tagged 2026-11-08 10:52 alongside v5.0.0 (08-04 report §c.2)"
 43. ~~D25 config-explain into README + website.~~ done — "2026-12-10: done — README.md:643 documents config explain (commit 6e2bd5d) and the website has a Config Explain section at guides/config-files.mdx:113 (commit 872ace1) plus related-tools.mdx:34"
-44. D37 execute the §g1 thresholds decision (2026-10 batch archive vs keep).
+44. ~~D37 execute the §g1 thresholds decision (2026-10 batch archive vs keep).~~ done — "executed as the archive-by-gate cadence decision (ROADMAP, answered 2026-11-11): the 2026-10 batch sits under docs/status/archived/"
 45. ~~D40 quarterly ROADMAP trim calendar note.~~ done — AGENTS.md carries the "ROADMAP gets a quarterly trim (D40)" bullet in its docs-gates adoption section (2026-12-08)
-46. D20 hero-code single-source guard; D21 COMPARISON.md v4 prose audit;
-    D22 GH release pages v4.0.0/v4.0.1; D23 lint dot/blank-import fixtures.
-47. Tier D bundles: website ports ×8 (TUTORIAL first), marketing/infra
-    (SECURITY.md first, 5 min), doc/CI guards (stale-ref guard first).
+46. ~~D20 hero-code single-source guard; D21 COMPARISON.md v4 prose audit;~~ done — "D20 guard lives as check_hero_single_source (scripts/check-docs-api.py); D21 audited at 6e2bd5d (v5 default-ON note, v4 sample fixed); D22 release pages v4.0.0/v4.0.1 created (08-04 run); D23 dot/blank-import fixtures shipped in lint/v0.4.0 (lint/crossfile_imports_test.go)"
+    ~~D22 GH release pages v4.0.0/v4.0.1; D23 lint dot/blank-import fixtures.~~
+47. ~~Tier D bundles: website ports ×8 (TUTORIAL first), marketing/infra~~ done — "first slices landed: the website relaunched 2026-11-11 with 14 guides ported + 6 new pages, SECURITY.md carries the v5.x supported row, and the stale-ref guard shipped as scripts/check-guide-sync.sh (15b04be, now a leg of scripts/check-docs-api.py); remaining site polish lives in the TODO_LIST Website Follow-ups rows (W2-W13)"
+    ~~(SECURITY.md first, 5 min), doc/CI guards (stale-ref guard first).~~
 48. L6 (only after an Analyzer-bridge spike — do not half-ship). **→ TODO_LIST L6 — the Analyzer-bridge spike gating lives there**
 
 <!-- fresh:skip — pull-based by design; stays in ROADMAP until the Analyzer-bridge spike is scheduled. -->
 
-49. `go install` fix for cmdguard-lint (per g2 decision).
-50. Final battery + a docs/status closing report with before/after numbers.
+49. ~~`go install` fix for cmdguard-lint (per g2 decision).~~ **Won't implement — "no shape change shipped — the release-shape replace pattern stayed through lint/v0.4.0 (the v0.3.0 pattern per lint/CHANGELOG); go get + the BuildFlow provider remain the channel; the formal owner call (g2) was never taken".**
+50. ~~Final battery + a docs/status closing report with before/after numbers.~~ done — "closing reports exist (archived 2026-11-08_08-04 whole-list close, 08-32 honest audit, 12-00 v5-shipped); the final battery ran at the v5.0.0 cut (tag 2026-11-08 10:52)"
 
 ## g) THREE QUESTIONS (cannot answer myself)
 
