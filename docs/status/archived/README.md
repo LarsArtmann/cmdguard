@@ -114,3 +114,14 @@ carries a `> **Live remainder:**` banner.
 | ---------------------------------------------------------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-11-21_17-02_lint-release-pristine-contract-fleet-batch-status.md              | ARCHIVE        | lint/v0.4.0 release and fleet batch report; every row and item carries an inline verdict, open work routed to TODO_LIST SU50 to SU52 (annotation passes 2026-12-19)                    |
 | 2026-11-22_14-53_session-self-review-wif-least-privilege-owner-decisions-status.md | ARCHIVE        | WIF least-privilege session report; five items done with evidence, two owner questions routed (ROADMAP Open Questions 9, TODO_LIST SEC1) (annotation passes 2026-12-17 and 2026-12-19) |
+
+## 2026-12-29 archive batch
+
+Reports past the 45-day age limit, drained and archived in age order. Each
+was gate-clean before the move (`check-rows --strict`, `bare-rows`,
+`prose-items` = 0 findings, 0 unharvested) and carries a
+`> **Live remainder:**` banner.
+
+| File                                             | Classification | Reason                                                                                                                 |
+| ------------------------------------------------ | -------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-02_15-19_config-truth-plan-completion.md | ARCHIVE        | config-truth plan report; every item carries an inline verdict, six routed to living rows (annotation pass 2026-12-20) |
