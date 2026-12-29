@@ -99,25 +99,25 @@ edits uncommitted, 2 known red tests (both understood, fixes queued — see b).
 
 ## b) PARTIALLY DONE
 
-1. **`TestErrorReferenceDoc` fails on the branch** — the TypeCodec hint-text
-   rename drifted the generated doc. Fix queued: one
-   `go test ./pkg/cmdguard/v5 -run TestErrorReferenceDoc -update-golden` +
-   review diff. (~2 min)
-2. **`lint` sub-module tests fail on the branch** (typecheck error naming
-   `package v5_test`) — almost certainly a lint test importing a renamed/
-   removed v5 symbol (e.g. a fixture referencing `RegisterTypeHandler` or
-   `SetConfig`). Needs ~10 min diagnosis. This also blocks the root
-   golangci-lint pass (1 typecheck issue).
-3. **`prompts_test.go` function names** still say `TestHuhRunner_*` (the
-   `\b` sed can't match inside the `TestHuhRunner_` prefix) — rename to
-   `TestHuhPrompter_*`. (~2 min)
-4. **Nothing on the branch committed by me** — the daemon captured the bulk
-   (`5fbdb20`, 405 files); post-daemon edits (CI yaml, ERROR_REFERENCE
-   regen, rename stragglers) are uncommitted and should land as one
-   reviewed scaffold commit.
-5. **CurrentMajor bumped to `v5`** in `lint/walk.go` (B1.10) but the **CG002
-   corpus re-verify** (erraudit/timesheets/go-structure-linter now flag as
-   stale-major) is not re-run.
+1. ~~**`TestErrorReferenceDoc` fails on the branch** — the TypeCodec hint-text~~ done — "ERROR_REFERENCE.md was regenerated for the v5/TypeCodec rename in the 08-04 close-out; the drift test runs green in CI at HEAD"
+   ~~rename drifted the generated doc. Fix queued: one~~
+   ~~`go test ./pkg/cmdguard/v5 -run TestErrorReferenceDoc -update-golden` +~~
+   ~~review diff. (~2 min)~~
+2. ~~**`lint` sub-module tests fail on the branch** (typecheck error naming~~ done — "the cause was stale v4 expectations in lint/walk_test.go (TestMajorOf) — fixed in 3c4d64d; the lint suite is green at HEAD"
+   ~~`package v5_test`) — almost certainly a lint test importing a renamed/~~
+   ~~removed v5 symbol (e.g. a fixture referencing `RegisterTypeHandler` or~~
+   ~~`SetConfig`). Needs ~10 min diagnosis. This also blocks the root~~
+   ~~golangci-lint pass (1 typecheck issue).~~
+3. ~~**`prompts_test.go` function names** still say `TestHuhRunner_*` (the~~ done — "prompts/prompts_test.go carries TestHuhPrompter_* at HEAD"
+   ~~`\b` sed can't match inside the `TestHuhRunner_` prefix) — rename to~~
+   ~~`TestHuhPrompter_*`. (~2 min)~~
+4. ~~**Nothing on the branch committed by me** — the daemon captured the bulk~~ done — "the scaffold landed as 9c7f05e + follow-ups and merged to master in 359feb3"
+   ~~(`5fbdb20`, 405 files); post-daemon edits (CI yaml, ERROR_REFERENCE~~
+   ~~regen, rename stragglers) are uncommitted and should land as one~~
+   ~~reviewed scaffold commit.~~
+5. ~~**CurrentMajor bumped to `v5`** in `lint/walk.go` (B1.10) but the **CG002~~ done — "lint/v0.3.0 shipped CurrentMajor=v5 the same day (tag 2026-11-08 10:57); the corpus re-verify ran corrected on 08-04 with zero false positives (erraudit 12xCG002, timesheets 15xCG002 + 1 known TP, gsl/bf clean)"
+   ~~corpus re-verify** (erraudit/timesheets/go-structure-linter now flag as~~
+   ~~stale-major) is not re-run.~~
 
 ## c) NOT STARTED
 
