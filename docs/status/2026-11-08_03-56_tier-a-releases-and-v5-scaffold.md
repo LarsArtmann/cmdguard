@@ -1,5 +1,10 @@
 # Status Report — Tier A Releases + v5 Scaffold (2026-11-08 03:56)
 
+> **Live remainder:** archived 2026-12-29 (cadence: past the 45-day age limit). Every numbered
+> item carries an inline verdict (annotation pass of 2026-12-29): 57 done with a landing commit,
+> 3 won't-implement and 3 NOT-DO with their reasons; one item stays routed to the
+> `TODO_LIST.md` row "golangci-lint module-plugin distribution layer" (L6).
+
 > **Session scope:** execute the Pareto plan
 > ([2026-11-08_02-32](../planning/2026-11-08_02-32_pareto-post-sweep-execution-plan.md))
 > top-down: Tier A (ship lint releases + BuildFlow bump + W1), then Tier B

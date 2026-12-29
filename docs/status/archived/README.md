@@ -122,6 +122,7 @@ was gate-clean before the move (`check-rows --strict`, `bare-rows`,
 `prose-items` = 0 findings, 0 unharvested) and carries a
 `> **Live remainder:**` banner.
 
-| File                                             | Classification | Reason                                                                                                                 |
-| ------------------------------------------------ | -------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| 2026-11-02_15-19_config-truth-plan-completion.md | ARCHIVE        | config-truth plan report; every item carries an inline verdict, six routed to living rows (annotation pass 2026-12-20) |
+| File                                                | Classification | Reason                                                                                                                                                                   |
+| --------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-11-02_15-19_config-truth-plan-completion.md    | ARCHIVE        | config-truth plan report; every item carries an inline verdict, six routed to living rows (annotation pass 2026-12-20)                                                   |
+| 2026-11-08_03-56_tier-a-releases-and-v5-scaffold.md | ARCHIVE        | Tier A releases and v5 scaffold report; 57 items done with landing commits, six closed with a reason, one routed to the Lint Sub-Module row (annotation pass 2026-12-29) |
