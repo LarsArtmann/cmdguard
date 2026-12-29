@@ -14,4 +14,4 @@ exclude_path = [
 
 # Private repositories answer 404 to a checker that holds only this
 # repository's token, so a link into one is not evidence of rot.
-exclude = ['^https://github\\.com/LarsArtmann/(erraudit|timesheets)/']
+exclude = ['^https://github\.com/LarsArtmann/(erraudit|timesheets)/']
