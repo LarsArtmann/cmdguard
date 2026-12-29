@@ -7,15 +7,32 @@ description: Build, extend, or review Go CLIs built with cmdguard v5 (`github.co
 
 cmdguard v5 wraps spf13/cobra with struct-tag flags, samber/do DI, middleware,
 config-file loading, rich output, and a no-panics API. Everything returns errors.
-Modules (ADR-002, issue #25): `github.com/larsartmann/cmdguard/v5` (package
-`pkg/cmdguard/v5`) is the batteries-on wrapper — fang styling, go-output
-rendering, koanf config, audit log; it re-exports the entire core API.
+Modules (ADR-002, issue #25): **a new consumer imports
+`github.com/larsartmann/cmdguard/v5/pkg/cmdguard/v5`** (package `v5`) — the
+batteries-on wrapper: fang styling, go-output rendering, koanf config, audit
+log. It re-exports the whole engine API through generated aliases: every
+re-exported type is a Go alias (`type CLI[T] = core.CLI[T]`), functions are
+variable aliases and generic ones thin wrappers, so a `*v5.CLI[T]` IS a
+`*core.CLI[T]` and options/commands built through either path interoperate.
 `github.com/larsartmann/cmdguard/core` (package `core`) is the
 dependency-slim engine — cobra + samber/do + pflag ONLY, plain-Cobra
-execution via the Executor seam, ~9 net-new modules instead of ~80: import
+execution via the `Executor` seam, ~9 net-new modules instead of ~80: import
 it when `WithFang(false)`/`WithoutBatteries()` was really a graph request.
-The two APIs are type-compatible through re-exports.
-Published: v5.0.0 (2026-11-08).
+Status at 2026-12-29: `core` is not on the module proxy yet (no tag), and
+master's root module already requires `core v0.1.0`, so a published pin
+reaches the engine only through `v5`. Four deliberate differences on the
+`core` side: `v5.OutputFormat` stays go-output's `output.Format` while the
+`cli.OutputFormat()`/`SetOutputFormat` methods speak `core.OutputFormat`
+(and the format option is `core.WithOutputFormatName(name)`, which v5's
+`WithOutputFormat(format)` wraps); the audit-log accessors that were
+`cli.AuditLog()` methods at v5.1.0 are package funcs on master
+(`v5.AuditLog(cli)`) and absent from core; the test helpers live in
+`core/testutil` (v5's `pkg/testutil` re-exports them).
+Published: v5.0.0 (2026-11-08), v5.1.0 (2026-11-11). v5.2.0 is a release
+candidate on master (CHANGELOG section dated 2026-12-09, not tagged at
+2026-12-29). Below, **v5.2.0-RC** marks API from that section and
+**unreleased** marks API that landed on master after it (2026-12-16..19);
+neither exists at a published `go get` pin.
 
 ## v5 in one paragraph
 
@@ -29,8 +46,10 @@ Renames: `CommandInfo` → `CommandMetadata`, `TypeHandler` → `TypeCodec`,
 
 ## Verification status
 
-All rows below verified against source in `~/projects/cmdguard` on 2026-11-08,
-unless the Source column says otherwise.
+All rows below verified against source in `~/projects/cmdguard` on 2026-12-29
+(paths are repo-relative; engine files live in `core/` since the 2026-12-16
+module split), unless the Source column says otherwise. Line numbers rot —
+when one no longer matches, search the named symbol.
 
 | Claim                                                                                                           | Status      | Source                                                                                                                                                                                                                                                                                                |
 | --------------------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
