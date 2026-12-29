@@ -140,32 +140,32 @@ edits uncommitted, 2 known red tests (both understood, fixes queued — see b).
 
 ## d) TOTALLY FUCKED UP (honest incidents — all recovered or contained)
 
-1. **`go install …/cmd/cmdguard-lint@v0.2.1` is rejected by the go tool**
-   ("go.mod … contains replace directives"). This is **pre-existing**
-   (reproduced identically on v0.1.0): the documented publish shape
-   (filesystem `replace` for GOWORK=off builds) is incompatible with
-   `go install pkg@version`. Consumers must `go get` + build, or use the
-   BuildFlow provider. Documented in the release notes; needs an owner
-   decision (see g2). Not a regression — but a real distribution gap.
-2. **Invalid "pre-existing failure" claim (caught and redone).** My first
-   check that BuildFlow's `tools/gomod` failure was pre-existing was a
-   no-op (`git stash` of daemon-already-committed files) — the "baseline"
-   run executed the bumped tree. Redone properly: the failure was
-   environmental (`GOWORK=off` breaks the real-`go work use` integration
-   test; green in a normal env). Lesson recorded in the BuildFlow commit
-   body.
-3. **BuildFlow pre-commit hook blocked my first bump commit** (untidy
-   `execution`/`tools`) — fixed with `go mod tidy`, but the daemon then
-   raced my re-commit, so the bump landed under heuristic
-   "chore: auto-commit" messages instead of my detailed message. Content
-   fully verified; history aesthetics suboptimal.
-4. **Pseudo-version major mismatch** (`v4.0.0-00010101…` under a `/v5`
-   module path) broke the whole workspace load — caught immediately by
-   `go mod tidy`, fixed by regenerating pseudo-versions with the v5 major.
-5. **Tag hygiene near-miss (self-caught):** the first `lint/v0.2.0` tag was
-   cut before the master-CI fixes existed; caught by the go-release CI gate
-   before push, deleted, re-cut on the fixed commit. Nothing poisoned (the
-   proxy never saw it).
+1. ~~**`go install …/cmd/cmdguard-lint@v0.2.1` is rejected by the go tool**~~ done — "contained — documented in the lint/v0.2.1 release notes and root CHANGELOG [lint/v0.2.1]; the shape question resolved to keep-the-pattern (see the g2 verdict below)"
+   ~~("go.mod … contains replace directives"). This is **pre-existing**~~
+   ~~(reproduced identically on v0.1.0): the documented publish shape~~
+   ~~(filesystem `replace` for GOWORK=off builds) is incompatible with~~
+   ~~`go install pkg@version`. Consumers must `go get` + build, or use the~~
+   ~~BuildFlow provider. Documented in the release notes; needs an owner~~
+   ~~decision (see g2). Not a regression — but a real distribution gap.~~
+2. ~~**Invalid "pre-existing failure" claim (caught and redone).** My first~~ done — "contained — the check was redone properly; the cause was environmental (GOWORK=off vs the real go-work integration test); lesson recorded in the BuildFlow commit body"
+   ~~check that BuildFlow's `tools/gomod` failure was pre-existing was a~~
+   ~~no-op (`git stash` of daemon-already-committed files) — the "baseline"~~
+   ~~run executed the bumped tree. Redone properly: the failure was~~
+   ~~environmental (`GOWORK=off` breaks the real-`go work use` integration~~
+   ~~test; green in a normal env). Lesson recorded in the BuildFlow commit~~
+   ~~body.~~
+3. ~~**BuildFlow pre-commit hook blocked my first bump commit** (untidy~~ done — "contained — modules tidied, the hook gate worked as designed, and the bump content landed verified"
+   ~~`execution`/`tools`) — fixed with `go mod tidy`, but the daemon then~~
+   ~~raced my re-commit, so the bump landed under heuristic~~
+   ~~"chore: auto-commit" messages instead of my detailed message. Content~~
+   ~~fully verified; history aesthetics suboptimal.~~
+4. ~~**Pseudo-version major mismatch** (`v4.0.0-00010101…` under a `/v5`~~ done — "caught and fixed in-session; the v5 pseudo-version shape shipped in v5.0.0"
+   ~~module path) broke the whole workspace load — caught immediately by~~
+   ~~`go mod tidy`, fixed by regenerating pseudo-versions with the v5 major.~~
+5. ~~**Tag hygiene near-miss (self-caught):** the first `lint/v0.2.0` tag was~~ done — "self-caught before push; the tag was re-cut on the fixed commit and lint/v0.2.0 published clean"
+   ~~cut before the master-CI fixes existed; caught by the go-release CI gate~~
+   ~~before push, deleted, re-cut on the fixed commit. Nothing poisoned (the~~
+   ~~proxy never saw it).~~
 
 ## e) WHAT WE SHOULD IMPROVE
 
