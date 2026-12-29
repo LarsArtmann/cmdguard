@@ -15,85 +15,85 @@ edits uncommitted, 2 known red tests (both understood, fixes queued — see b).
 
 ### Tier A — the 1% (lint releases + fleet)
 
-1. **`lint/v0.2.0` shipped end-to-end.** Publish shape restored in
-   `lint/go.mod` (real pin `cmdguard/v4 v4.2.1` + version-scoped
-   `replace … => ../`; GOWORK=off build+vet green). New
-   `lint/CHANGELOG.md` (0.1.0 backfilled from the GH release + 0.2.0). Root
-   CHANGELOG `## [lint/v0.2.0]` section cut (Unreleased lint bullets moved
-   in). Full lint suite + dogfood green (8 rules load, 0 findings on
-   cmdguard itself). Annotated tag → pushed → proxy-verified via scratch
-   consumer (`go get` OK) → [GH release published](https://github.com/LarsArtmann/cmdguard/releases/tag/lint/v0.2.0).
-2. **Master CI un-red BEFORE the tag push (go-release Phase 4.4).** Three red
-   workflows found on master (pre-dating this session): (a) 8 lint issues in
-   the new sentinel-reference files — fixed for real (`fmt.Fprintf`, dead
-   assignment removed, golines applied, reasoned inline nolints); (b) website
-   lockfile drift — `pnpm-lock.yaml` regenerated, verified with
-   `--frozen-lockfile` + full astro build (22 pages); (c) same lint job as
-   (a). Commit `4557e93` + AGENTS.md ledger note for the two new inline
-   nolints (sentinelFacts `funlen,maintidx`; `referenceClassOrder`
-   `gochecknoglobals`).
-3. **`lint/v0.2.1` shipped (bonus, the session's biggest catch).** Verifying
-   v0.2.0 with a generic-shaped probe (`v4.NewCLI[Config](…)`) exposed that
-   **every rule (CG001–CG008) and the cross-file tracing were blind to
-   generic instantiations** — cmdguard's recommended entry points. Fixed via
-   one `selectorExprOf` helper unwrapping `IndexExpr`/`IndexListExpr` at all
-   four extraction sites; regression tests added
-   (`generic_instantiation_test.go`: single/two type params, cross-file
-   constructor union, non-generic forms). Dogfooding the fix immediately
-   caught a real, previously invisible CG008 in `examples/config-explain`
-   (fixed: `WithCLIVersion(version.Version)`). Tagged, pushed, proxy-verified
-   (`PROXY_V021_OK`), [GH release published](https://github.com/LarsArtmann/cmdguard/releases/tag/lint/v0.2.1)
-   with an honest note about the `go install` limitation (see d1).
-4. **BuildFlow bumped to `lint/v0.2.1` and verified on the delivering
-   layer.** `tools/go.mod` + root `go.mod` requires bumped; `execution` +
-   `tools` tidied (the BuildFlow pre-commit hook hard-blocked on un-tidy
-   modules first time — that gate works); flake inputs updated
-   (`cmdguard` lock `f2240dd` → `2feec6f`, `go-finding`, `go-linter-sdk`);
-   `vendorHash.nix` re-landed from the FOD mismatch (hash pasted once, from
-   the error, per the fail-fast pattern); `nix build .#default` green twice
-   (before and after the tidy); providers wiring suite green (~100s, 127
-   providers, cmdguard-lint registered); `docs --check` "no drift"; fleet
-   smoke with the v0.2.1 binary: **erraudit 0 findings, go-structure-linter
-   0, timesheets 1×CG003 true positive** (recorded). All committed (daemon
-   commits `b6ef3f608`, `136e53a49`).
-5. **W1 done.** Retrospective BREAKING entry for `CLI.HealthCheck(ctx)`
-   (silently shipped in v4.1.0) added to root CHANGELOG `[Unreleased] →
-   Changed`, signature change verified at source (v4.0.2 `HealthCheck()`
-   vs current `HealthCheck(ctx)`); TODO_LIST W1 → ✅ DONE with pointer.
+1. ~~**`lint/v0.2.0` shipped end-to-end.** Publish shape restored in~~ done — "tag lint/v0.2.0 exists; lint/CHANGELOG [0.2.0] and root CHANGELOG [lint/v0.2.0] record the release at HEAD"
+   ~~`lint/go.mod` (real pin `cmdguard/v4 v4.2.1` + version-scoped~~
+   ~~`replace … => ../`; GOWORK=off build+vet green). New~~
+   ~~`lint/CHANGELOG.md` (0.1.0 backfilled from the GH release + 0.2.0). Root~~
+   ~~CHANGELOG `## [lint/v0.2.0]` section cut (Unreleased lint bullets moved~~
+   ~~in). Full lint suite + dogfood green (8 rules load, 0 findings on~~
+   ~~cmdguard itself). Annotated tag → pushed → proxy-verified via scratch~~
+   ~~consumer (`go get` OK) → [GH release published](https://github.com/LarsArtmann/cmdguard/releases/tag/lint/v0.2.0).~~
+2. ~~**Master CI un-red BEFORE the tag push (go-release Phase 4.4).** Three red~~ done at `4557e93`
+   ~~workflows found on master (pre-dating this session): (a) 8 lint issues in~~
+   ~~the new sentinel-reference files — fixed for real (`fmt.Fprintf`, dead~~
+   ~~assignment removed, golines applied, reasoned inline nolints); (b) website~~
+   ~~lockfile drift — `pnpm-lock.yaml` regenerated, verified with~~
+   ~~`--frozen-lockfile` + full astro build (22 pages); (c) same lint job as~~
+   ~~(a). Commit `4557e93` + AGENTS.md ledger note for the two new inline~~
+   ~~nolints (sentinelFacts `funlen,maintidx`; `referenceClassOrder`~~
+   ~~`gochecknoglobals`).~~
+3. ~~**`lint/v0.2.1` shipped (bonus, the session's biggest catch).** Verifying~~ done — "tag lint/v0.2.1 exists; lint/CHANGELOG [0.2.1] documents the selectorExprOf fix and the regression tests"
+   ~~v0.2.0 with a generic-shaped probe (`v4.NewCLI[Config](…)`) exposed that~~
+   ~~**every rule (CG001–CG008) and the cross-file tracing were blind to~~
+   ~~generic instantiations** — cmdguard's recommended entry points. Fixed via~~
+   ~~one `selectorExprOf` helper unwrapping `IndexExpr`/`IndexListExpr` at all~~
+   ~~four extraction sites; regression tests added~~
+   ~~(`generic_instantiation_test.go`: single/two type params, cross-file~~
+   ~~constructor union, non-generic forms). Dogfooding the fix immediately~~
+   ~~caught a real, previously invisible CG008 in `examples/config-explain`~~
+   ~~(fixed: `WithCLIVersion(version.Version)`). Tagged, pushed, proxy-verified~~
+   ~~(`PROXY_V021_OK`), [GH release published](https://github.com/LarsArtmann/cmdguard/releases/tag/lint/v0.2.1)~~
+   ~~with an honest note about the `go install` limitation (see d1).~~
+4. ~~**BuildFlow bumped to `lint/v0.2.1` and verified on the delivering~~ done — "bump landed 2026-11-08 (providers wiring suite green, fleet smoke 1 known TP); the chain continued to lint/v0.3.0 the same day (TODO_LIST SU50 records BuildFlow requiring lint v0.3.0)"
+   ~~layer.** `tools/go.mod` + root `go.mod` requires bumped; `execution` +~~
+   ~~`tools` tidied (the BuildFlow pre-commit hook hard-blocked on un-tidy~~
+   ~~modules first time — that gate works); flake inputs updated~~
+   ~~(`cmdguard` lock `f2240dd` → `2feec6f`, `go-finding`, `go-linter-sdk`);~~
+   ~~`vendorHash.nix` re-landed from the FOD mismatch (hash pasted once, from~~
+   ~~the error, per the fail-fast pattern); `nix build .#default` green twice~~
+   ~~(before and after the tidy); providers wiring suite green (~100s, 127~~
+   ~~providers, cmdguard-lint registered); `docs --check` "no drift"; fleet~~
+   ~~smoke with the v0.2.1 binary: **erraudit 0 findings, go-structure-linter~~
+   ~~0, timesheets 1×CG003 true positive** (recorded). All committed (daemon~~
+   ~~commits `b6ef3f608`, `136e53a49`).~~
+5. ~~**W1 done.** Retrospective BREAKING entry for `CLI.HealthCheck(ctx)`~~ done — "the retrospective BREAKING entry for CLI.HealthCheck(ctx) sits in root CHANGELOG [Backfill] Changed at HEAD"
+   ~~(silently shipped in v4.1.0) added to root CHANGELOG `[Unreleased] →~~
+   ~~Changed`, signature change verified at source (v4.0.2 `HealthCheck()`~~
+   ~~vs current `HealthCheck(ctx)`); TODO_LIST W1 → ✅ DONE with pointer.~~
 
 ### Tier B — v5 scaffold (B1 core mechanics)
 
-6. **Branch `v5-scaffold` created** from green master; all v5 work is
-   branch-local (v4 continues on master).
-7. **Mechanical scaffold complete and building:** `git mv
-   pkg/cmdguard/v4 → pkg/cmdguard/v5`; `package v4`/`v4_test` →
-   `v5`/`v5_test` (166 files); every import path, alias (`v4 "…"` →
-   `v5 "…"`), and qualified ref (`v4.X` → `v5.X`) rewritten repo-wide —
-   **zero** `cmdguard/v4` references remain in any `.go` file; root module
-   path → `github.com/larsartmann/cmdguard/v5`; all 7 sub-module `go.mod` files
-   moved to `/v5` requires (v5-major pseudo-versions — Go rejects a v4
-   pseudo-version under a /v5 path, caught and fixed); `lint` on the branch
-   uses dev-shape (unversioned replace) until its v5-era release; CI
-   `submodule-smoke.yml` refs → v5. Root-module test suite: **0 failures**
-   (after regenerating `docs/ERROR_REFERENCE.md` — the only drift was the
-   package name inside the generated comments). All 7 sub-modules build +
-   test green (glamour, prompts, spinner, telemetry, flightrecorder, schema;
-   lint pending — see b2).
-8. **All five `TODO(v5)` markers executed (B1.7–B1.9), 0 markers remain:**
-   - `CommandInfo` → `CommandMetadata` (repo-wide incl. flightrecorder,
-     spinner).
-   - `TypeHandler` family → `TypeCodec`: type, `TypeCodecFunc`,
-     `RegisterTypeCodec` (package-level + FlagRegistry method),
-     `PluginRegistrar.TypeCodec` method, files renamed
-     `type_codec*.go`, tests `TestTypeCodec_*`, error-hint strings updated.
-   - `SetConfig` **removed** (unsafe post-construction mutation) + its test
-     deleted.
-   - `RegisterInScope` → **generic `RegisterInScope[T]`** (one typed
-     provider per call, stored under T's key — the any-key collision class
-     is gone; nil-parent + nil-provider errors preserved; test rewritten and
-     proves typed resolution via `do.Invoke[string]`).
-   - `HuhRunner` → `HuhPrompter` (prompts sub-module impl; core
-     `PromptRunner` interface untouched — stays huh-agnostic).
+6. ~~**Branch `v5-scaffold` created** from green master; all v5 work is~~ done — "v5-scaffold exists on disk and origin; merged to master in 359feb3"
+   ~~branch-local (v4 continues on master).~~
+7. ~~**Mechanical scaffold complete and building:** `git mv~~ done — "go.mod is module github.com/larsartmann/cmdguard/v5; only pkg/cmdguard/v5 exists; CHANGELOG [5.0.0] BREAKING module-path entry"
+   ~~pkg/cmdguard/v4 → pkg/cmdguard/v5`; `package v4`/`v4_test` →~~
+   ~~`v5`/`v5_test` (166 files); every import path, alias (`v4 "…"` →~~
+   ~~`v5 "…"`), and qualified ref (`v4.X` → `v5.X`) rewritten repo-wide —~~
+   ~~**zero** `cmdguard/v4` references remain in any `.go` file; root module~~
+   ~~path → `github.com/larsartmann/cmdguard/v5`; all 7 sub-module `go.mod` files~~
+   ~~moved to `/v5` requires (v5-major pseudo-versions — Go rejects a v4~~
+   ~~pseudo-version under a /v5 path, caught and fixed); `lint` on the branch~~
+   ~~uses dev-shape (unversioned replace) until its v5-era release; CI~~
+   ~~`submodule-smoke.yml` refs → v5. Root-module test suite: **0 failures**~~
+   ~~(after regenerating `docs/ERROR_REFERENCE.md` — the only drift was the~~
+   ~~package name inside the generated comments). All 7 sub-modules build +~~
+   ~~test green (glamour, prompts, spinner, telemetry, flightrecorder, schema;~~
+   ~~lint pending — see b2).~~
+8. ~~**All five `TODO(v5)` markers executed (B1.7–B1.9), 0 markers remain:**~~ done — "all five shipped in v5.0.0 (CHANGELOG [5.0.0] renames + ROADMAP breaking-changes table struck done; the TODO(v5) godox exclusion is gone from .golangci.yml)"
+   ~~- `CommandInfo` → `CommandMetadata` (repo-wide incl. flightrecorder,~~
+     ~~spinner).~~
+   ~~- `TypeHandler` family → `TypeCodec`: type, `TypeCodecFunc`,~~
+     ~~`RegisterTypeCodec` (package-level + FlagRegistry method),~~
+     ~~`PluginRegistrar.TypeCodec` method, files renamed~~
+     ~~`type_codec*.go`, tests `TestTypeCodec_*`, error-hint strings updated.~~
+   ~~- `SetConfig` **removed** (unsafe post-construction mutation) + its test~~
+     ~~deleted.~~
+   ~~- `RegisterInScope` → **generic `RegisterInScope[T]`** (one typed~~
+     ~~provider per call, stored under T's key — the any-key collision class~~
+     ~~is gone; nil-parent + nil-provider errors preserved; test rewritten and~~
+     ~~proves typed resolution via `do.Invoke[string]`).~~
+   ~~- `HuhRunner` → `HuhPrompter` (prompts sub-module impl; core~~
+     ~~`PromptRunner` interface untouched — stays huh-agnostic).~~
 
 ---
 
