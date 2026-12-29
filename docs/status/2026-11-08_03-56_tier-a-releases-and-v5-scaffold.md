@@ -278,7 +278,7 @@ edits uncommitted, 2 known red tests (both understood, fixes queued — see b).
     ~~D22 GH release pages v4.0.0/v4.0.1; D23 lint dot/blank-import fixtures.~~
 47. ~~Tier D bundles: website ports ×8 (TUTORIAL first), marketing/infra~~ done — "first slices landed: the website relaunched 2026-11-11 with 14 guides ported + 6 new pages, SECURITY.md carries the v5.x supported row, and the stale-ref guard shipped as scripts/check-guide-sync.sh (15b04be, now a leg of scripts/check-docs-api.py); remaining site polish lives in the TODO_LIST Website Follow-ups rows (W2-W13)"
     ~~(SECURITY.md first, 5 min), doc/CI guards (stale-ref guard first).~~
-48. L6 (only after an Analyzer-bridge spike — do not half-ship). **→ TODO_LIST L6 — the Analyzer-bridge spike gating lives there**
+48. L6 (only after an Analyzer-bridge spike — do not half-ship). **→ routed to TODO_LIST Lint Sub-Module section, the "golangci-lint module-plugin distribution layer" row**
 
 <!-- fresh:skip — pull-based by design; stays in ROADMAP until the Analyzer-bridge spike is scheduled. -->
 
