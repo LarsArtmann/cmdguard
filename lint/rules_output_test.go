@@ -727,3 +727,91 @@ import (
 
 	v5 "github.com/larsartmann/cmdguard/v5/pkg/cmdguard/v5"
 )
+
+func TestBuild(t *testing.T) {
+	cli, err := v5.NewCLI("app", "App", Config{}, v5.WithCLIVersion("1.0.0"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	cmd, err := v5.NewCommand("run", v5.NoFlags{},
+		func(ctx context.Context, cfg *Config, _ v5.NoFlags) error {
+			return json.MarshalWrite(nil, cfg)
+		},
+		v5.WithShort("Run"),
+	)
+	_, _ = cli, cmd, err
+}
+`,
+			},
+		},
+		{
+			name: "methods and struct-field writers are untraced",
+			files: map[string]string{
+				"main.go": `package main
+
+import (
+	"bytes"
+	"context"
+
+	v5 "github.com/larsartmann/cmdguard/v5/pkg/cmdguard/v5"
+)
+
+type Config struct{}
+
+type renderer struct {
+	buf bytes.Buffer
+}
+
+func (r *renderer) write(s string) {
+	r.buf.WriteString(s)
+}
+
+func build() error {
+	cli, err := v5.NewCLI("app", "App", Config{}, v5.WithCLIVersion("1.0.0"))
+	if err != nil {
+		return err
+	}
+
+	cmd, err := v5.NewCommand("run", v5.NoFlags{},
+		func(ctx context.Context, cfg *Config, _ v5.NoFlags) error {
+			r := &renderer{}
+			r.write("method writes are untraced")
+			return nil
+		},
+		v5.WithShort("Run"),
+	)
+	_, _ = cli, cmd, err
+
+	return nil
+}
+`,
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			findings := detectOn(t, tt.files)
+
+			if hasRuleInFile(findings, RuleHandRolledOutput, anyFileOf(tt.files)) {
+				t.Fatalf("unexpected %s: %v", RuleHandRolledOutput, summarize(findings))
+			}
+
+			if hasRuleInFile(findings, RuleOutputBatteryNotAdopted, anyFileOf(tt.files)) {
+				t.Fatalf("unexpected %s: %v", RuleOutputBatteryNotAdopted, summarize(findings))
+			}
+		})
+	}
+}
+
+// anyFileOf returns one file name from the fixture map.
+func anyFileOf(files map[string]string) string {
+	for name := range files {
+		return name
+	}
+
+	return ""
+}
