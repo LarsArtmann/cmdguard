@@ -19,7 +19,7 @@ How
      ``options``  bare option calls -> trailing arguments of a real
                   ``v5.NewCLI[AppConfig](...)`` call, or of a
                   ``v5.NewCommand[AppConfig](...)`` call with ``v5.NoFlags{}``
-     ``expr``     a lone non-statement expression -> ``var _ = <expr>``
+     ``expr``     a lone expression that is no statement -> ``var _ = <expr>``
 2. Each fragment becomes one tiny ``package frag`` in the doc-sample module
    that ``compile_samples`` prepares (replace directives point at this repo).
    Fragments never share a package: ``AppConfig`` and ``func main`` recur
@@ -53,6 +53,7 @@ import subprocess  # nosec B404
 
 UNCLASSIFIED = "unclassified"
 Line = tuple[str, int | None]  # (generated Go line, doc line or None)
+Diagnostic = tuple[int, str]  # (generated line, compiler message)
 
 SKIP_MARKER = re.compile(r"^\s*//\s*skip-validate\b", re.MULTILINE)
 
@@ -110,7 +111,7 @@ HELPER_FUNCS = (
 )
 
 # Bindings snippets legitimately borrow from their page. Keyed by the name a
-# fragment references; emitted only when referenced (directly, or through
+# fragment references; emitted only when referenced (directly or through
 # DEPENDS) and never when the fragment declares the name itself. Keep this
 # small: a new entry wants a second page using the name.
 PRELUDE: dict[str, str] = {
@@ -120,9 +121,7 @@ PRELUDE: dict[str, str] = {
     "Database": "type Database struct{ dsn string }",
     "WorkerPool": "type WorkerPool struct{}",
     "ReportStore": "type ReportStore struct{}",
-    "dbStub": (
-        "type dbStub struct{}\n\nfunc (*dbStub) Ping(context.Context) error { return nil }"
-    ),
+    "dbStub": "type dbStub struct{}\n\nfunc (*dbStub) Ping(context.Context) error { return nil }",
     "DatabasePlugin": (
         "type DatabasePlugin struct{}\n\n"
         'func (DatabasePlugin) Name() string { return "database" }\n\n'
@@ -156,9 +155,7 @@ DEPENDS: dict[str, tuple[str, ...]] = {
 
 HANDLER_NAME = re.compile(r"\b([a-z]\w*Handler)\b")
 COMMAND_NAME = re.compile(r"\b([a-z]\w*Cmd)\b")
-OPTION_HEAD = re.compile(
-    r"^(?:[A-Za-z_]\w*\.)*(?:With|Without)[A-Z]\w*(?:\[[^\]]*\])?\s*\("
-)
+OPTION_HEAD = re.compile(r"^(?:[A-Za-z_]\w*\.)*(?:With|Without)[A-Z]\w*(?:\[[^\]]*\])?\s*\(")
 IMPORT_KEYWORD = re.compile(r"^import\b")
 DECL_HEAD = re.compile(r"^(type|var|const|func)\b\s*(.*)$")
 # Left-hand side of a short declaration whose first token is a plain name.
@@ -176,7 +173,6 @@ KEYWORDS = frozenset(
 )
 DIAGNOSTIC = re.compile(r"^frag/(\d{4})(?:-([a-z]+))?/main\.go:(\d+):\d+: (.*)$")
 NOT_USED = re.compile(r"\bis not used$")
-SHAPES = ("stmt", "mixed", "decl", "import", "options", "expr")
 
 
 @dataclasses.dataclass
@@ -210,6 +206,7 @@ class Fragment:
     harness_imports: list[str] = dataclasses.field(default_factory=list)
     own_imports: list[Line] = dataclasses.field(default_factory=list)
     variants: dict[str, Variant] = dataclasses.field(default_factory=dict)
+    dirs: dict[str, str] = dataclasses.field(default_factory=dict)  # package dir -> variant
 
     def body(self) -> list[Item]:
         return [item for item in self.items if item.kind != "import"]
@@ -251,14 +248,13 @@ def blank_literals(code: str) -> str:
     return "".join(out)
 
 
-def split_items(lines: list[str], blank: str) -> list[Item]:
+def split_items(lines: list[str], blank: list[str]) -> list[Item]:
     """Split a fence into top-level items at bracket depth zero."""
     items: list[Item] = []
-    blank_lines = blank.split("\n")
     depth = 0
     start: int | None = None
     pending: int | None = None  # comment lines that introduce the next item
-    for index, text in enumerate(blank_lines):
+    for index, text in enumerate(blank):
         stripped = text.strip()
         if start is None:
             if not stripped:
@@ -274,19 +270,19 @@ def split_items(lines: list[str], blank: str) -> list[Item]:
                 depth -= 1
         if depth <= 0 and not CONTINUATION.search(stripped):
             last = index
-            while last > start and not blank_lines[last].strip():
+            while last > start and not blank[last].strip():
                 last -= 1
-            items.append(classify(lines, blank_lines, start, last))
+            items.append(classify(lines, blank, start, last))
             start = None
             depth = 0
     if start is not None:
-        items.append(classify(lines, blank_lines, start, len(lines) - 1))
+        items.append(classify(lines, blank, start, len(lines) - 1))
     return items
 
 
 def classify(lines: list[str], blank: list[str], start: int, end: int) -> Item:
     first = start
-    while not blank[first].strip():
+    while first < end and not blank[first].strip():
         first += 1
     head = blank[first].strip()
     kind = "stmt"
@@ -374,7 +370,7 @@ def plan_fragment(path: str, line: int, code: str, index: int) -> Fragment:
     blank = blank_literals(code)
     lines = code.rstrip("\n").split("\n")
     blank_lines = blank.rstrip("\n").split("\n")
-    items = split_items(lines, blank)
+    items = split_items(lines, blank_lines)
     kinds = {item.kind for item in items}
     body = [item for item in items if item.kind != "import"]
 
@@ -404,59 +400,6 @@ def _referenced(fragment: Fragment, name: str) -> bool:
     return re.search(r"\b" + re.escape(name) + r"\b", fragment.blank) is not None
 
 
-def _collect_prelude(fragment: Fragment, lines: list[str]) -> None:
-    """Derive the harness declarations and imports from what the fence references."""
-    declared = _top_level_names(fragment.items, lines)
-    picked: list[str] = []
-
-    def take(name: str) -> None:
-        if name in declared or name in picked:
-            return
-        picked.append(name)
-        for dep in DEPENDS.get(name, ()):
-            take(dep)
-
-    for name in PRELUDE:
-        if _referenced(fragment, name):
-            take(name)
-
-    # xHandler: the handler signature the call next to it implies.
-    flags: set[str] = set()
-    for name in _free_names(fragment, HANDLER_NAME, declared):
-        match = re.search(r"([\w.]+)\{\s*\},\s*" + re.escape(name) + r"\b", fragment.blank)
-        flag = match.group(1).split(".")[-1] if match else "NoFlags"
-        flags.add(flag)
-        take("AppConfig")
-        picked.append(
-            f"var {name} = func(context.Context, *AppConfig, {flag}) error {{ return nil }}"
-        )
-    # xCmd: a command with no flags of its own.
-    for name in _free_names(fragment, COMMAND_NAME, declared):
-        take("AppConfig")
-        picked.append(
-            f'var {name}, _ = v5.NewCommand[AppConfig]("{name[:-3]}", v5.NoFlags{{}}, nil)'
-        )
-    for flag in sorted(flags):
-        if flag != "NoFlags" and flag not in declared and flag not in PRELUDE:
-            picked.append(f"type {flag} struct{{}}")
-    for dep in DEPENDS:
-        pass
-    fragment.prelude = [PRELUDE[name] for name in picked if name in PRELUDE] + [
-        text for text in picked if text not in PRELUDE
-    ]
-
-    harness_text = "\n".join(fragment.prelude)
-    needed = {alias for alias, _ in PACKAGE_REF.findall(fragment.blank)}
-    needed |= {alias for alias, _ in PACKAGE_REF.findall(harness_text)}
-    needed |= {"context", "v5"} if fragment.prelude else set()
-    for alias in sorted(needed - _shown_imports(fragment, lines)):
-        path = IMPORTS[alias]
-        if alias == path or path.rsplit("/", 1)[-1] == alias:
-            fragment.harness_imports.append(f'import "{path}"')
-        else:
-            fragment.harness_imports.append(f'import {alias} "{path}"')
-
-
 def _free_names(fragment: Fragment, pattern: re.Pattern[str], declared: set[str]) -> list[str]:
     return sorted(
         {
@@ -465,6 +408,54 @@ def _free_names(fragment: Fragment, pattern: re.Pattern[str], declared: set[str]
             if match.group(1) not in declared and match.group(1) not in PRELUDE
         }
     )
+
+
+def _collect_prelude(fragment: Fragment, lines: list[str]) -> None:
+    """Derive the harness declarations and imports from what the fence references."""
+    declared = _top_level_names(fragment.items, lines)
+    names: list[str] = []
+    extra: list[str] = []
+
+    def take(name: str) -> None:
+        if name in declared or name in names:
+            return
+        names.append(name)
+        for dep in DEPENDS.get(name, ()):
+            take(dep)
+
+    for name in PRELUDE:
+        if _referenced(fragment, name):
+            take(name)
+
+    # xHandler: the handler signature implied by the flags struct next to it.
+    flags: set[str] = set()
+    for name in _free_names(fragment, HANDLER_NAME, declared):
+        match = re.search(r"([\w.]+)\{\s*\},\s*" + re.escape(name) + r"\b", fragment.blank)
+        flag = match.group(1).split(".")[-1] if match else "NoFlags"
+        flags.add(flag)
+        take("AppConfig")
+        flag_type = "v5.NoFlags" if flag == "NoFlags" else flag
+        extra.append(
+            f"var {name} = func(context.Context, *AppConfig, {flag_type}) error {{ return nil }}"
+        )
+    # xCmd: a command with no flags of its own.
+    for name in _free_names(fragment, COMMAND_NAME, declared):
+        take("AppConfig")
+        extra.append(f'var {name}, _ = v5.NewCommand[AppConfig]("{name[:-3]}", v5.NoFlags{{}}, nil)')
+    for flag in sorted(flags):
+        if flag != "NoFlags" and flag not in declared and flag not in PRELUDE:
+            extra.append(f"type {flag} struct{{}}")
+    fragment.prelude = [PRELUDE[name] for name in names] + extra
+
+    harness_text = "\n".join(fragment.prelude)
+    needed = {alias for alias, _ in PACKAGE_REF.findall(fragment.blank)}
+    needed |= {alias for alias, _ in PACKAGE_REF.findall(harness_text)}
+    for alias in sorted(needed - _shown_imports(fragment, lines)):
+        path = IMPORTS[alias]
+        if alias == path or path.rsplit("/", 1)[-1] == alias:
+            fragment.harness_imports.append(f'import "{path}"')
+        else:
+            fragment.harness_imports.append(f'import {alias} "{path}"')
 
 
 def _shown_imports(fragment: Fragment, lines: list[str]) -> set[str]:
@@ -478,14 +469,14 @@ def _shown_imports(fragment: Fragment, lines: list[str]) -> set[str]:
 
 
 def _render(fragment: Fragment, lines: list[str]) -> None:
-    """Write the fragment's own imports and build every wrapper variant."""
+    """Collect the fragment's own imports and build every wrapper variant."""
     doc = fragment.line + 1
     for item in fragment.items:
         if item.kind != "import":
             continue
         for offset, text in enumerate(lines[item.start : item.end + 1], start=item.start):
             if fragment.shape == "import" and '"' in text:
-                text = BLANK_IMPORT.sub(r'\1_ \2', text)
+                text = BLANK_IMPORT.sub(r"\1_ \2", text)
             fragment.own_imports.append((text, doc + offset))
 
     header: list[Line] = [("package frag", None), ("", None)]
@@ -498,10 +489,8 @@ def _render(fragment: Fragment, lines: list[str]) -> None:
     header += fragment.own_imports + [("", None)]
 
     def mapped(item: Item, indent: str = "\t") -> list[Line]:
-        return [
-            (indent + text, doc + offset)
-            for offset, text in enumerate(lines[item.start : item.end + 1], start=item.start)
-        ]
+        chunk = lines[item.start : item.end + 1]
+        return [(indent + text, doc + offset) for offset, text in enumerate(chunk, start=item.start)]
 
     body = fragment.body()
     decls: list[Line] = []
@@ -531,21 +520,25 @@ def _render(fragment: Fragment, lines: list[str]) -> None:
         fragment.variants["stmt"] = Variant(header + tail + [("\treturn nil", None), ("}", None)])
 
 
-def _add_expr_variant(fragment: Fragment) -> bool:
+def _can_wrap_expr(fragment: Fragment) -> bool:
+    return (
+        fragment.shape == "stmt"
+        and len(fragment.body()) == 1
+        and "expr" not in fragment.variants
+    )
+
+
+def _add_expr_variant(fragment: Fragment) -> None:
     """Re-wrap a lone statement as ``var _ = <expr>`` when Go rejects it as a statement."""
-    body = fragment.body()
-    if fragment.shape != "stmt" or len(body) != 1 or "expr" in fragment.variants:
-        return False
-    lines = fragment.code.rstrip("\n").split("\n")
     stmt = fragment.variants["stmt"].lines
-    head = stmt.index(("func frag() any {", None))
-    item = body[0]
+    head = next(i for i, (text, _) in enumerate(stmt) if text.startswith("func frag()"))
+    item = fragment.body()[0]
+    chunk = fragment.code.rstrip("\n").split("\n")[item.start : item.end + 1]
     tail: list[Line] = [("var _ = (", None)] + [
         (text, fragment.line + 1 + offset)
-        for offset, text in enumerate(lines[item.start : item.end + 1], start=item.start)
+        for offset, text in enumerate(chunk, start=item.start)
     ]
     fragment.variants["expr"] = Variant(stmt[:head] + tail + [(")", None)])
-    return True
 
 
 def _write(fragment: Fragment, work: str) -> dict[str, str]:
@@ -573,27 +566,28 @@ def _run(args: list[str], cwd: str, env: dict[str, str]) -> str:
             timeout=900,
         )
     except subprocess.TimeoutExpired:
-        return f"{args[0]} timed out after 900s"
+        return f"{args[0]}: timed out after 900s"
     return run.stdout + run.stderr
 
 
-def _diagnostics(output: str) -> tuple[dict[str, list[tuple[int, str]]], list[str]]:
+def _diagnostics(output: str) -> tuple[dict[str, list[Diagnostic]], list[str]]:
     """Map ``<dir>/main.go:line:col: msg`` lines to their package directory."""
-    errors: dict[str, list[tuple[int, str]]] = {}
+    errors: dict[str, list[Diagnostic]] = {}
     rest: list[str] = []
     last: str | None = None
     for raw in output.splitlines():
-        match = DIAGNOSTIC.match(raw[5:] if raw.startswith("vet: ") else raw)
+        text = raw[5:] if raw.startswith("vet: ") else raw
+        match = DIAGNOSTIC.match(text)
         if match:
             index, variant, number, message = match.groups()
             name = f"frag/{index}" + (f"-{variant}" if variant else "")
             errors.setdefault(name, []).append((int(number), message))
             last = name
-        elif raw.startswith("# ") or raw.startswith("vet: ") or not raw.strip():
+        elif raw.startswith("# ") or not raw.strip():
             continue
         elif last and raw.startswith("\t"):
-            line, message = errors[last][-1]
-            errors[last][-1] = (line, f"{message} {raw.strip()}")
+            number, message = errors[last][-1]
+            errors[last][-1] = (number, f"{message} {raw.strip()}")
         else:
             rest.append(raw)
     return errors, rest
@@ -607,22 +601,31 @@ def _doc_line(rendered: Variant, number: int) -> int | None:
     return None
 
 
-def _report(fragment: Fragment, errors: dict[str, list[tuple[int, str]]], fail, rel) -> None:
-    what = "does not parse inside its wrapper" if fragment.shape == UNCLASSIFIED else "does not type-check"
-    lines = []
+def _report(
+    fragment: Fragment,
+    errors: dict[str, list[Diagnostic]],
+    verdict: str,
+    fail,
+    rel,
+) -> None:
+    what = "does not parse inside its wrapper" if verdict == UNCLASSIFIED else "does not type-check"
+    hint = "; add // skip-validate inside the fence if that is intended" if verdict == UNCLASSIFIED else ""
+    lines: list[str] = []
     for variant in sorted(errors, key=lambda name: (len(errors[name]), name)):
+        if len(fragment.variants) > 1:
+            lines.append(f"    wrapped as {variant}:")
         rendered = fragment.variants.get(variant)
         for number, message in errors[variant]:
             where = _doc_line(rendered, number) if rendered else fragment.line
             lines.append(f"    {rel(fragment.path)}:{where}: {message}")
     fail(
-        f"{rel(fragment.path)}:{fragment.line} Go fragment ({fragment.shape}) {what}:\n"
+        f"{rel(fragment.path)}:{fragment.line} Go fragment ({fragment.shape}) {what}{hint}:\n"
         + "\n".join(lines)
     )
 
 
 def _check_group(
-    group: list[Fragment], work: str, go_bin: str, gofmt: str, env: dict[str, str], fail, rel
+    group: list[Fragment], work: str, go_bin: str, gofmt: str | None, env: dict[str, str], fail, rel
 ) -> list[tuple[Fragment, str]]:
     """Type-check all fragments of one shape; returns (fragment, verdict) pairs."""
     verdicts: list[tuple[Fragment, str]] = []
@@ -630,36 +633,87 @@ def _check_group(
     for _round in range(3):
         if not todo:
             break
-        written: dict[str, tuple[Fragment, str]] = {}
+        names: list[str] = []
         for fragment in todo:
-            for name, variant in _write(fragment, work).items():
-                written[name] = (fragment, variant)
-        names = sorted(written)
+            fragment.dirs = _write(fragment, work)
+            names += list(fragment.dirs)
+        names.sort()
 
-        parse_errors, rest = _diagnostics(_run([gofmt, "-e", *[f"{n}/main.go" for n in names]], work, env))
+        parse_errors: dict[str, list[Diagnostic]] = {}
+        if gofmt:
+            files = [f"{name}/main.go" for name in names]
+            parse_errors, rest = _diagnostics(_run([gofmt, "-e", *files], work, env))
+            if rest:
+                fail("gofmt on the generated fragment files failed:\n" + "\n".join(rest))
+                return verdicts + [(fragment, fragment.shape) for fragment in todo]
+
+        parseable = [name for name in names if name not in parse_errors]
+        vet_errors: dict[str, list[Diagnostic]] = {}
+        if parseable:
+            output = _run([go_bin, "vet", *[f"./{name}" for name in parseable]], work, env)
+            vet_errors, rest = _diagnostics(output)
+            if rest:
+                fail(f"go vet on {len(parseable)} doc fragments failed:\n" + "\n".join(rest))
+                return verdicts + [(fragment, fragment.shape) for fragment in todo]
+
+        retry: list[Fragment] = []
         for fragment in todo:
             found = {
-                variant: parse_errors.get(name, [])
-                for name, (owner, variant) in written.items()
-                if owner is fragment
+                variant: parse_errors.get(name, []) or vet_errors.get(name, [])
+                for name, variant in fragment.dirs.items()
             }
-            if any(not errors for errors in found.values()) or _add_expr_variant(fragment):
-                continue
-            _report(fragment, found, fail, rel)
-            verdicts.append((fragment, UNCLASSIFIED))
-        todo = [
-            fragment
-            for fragment in todo
-            if all(
-                parse_errors.get(name)
-                for name, (owner, _variant) in written.items()
-                if owner is fragment
-            )
-            and "expr" not in fragment.variants
-        ] if False else [
-            fragment
-            for fragment in todo
-            if fragment not in {v for v, _ in verdicts} and len(fragment.variants) > 1
-        ] + []
-        ...
+            if any(not errors for errors in found.values()):
+                clean = [variant for variant, errors in found.items() if not errors]
+                verdict = "expr" if "expr" in clean and "stmt" not in clean else fragment.shape
+                verdicts.append((fragment, verdict))
+            elif not any(name in parse_errors for name in fragment.dirs) and _can_wrap_expr(fragment) and all(
+                NOT_USED.search(message) for errors in found.values() for _, message in errors
+            ):
+                _add_expr_variant(fragment)
+                retry.append(fragment)
+            else:
+                verdict = UNCLASSIFIED if all(fragment.dirs) and all(
+                    name in parse_errors for name in fragment.dirs
+                ) else fragment.shape
+                _report(fragment, found, verdict, fail, rel)
+                verdicts.append((fragment, verdict))
+        todo = retry
     return verdicts
+
+
+def check_fragments(
+    blocks: list[tuple[str, int, str]],
+    *,
+    work: str,
+    go_bin: str,
+    env: dict[str, str],
+    fail,
+    rel,
+) -> dict[str, int]:
+    """Type-check every non-program ``go`` fence; returns verdict -> count."""
+    counts: dict[str, int] = {}
+    planned: list[Fragment] = []
+    gofmt = shutil.which("gofmt") or os.path.join(os.path.dirname(go_bin), "gofmt")
+    if not os.path.exists(gofmt):
+        gofmt = None
+    for index, (path, line, code) in enumerate(blocks):
+        if SKIP_MARKER.search(code):
+            counts["skip-validate"] = counts.get("skip-validate", 0) + 1
+            print(f"skip-validate: {rel(path)}:{line} (fragment not type-checked)")
+            continue
+        fragment = plan_fragment(path, line, code, index)
+        if fragment.shape == UNCLASSIFIED:
+            counts[UNCLASSIFIED] = counts.get(UNCLASSIFIED, 0) + 1
+            fail(
+                f"{rel(path)}:{line} Go fragment is unclassified: not an import block, "
+                "declaration, statement sequence, option list or expression; add "
+                "// skip-validate inside the fence if that is intended"
+            )
+            continue
+        planned.append(fragment)
+
+    for shape in sorted({fragment.shape for fragment in planned}):
+        group = [fragment for fragment in planned if fragment.shape == shape]
+        for _fragment, verdict in _check_group(group, work, go_bin, gofmt, env, fail, rel):
+            counts[verdict] = counts.get(verdict, 0) + 1
+    return counts
