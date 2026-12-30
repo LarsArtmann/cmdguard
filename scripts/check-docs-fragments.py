@@ -162,7 +162,7 @@ DECL_HEAD = re.compile(r"^(type|var|const|func)\b\s*(.*)$")
 SHORT_DECL = re.compile(r"^\s*((?:[A-Za-z_]\w*\s*,\s*)*[A-Za-z_]\w*)\s*:?=")
 VAR_DECL = re.compile(r"^\s*var\s+(\w+)")
 FIRST_WORD = re.compile(r"^\s*(\w+)")
-CONTINUATION = re.compile(r"[+\-*/%&|^,.=]|&&|\|\||<-$")
+CONTINUATION = re.compile(r"(?:[+\-*/%&|^,.=]|&&|\|\||<-)$")
 IMPORT_SPEC = re.compile(r'^\s*(?:(\w+|[._])\s+)?"([^"]+)"\s*$')
 IMPORT_LINE = re.compile(r"^import\s+(.*)$")
 BLANK_IMPORT = re.compile(r'^(\s*(?:import\s+)?)(?:(?:\w+|[._])\s+)?(")')
@@ -479,6 +479,24 @@ def _comma(mapping: list[Line]) -> list[Line]:
     return mapping
 
 
+def _expression(mapping: list[Line]) -> list[Line]:
+    """Turn the lines of a lone item into the right-hand side of ``var _ = ...``."""
+    first = 0
+    while first < len(mapping) - 1 and mapping[first][0].strip().startswith("//"):
+        first += 1
+    last = len(mapping) - 1
+    while last > first and not mapping[last][0].strip():
+        last -= 1
+    head = mapping[first][0].strip().rstrip(",;")
+    tail = mapping[last][0].rstrip().rstrip(",;")
+    return (
+        mapping[:first]
+        + [(f"var _ = {head}", mapping[first][1])]
+        + mapping[first + 1 : last]
+        + [(tail, mapping[last][1])]
+    )
+
+
 def _render(fragment: Fragment, lines: list[str]) -> None:
     """Collect the fragment's own imports and build every wrapper variant."""
     doc = fragment.line + 1
@@ -547,13 +565,13 @@ def _add_expr_variant(fragment: Fragment) -> None:
     head = next(i for i, (text, _) in enumerate(stmt) if text.startswith("func frag()"))
     item = fragment.body()[0]
     chunk = fragment.code.rstrip("\n").split("\n")[item.start : item.end + 1]
-    tail: list[Line] = _comma(
+    tail = _expression(
         [
             (text, fragment.line + 1 + offset)
             for offset, text in enumerate(chunk, start=item.start)
         ]
     )
-    fragment.variants["expr"] = Variant(stmt[:head] + [("var _ = (", None)] + tail + [(")", None)])
+    fragment.variants["expr"] = Variant(stmt[:head] + tail)
 
 
 def _write(fragment: Fragment, work: str) -> dict[str, str]:
@@ -670,7 +688,13 @@ def _check_group(
         parseable = [name for name in names if name not in parse_errors]
         vet_errors: dict[str, list[Diagnostic]] = {}
         if parseable:
-            output = _run([go_bin, "vet", *[f"./{name}" for name in parseable]], work, env)
+            # The wrapper appends ``return nil`` after the snippet, which the
+            # unreachable analyzer would flag whenever the snippet ends in a return.
+            output = _run(
+                [go_bin, "vet", "-unreachable=false", *[f"./{name}" for name in parseable]],
+                work,
+                env,
+            )
             vet_errors, rest = _diagnostics(output)
             if rest:
                 fail(f"go vet on {len(parseable)} doc fragments failed:\n" + "\n".join(rest))
