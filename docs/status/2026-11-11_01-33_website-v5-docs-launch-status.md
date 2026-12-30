@@ -97,43 +97,43 @@ Before this session: 14 of 16 doc pages used `v4.` (120 occurrences), the visibl
 
 **Deploy and operations**
 
-1. Write `website/scripts/deploy.sh`: frozen lockfile install, build, all gates, deploy, live smoke test.
-2. Add a GitHub Actions workflow for PR checks (build, astro check, html-validate, link check, docs gate).
-3. Add a deploy job on `master` using a Firebase service account secret.
-4. Record the current hosting release ID and drill `firebase hosting:rollback`.
+1. ~~Write `website/scripts/deploy.sh`: frozen lockfile install, build, all gates, deploy, live smoke test.~~ done — "done — publishing is gate-only now: the Website workflow builds, checks, deploys and smokes the live domain on master (deploy job), so no hand-run script was kept"
+2. ~~Add a GitHub Actions workflow for PR checks (build, astro check, html-validate, link check, docs gate).~~ done — "done at `eb3b7bc` — the Website workflow carries the PR suite: install, astro check, markdown lint, build, JSON-LD, html-validate, link and metadata check, docs truth gate"
+3. ~~Add a deploy job on `master` using a Firebase service account secret.~~ done — "done — the deploy job runs on master pushes via Workload Identity Federation (WIF_PROVIDER secret, cmdguard-website-deploy SA, no static key); first green deploy run 43086278951, hardened by the WIF batch"
+4. ~~Record the current hosting release ID and drill `firebase hosting:rollback`.~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: record the current hosting release ID and drill firebase hosting:rollback once".**
 5. Smoke-test script: assert 200 for `/`, all sidebar routes, `/sitemap-index.xml`, `/robots.txt`, `/404.html`. **→ TODO_LIST Website follow-ups — live-domain smoke-test script**
 6. ~~Confirm `cert` reaches `CERT_ACTIVE`; then remove the temporary-cert caveat from reports.~~ NOT-DO — external state, not verifiable from this repo (a Firebase Hosting domain record for cmdguard.lars.software showing cert CERT_ACTIVE with a non-TEMPORARY cert type would prove it; no doc or script here records the swap — scripts/check-website-smoke.py only asserts HTTPS 200, which a temporary cert also passes)
 7. ~~Run a full `terraform plan` on `~/projects/domains` and confirm the provider merge changed nothing else.~~ NOT-DO — external state, not verifiable from this repo (a terraform plan run in ~/projects/domains printing "No changes." after the provider merge would prove it; that repo state is recorded in no cmdguard doc)
-8. Add an uptime check (or a scheduled smoke test) for `cmdguard.lars.software`.
-9. Cache-bust verification: assert hashed `_astro/` assets are immutable and HTML is not cached.
+8. ~~Add an uptime check (or a scheduled smoke test) for `cmdguard.lars.software`.~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: schedule the smoke outside deploy moments (a cron trigger or an external uptime monitor), since today it only proves freshness at deploy time".**
+9. ~~Cache-bust verification: assert hashed `_astro/` assets are immutable and HTML is not cached.~~ done — "done — website/firebase.json sets Cache-Control public, max-age=31536000, immutable on the hashed assets and max-age=300, must-revalidate on HTML (headers block)"
 10. ~~Verify the legacy `/docs/:path*` redirect against a few old URLs.~~ done — scripts/check-website-smoke.py asserts two legacy /docs/ URLs answer 301 with the expected Location (live run 2026-12-08: 2 legacy redirects 301)
 
 **Docs correctness**
 
 11. Add a snippet type-check harness so fragments are compiled too. **→ TODO_LIST Website follow-ups — fragment-level type-check harness (complete programs already compile via check-docs-api.py)**
-12. Convert the most important fragments into full programs marked for compilation.
-13. Generate the error-reference page on the site from `sentinelFacts()`.
-14. Generate the flag-tag table and the option tables from source.
+12. ~~Convert the most important fragments into full programs marked for compilation.~~ done — "done — mooted by the harness: check-docs-fragments.py type-checks fragments in place (`d0d484a`), so converting pages to full programs is no longer the only path to type-checking"
+13. ~~Generate the error-reference page on the site from `sentinelFacts()`.~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: generate the site error-reference page from sentinelFacts() instead of linking GitHub (guides/error-handling.mdx:121)".**
+14. ~~Generate the flag-tag table and the option tables from source.~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: generate the flag-tag and option tables on the site from source constants (describe JSON and ConfigKeys exist today)".**
 15. Add a docs test that every internal link target has a title and description.
 16. ~~Add a test that every guide has a "Where to go next" section.~~ done — check-docs-api.py check #5 (wired via scripts/check-guide-sync.sh into CI + nix run .#check-all) fails any guide missing a '## Where to go next' section; all 20 guides comply, negative probe verified
-17. Verify the claim "62 sentinels" against `GenerateErrorReference()` in CI.
-18. Add a "docs build" check that fails on duplicate headings or empty pages.
-19. Audit every page for stale counts ("16 formats", "seven modules") against source constants.
-20. Add a v4 docs snapshot under `/v4/` or a separate site, with a banner.
+17. ~~Verify the claim "62 sentinels" against `GenerateErrorReference()` in CI.~~ done — "done at `e7d6499` — core/errors_reference_test.go guards the stated sentinel count against GenerateErrorReference() output, and core tests run in CI on every push"
+18. ~~Add a "docs build" check that fails on duplicate headings or empty pages.~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: extend the docs build gate to reject duplicate headings and empty pages (markdownlint covers heading order only)".**
+19. ~~Audit every page for stale counts ("16 formats", "seven modules") against source constants.~~ done — "done — spot-audit 2026-12-30: the surviving count claim (16 Output Formats, website/src/data/features.ts:36) matches the static 16-name format enum in core/output_format.go, and no seven-modules claim survives in website/src or README"
+20. ~~Add a v4 docs snapshot under `/v4/` or a separate site, with a banner.~~ **NOT-DO — "deliberate retirement, same ruling as c3 above: v4 stays retired behind the migration guide and the banner".**
 
 **Content and UX**
 
-21. Add "Who is this for?" and "When NOT to use cmdguard" to the landing page or quick start.
+21. ~~Add "Who is this for?" and "When NOT to use cmdguard" to the landing page or quick start.~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: add Who-is-this-for and When-NOT-to-use copy to the landing page or quick start".**
 22. Produce the HyperFrames demo video and embed it above the fold.
 23. ~~Add a "Show me the machine contract" live example with real `describe` output.~~ done — the machine-contract guide carries a REAL taskctl describe excerpt (86-test/14-command tree, verified bytes against live output 2026-11-20; website/guides/machine-contract.mdx) plus the MCP recipe
-24. Add a cookbook page: config + env + flags precedence in one runnable program.
-25. Add a "production checklist" page (version, doctor, signals, hints, lint).
-26. Add an FAQ (module path, v4 vs v5, Cobra compatibility, DI scope lifetime).
-27. Add a comparison page with dated, sourced claims instead of only the table.
+24. ~~Add a cookbook page: config + env + flags precedence in one runnable program.~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: cookbook page showing config, env and flags precedence in one runnable program".**
+25. ~~Add a "production checklist" page (version, doctor, signals, hints, lint).~~ done — "done at `872ace1` — guides/production-batteries.mdx is that checklist: strict validation, signals with graceful shutdown, strict config keys, hints, auto doctor and auto version, with lint as its own guide"
+26. ~~Add an FAQ (module path, v4 vs v5, Cobra compatibility, DI scope lifetime).~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: FAQ page covering module path, v4 vs v5, Cobra compatibility and DI scope lifetime".**
+27. ~~Add a comparison page with dated, sourced claims instead of only the table.~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: comparison page with dated, sourced claims (website/src/data/comparisons.ts carries undated notes today)".**
 28. Add per-page OG images (title + one-line summary).
 29. ~~Add a site version badge and a link to the migration guide in the header for v4 visitors.~~ done at `ba6a7a8` (website/src/components/RetirementBanner.astro: the v4 retirement notice above the fold links the v5 migration guide; the site documents v5 only)
-30. Add a "docs feedback" link per page (GitHub issue prefilled).
-31. Add a changelog feed (RSS or Atom) for releases.
+30. ~~Add a "docs feedback" link per page (GitHub issue prefilled).~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: per-page docs feedback link prefilled as a GitHub issue".**
+31. ~~Add a changelog feed (RSS or Atom) for releases.~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: RSS or Atom changelog feed for releases".**
 32. Add copy-to-clipboard verification for every code block (the hero now works).
 
 **SEO and discovery**
@@ -141,22 +141,22 @@ Before this session: 14 of 16 doc pages used `v4.` (120 occurrences), the visibl
 33. ~~Submit the sitemap to Google Search Console and Bing.~~ NOT-DO — external state, not verifiable from this repo (a Google Search Console or Bing Webmaster property with https://cmdguard.lars.software/sitemap-index.xml in submitted state would prove it; the repo only advertises the sitemap in website/public/robots.txt:4)
 34. Add `llms.txt` with links and a one-paragraph product summary. **→ TODO_LIST Website follow-ups — llms.txt**
 35. Validate JSON-LD (SoftwareApplication) with a structured-data test. **→ TODO_LIST Website follow-ups — JSON-LD SoftwareApplication validation test (markup exists at LandingLayout.astro:41)**
-36. Add canonical checks to the link gate (every page's canonical must be the live domain).
+36. ~~Add canonical checks to the link gate (every page's canonical must be the live domain).~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: canonical check in the link gate (check-website-links.py verifies targets and fragments but not canonical URLs)".**
 37. Add `hreflang`/locale only if a second language is planned; otherwise document English-only. **→ TODO_LIST Website follow-ups — hreflang/locale or English-only note**
 38. ~~Add a `humans.txt` or security.txt only if there is an actual reporting address.~~ done — "2026-12-10: done; https://cmdguard.lars.software/.well-known/security.txt answers 200 with Contact and Expires 2027-06-10 (live fetch; scripts/check-website-smoke.py green locally and in Website run 48628885658); the dropper was upload-artifact omitting dot paths (include-hidden-files false by default), fixed in 5597a6f with a pre-deploy guard, and website/firebase.json names its ignores explicitly; no humans.txt was added, the reporting address is the one case the item allowed"
-39. Check that 404 returns the custom page and a 404 status on the custom domain.
-40. Add external-link checking on a schedule (not per PR).
+39. ~~Check that 404 returns the custom page and a 404 status on the custom domain.~~ done — "done — check-website-smoke.py asserts a real 404 status for a path that must not exist (MUST_BE_404 probe), green in CI deploys and in the local re-run 2026-12-30"
+40. ~~Add external-link checking on a schedule (not per PR).~~ done — "done — links.yml is schedule-only (cron 04:17 UTC every Monday) with lychee over the living docs and the site, never per PR"
 
 **Quality gates**
 
-41. Wire `astro check` and html-validate into `nix run .#check-website`.
-42. Add `pnpm install --frozen-lockfile` to CI to prevent lockfile drift.
+41. ~~Wire `astro check` and html-validate into `nix run .#check-website`.~~ done — "done — wired into the Website workflow rather than the flake: Typecheck (astro check) and HTML Validation (html-validate) steps run per push and PR"
+42. ~~Add `pnpm install --frozen-lockfile` to CI to prevent lockfile drift.~~ done — "done — pnpm freezes the lockfile in CI by default and the Website build job installs from website/pnpm-lock.yaml with the pnpm cache keyed on it"
 43. Add a markdown/MDX linter (frontmatter required, heading order, code fence language). **→ TODO_LIST Website follow-ups — markdown/MDX linter**
-44. Add an accessibility gate (axe or pa11y) for the landing page and one guide.
+44. ~~Add an accessibility gate (axe or pa11y) for the landing page and one guide.~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: accessibility gate (axe or pa11y) over the landing page and one guide; the Lighthouse budgets cover LCP and CLS only".**
 45. Add a Lighthouse budget for LCP/CLS on the landing page.
-46. Add a test for the hero highlighter (keywords, strings, comments, HTML escaping).
-47. Add unit tests for `check-docs-api.py` and `check-website-links.py`.
-48. Add a visual regression snapshot once a headless browser is in the flake.
+46. ~~Add a test for the hero highlighter (keywords, strings, comments, HTML escaping).~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: unit test for the hero Go highlighter (keywords, strings, comments, HTML escaping); no website test files exist today".**
+47. ~~Add unit tests for `check-docs-api.py` and `check-website-links.py`.~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: unit tests for check-docs-api.py and check-website-links.py".**
+48. ~~Add a visual regression snapshot once a headless browser is in the flake.~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: visual regression snapshots (headless Chrome is already available via the Lighthouse CI step)".**
 49. ~~Add a "docs-only" path filter so PRs that touch only `website/**` run the website jobs.~~ done at `eb3b7bc` (.github/workflows/website.yml pull_request.paths: [website/**, .github/workflows/website.yml] — a PR touching only website/** triggers the Website workflow build/typecheck/validate job; in place since 2026-07-14, before this report)
 50. ~~Review and squash the auto-commit history around the website work before any public release.~~ NOT-DO — the "before any public release" window closed the same day: tag v5.1.0 (2026-11-11, repo is public) already contains the heuristic auto-commits (20636b9 and 9c7f05e are ancestors of the tag; master was fast-forwarded with "no rebase", docs/status/2026-11-11_09-14_v4-retirement-and-v5-master-merge-status.md:17-18), so a squash now means rewriting tagged public history — daemon history stays granular per project convention (docs/status/archived/2026-07-27_01-37_config-loading-consolidation-implementation-complete-with-gaps.md:109)
 
