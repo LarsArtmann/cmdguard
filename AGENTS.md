@@ -53,7 +53,7 @@ python3 scripts/check-website-links.py
 # Structured data of the built site (SoftwareApplication JSON-LD shape)
 python3 scripts/check-jsonld.py
 
-# Pre-tag gate: release readiness (clean tree, check-all, tests, lint, workflow smoke, website build + JSON-LD)
+# Pre-tag gate: release readiness (clean tree, check-all, tests, lint, workflow smoke incl. action pins, website build + JSON-LD + link/social-image check)
 scripts/pre-tag-check.sh
 
 # Live-site smoke: served pages respond and carry the expected content
@@ -198,6 +198,7 @@ Without this, `pnpm install` prints `[ERR_PNPM_IGNORED_BUILDS] Ignored build scr
 
 ### Website dot paths: security.txt and the deploy artifact
 
+- **Open Graph images (since 2026-12-30)** — `bash website/scripts/gen-og.sh` (ImageMagick `magick`; fonts Red Hat Display/Text, override with `OG_FONT_*`) renders one 1200x630 PNG per docs page from its frontmatter `title`/`description` into `website/public/og/<slug>.png`; re-runs are byte-identical (`png:exclude-chunks=date,time`, verified by checksum), long titles and summaries shrink or cut with an ellipsis, `og/home.png` is the hand-made landing card and is kept unless `OG_HOME=1`. Run it after adding a docs page or changing its title/description. Starlight's `routeMiddleware` (`website/src/routeData.ts`) and `OgImageMeta.astro` (landing page) emit `og:image`, `og:image:width/height/alt`, `twitter:image` through the shared `og-image.ts`; `scripts/check-website-links.py` asserts exactly one `og:image` per built page whose file exists in `dist` and is a 1200x630 PNG plus `twitter:card` = `summary_large_image` (it runs in `website.yml` and in the pre-tag gate). `.gitignore`'s `audit-log.*` pattern matches `og/guides/audit-log.png`, so the `!website/public/og/**` exception below it is load-bearing.
 - `website/public/.well-known/security.txt` is the security contact (RFC 9116). `scripts/check-website-smoke.py` asserts it live (200, a `Contact` field, an `Expires` at least 30 days ahead), so renew `Expires` before that window closes (it reads 2027-06-10 today).
 - **Two silent droppers sit between `public/` and the live URL (run 48597004481).** (1) `actions/upload-artifact` v7 defaults `include-hidden-files: false`: the build job uploaded 102 of 103 entries and the deploy went live without the file (`FAIL 404 /.well-known/security.txt`). The upload step now passes `include-hidden-files: true`, and the deploy step refuses to deploy when the file is missing after the artifact download. (2) `website/firebase.json` `hosting.ignore` names its exclusions (`**/.DS_Store`, `**/.git*`, `**/.git/**`, `**/node_modules/**`, `**/src/**`) instead of the Astro-default blanket `"**/.*"`. firebase-tools resolves that list with `glob` (`lib/listFiles.js`; glob 10.5.0 in both 15.22.4 and the CI pin 15.37.0), where `**/.*` matches only single-segment dot names: it never blocked `.well-known/`, and it never protected a dot directory either (`.git/HEAD` deploys under it). Verify a change to either file with the pinned tool rather than by reading the glob: `node -e 'console.log(require("<firebase-tools>/lib/listFiles.js").listFiles("website/dist", require("./website/firebase.json").hosting.ignore))'`.
 
