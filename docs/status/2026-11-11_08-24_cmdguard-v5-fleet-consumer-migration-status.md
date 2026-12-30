@@ -183,31 +183,31 @@ All 30 modules pass `go build ./...`:
 
 ## b) PARTIALLY DONE
 
-1. **Nix layer.** `flake.nix` now asks for v5 but `flake.lock` still pins the v4
-   revision in all 9 repos (crm, file-and-image-renamer, mr-sync, pma,
-   Standup-Killer, terraform-diagrams-aggregator, docs-organizer, go-cqrs-lite,
-   erraudit). Must run `nix flake lock --update-input cmdguard` and then
-   `nix build` to recompute `vendorHash`.
-2. **`vendorHash`.** Not recomputed anywhere. Several repos changed their
-   dependency graph, so their FOD hashes are now wrong until rebuilt.
-3. **`cv` commits.** `cv`'s 20 migration files are uncommitted; the auto-commit
-   daemon did not sweep that repo. Everything else was daemon-committed.
-4. **Doc semantics.** I replaced version strings, but only hand-audited the
-   statements I happened to see (exit codes, required enforcement, flag reset,
-   pin-guard). Other prose may still describe v4 behavior in docs that were not
-   on my keyword hits (e.g., ADRs intentionally untouched, but some living docs
-   could still be stale in wording).
-5. **Consumer lint/format beyond the new import lines.** `gofmt` checked on
-   edited files/packages only; `golangci-lint` was not run per consumer, and
-   `go vet ./...` was not run as a sweep.
-6. **Race testing.** Consumer suites ran without `-race` except where their own
-   CI config does it; no race sweep was done.
-7. **CHANGELOG entries.** None of the 25 repos gained an "Unreleased: cmdguard
-   v5" line.
-8. **`describe`/smoke script correctness.** My smoke script's `describe` check
-   had a `pipefail` + `grep -q` bug (SIGPIPE) that produced false
-   DESCRIBE-MISS lines, and it flagged non-cmdguard helper binaries. The CLIs
-   were verified manually, but the script is not CI-grade.
+1. ~~**Nix layer.** `flake.nix` now asks for v5 but `flake.lock` still pins the v4~~ done — "the Nix layer caught up after this report: all 9 flake.locks hold v5-era cmdguard revs today (56fd69b, 671c128, 3ba72ce, 518c68c, 8828d2f) and crm ran the full nix chain green on 2026-11-11 (crm GATES.md)"
+   ~~revision in all 9 repos (crm, file-and-image-renamer, mr-sync, pma,~~
+   ~~Standup-Killer, terraform-diagrams-aggregator, docs-organizer, go-cqrs-lite,~~
+   ~~erraudit). Must run `nix flake lock --update-input cmdguard` and then~~
+   ~~`nix build` to recompute `vendorHash`.~~
+2. ~~**`vendorHash`.** Not recomputed anywhere. Several repos changed their~~ done — "vendorHash is maintained by the crm pin ledger (GATES.md chases 11-20 through 12-08) and file-and-image-renamer pins the v5.1.0 tag in flake.nix"
+   ~~dependency graph, so their FOD hashes are now wrong until rebuilt.~~
+3. ~~**`cv` commits.** `cv`'s 20 migration files are uncommitted; the auto-commit~~ done — "cv origin/master carries the migration (FM7 SUPERSEDED, struck in section f; local fork preserved on local-fork-backup-20261111)"
+   ~~daemon did not sweep that repo. Everything else was daemon-committed.~~
+4. ~~**Doc semantics.** I replaced version strings, but only hand-audited the~~ done — "living docs were rebuilt battery-green the same day (docs/status/2026-11-11_14-57 report) and the retirement banner + migration guide shipped (A23/A42, 17:30 report)"
+   ~~statements I happened to see (exit codes, required enforcement, flag reset,~~
+   ~~pin-guard). Other prose may still describe v4 behavior in docs that were not~~
+   ~~on my keyword hits (e.g., ADRs intentionally untouched, but some living docs~~
+   ~~could still be stale in wording).~~
+5. ~~**Consumer lint/format beyond the new import lines.** `gofmt` checked on~~ done — "the fleet sweep ran 26/26: go vet OK and golangci-lint 0 issues (A09/FM8, 17:30 report)"
+   ~~edited files/packages only; `golangci-lint` was not run per consumer, and~~
+   ~~`go vet ./...` was not run as a sweep.~~
+6. ~~**Race testing.** Consumer suites ran without `-race` except where their own~~ **NOT-DO — "the consumer race sweep never landed: scripts/fleet-sweep.sh is vet + lint only and TODO_LIST CI2 still asks for a scheduled run; A01 covers the 8 own modules only".**
+   ~~CI config does it; no race sweep was done.~~
+7. ~~**CHANGELOG entries.** None of the 25 repos gained an "Unreleased: cmdguard~~ **NOT-DO — "the A47 consumer CHANGELOG batch never ran fleet-wide: only go-credentials-store, erraudit, InboxClean and graph-features-language carry the line (17:42 report verdict; owned by the consumer repos)".**
+   ~~v5" line.~~
+8. ~~**`describe`/smoke script correctness.** My smoke script's `describe` check~~ done — "superseded by the FM6 describe-contract harness (A21: AssertDescribeContract with committed goldens for taskctl and docs-generator; 17:30 report)"
+   ~~had a `pipefail` + `grep -q` bug (SIGPIPE) that produced false~~
+   ~~DESCRIBE-MISS lines, and it flagged non-cmdguard helper binaries. The CLIs~~
+   ~~were verified manually, but the script is not CI-grade.~~
 
 ---
 
