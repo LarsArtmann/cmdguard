@@ -12,71 +12,71 @@ flake check green, website build green.
 
 ## a) FULLY DONE (verified, evidence on disk)
 
-1. **v5.0.0 released end-to-end.** Tag `v5.0.0` + 6 coordinated sub-module
-   tags (flightrecorder/v0.2.0, glamour·spinner·prompts·telemetry/v0.3.0,
-   schema/v0.1.0) — all proxy-served, all with GitHub release pages. Scratch
-   consumer built from the published tag and verified: build, `describe`
-   contract, batteries ON (doctor present), strict default (missing
-   `WithShort` fails `Build`), `WithoutBatteries` opt-out (doctor absent).
-2. **lint/v0.3.0 released** (CG002 CurrentMajor=v5), dogfooded on the v5
-   tree (0 findings) and erraudit (12 findings) BEFORE tagging.
-3. **check-all END-TO-END green on the final tree** — build + race tests ×8
-   modules + lint 0 issues ×8 + samber ratchet + format + workspace-aware
-   tidy ×8. Coverage re-measured and pinned in AGENTS.md: 89.3% core /
-   97.6% flightrecorder / 93.9% taskctl; 468 core test functions.
-4. **docs-gates 5/5 PASS** — including fixing two reds I created mid-session
-   (audit-all harvest annotations on the two flip items; annotate spacing in
-   the plan file).
-5. **AGENTS.md v5 parity** (21 v4 refs → 5 legitimate historical ones) with
-   every status number re-measured, and **SKILL.md rewritten** with all
-   source-line anchors re-verified against the v5 tree (flags.go:102/118,
-   cli.go:278/290, cli_command.go:217, cli_accessors.go:108...).
-6. **CHANGELOG cut**: proper `[5.0.0]` section; the orphaned v4.x notes
-   parked under a labeled `[Backfill]` rather than misattributed.
-7. **BuildFlow migrated to cmdguard v5** — discovered mid-bump that
-   BuildFlow itself is a v4 consumer; codemod + coordinated sibling pins +
-   flake input pinned to `lint/v0.3.0` ref + vendorHash cycle. internal/cli,
-   gomod-checker, tools/providers suites green; `docs --check` no drift;
-   nix binary builds and runs. Committed locally (push owner-gated).
-8. **erraudit PR #15 + timesheets PR #3** — both mechanical migrations,
-   full test suites green on the branches; erraudit's one BDD failure
-   worktree-verified as pre-existing on master (not codemod damage).
-9. **Two new quality gates written AND wired into `check-all`**:
-   `check-guide-sync.sh` (docs/website/hero-code current-major consistency)
-   and `check-dep-tables.sh` (AGENTS.md dep tables derived from go.mod).
-   The sync guard caught a real QUICKSTART gap on its first run.
-10. **Codemod round-trip proof**: `docs/migration_v4_v5/roundtrip.sh` +
-    `_fixture` — a v4.2.1 consumer builds from the proxy, migrates, pins,
-    compiles, runs (batteries ON), lints CG002-clean. The script also
-    encodes the `v5 v4.2.1` version-pairing gotcha every real migration hit.
-11. **Correctness batch (R4)**: `WithStrictPositionalArgs()` /
-    `WithArgsPassthrough()` shipped with tests; Builder made
-    concurrency-safe (mutex) with race tests (same-name → duplicate
-    detection on concurrent queues; unique-name → all attach); sequential
-    `ExecuteWithArgs` × cancelled runs race-clean. All `-race` green, lint 0.
-12. **Hardening batch (R5)**: koanf empty/missing → `ErrConfigFileNotFound`
-    - empty `LoadedPath` contract named; `WithoutBatteries` describe tree
-      pinned reduced vs batteries-ON; doctor zero-services all-green shape;
-      flightrecorder error-snapshot survives Execute's context teardown
-      (real `.trace` asserted, `Stop()` awaited, singleton-clean).
-13. **Security (R7)**: `toolchain go1.27.3` pinned in root go.mod;
-    **govulncheck under 1.27.3 = ZERO vulnerabilities** (was 6 stdlib).
-14. **Truth pass (R8)**: P6/P10/P11 struck with shipped-where evidence; H9
-    closed with dot/blank-import fixtures that **found a real gap**
-    (dot-imported bare constructors untraced — pinned, filed as H9b);
-    2026-10-02 report annotated with its v5 resolution.
-15. **R9 + Tier D**: hero-code.ts de-v4'd + guarded; 11 missing sub-module
-    release pages created; SECURITY.md v5-supported table;
-    `docs/MIGRATION_RUNBOOK.md` (from 3 real migrations); QUICKSTART Builder
-    section; config-explain discoverability (README + website);
-    COMPARISON.md pass 1; samber-linter hw-5 inline suppressions with
-    reasons; HTFC verdicts recorded in go-composable-business-types;
-    sub-modules reset to the documented dev shape (GOWORK=off verified ×7);
-    website builds 22 pages; closing report written and everything pushed.
-16. **README/website de-v4**: stability note, measured coverage, batteries
-    rows marked default-ON with `Without*` opt-outs, `RegisterTypeCodec`,
-    compile-verified Builder example; website quick-start + installation
-    rewritten (they taught v4 with pointer-flag code that never compiled).
+1. ~~**v5.0.0 released end-to-end.** Tag `v5.0.0` + 6 coordinated sub-module~~ done at `56fd69b`
+   ~~tags (flightrecorder/v0.2.0, glamour·spinner·prompts·telemetry/v0.3.0,~~
+   ~~schema/v0.1.0) — all proxy-served, all with GitHub release pages. Scratch~~
+   ~~consumer built from the published tag and verified: build, `describe`~~
+   ~~contract, batteries ON (doctor present), strict default (missing~~
+   ~~`WithShort` fails `Build`), `WithoutBatteries` opt-out (doctor absent).~~
+2. ~~**lint/v0.3.0 released** (CG002 CurrentMajor=v5), dogfooded on the v5~~ done at `8828d2f`
+   ~~tree (0 findings) and erraudit (12 findings) BEFORE tagging.~~
+3. ~~**check-all END-TO-END green on the final tree** — build + race tests ×8~~ done — check-all END-TO-END green on the final tree per the 12:00 closing report; coverage pinned in AGENTS.md (89.3/97.6/93.9)
+   ~~modules + lint 0 issues ×8 + samber ratchet + format + workspace-aware~~
+   ~~tidy ×8. Coverage re-measured and pinned in AGENTS.md: 89.3% core /~~
+   ~~97.6% flightrecorder / 93.9% taskctl; 468 core test functions.~~
+4. ~~**docs-gates 5/5 PASS** — including fixing two reds I created mid-session~~ done — battery 5/5 PASS per the 12:00 closing report final gates; the two mid-session reds were harvest annotations fixed same session
+   ~~(audit-all harvest annotations on the two flip items; annotate spacing in~~
+   ~~the plan file).~~
+5. ~~**AGENTS.md v5 parity** (21 v4 refs → 5 legitimate historical ones) with~~ done — AGENTS parity landed at 56fd69b; SKILL rewrite at 0e424fd with source anchors re-verified
+   ~~every status number re-measured, and **SKILL.md rewritten** with all~~
+   ~~source-line anchors re-verified against the v5 tree (flags.go:102/118,~~
+   ~~cli.go:278/290, cli_command.go:217, cli_accessors.go:108...).~~
+6. ~~**CHANGELOG cut**: proper `[5.0.0]` section; the orphaned v4.x notes~~ done at `43106f0`
+   ~~parked under a labeled `[Backfill]` rather than misattributed.~~
+7. ~~**BuildFlow migrated to cmdguard v5** — discovered mid-bump that~~ done — BuildFlow v5 migration verified in the 12:00 report; pushes completed in the 2026-11-11 v4-retirement session; gate cleared 2026-12-08
+   ~~BuildFlow itself is a v4 consumer; codemod + coordinated sibling pins +~~
+   ~~flake input pinned to `lint/v0.3.0` ref + vendorHash cycle. internal/cli,~~
+   ~~gomod-checker, tools/providers suites green; `docs --check` no drift;~~
+   ~~nix binary builds and runs. Committed locally (push owner-gated).~~
+8. ~~**erraudit PR #15 + timesheets PR #3** — both mechanical migrations,~~ done — both PRs opened with evidence blocks (12:00 report); executed evidence posted 2026-11-11 (A05)
+   ~~full test suites green on the branches; erraudit's one BDD failure~~
+   ~~worktree-verified as pre-existing on master (not codemod damage).~~
+9. ~~**Two new quality gates written AND wired into `check-all`**:~~ done — check-guide-sync at 15b04be and check-dep-tables at fba9a1f; both wired into flake check-all and still green
+   ~~`check-guide-sync.sh` (docs/website/hero-code current-major consistency)~~
+   ~~and `check-dep-tables.sh` (AGENTS.md dep tables derived from go.mod).~~
+   ~~The sync guard caught a real QUICKSTART gap on its first run.~~
+10. ~~**Codemod round-trip proof**: `docs/migration_v4_v5/roundtrip.sh` +~~ done at `c13c484`
+    ~~`_fixture` — a v4.2.1 consumer builds from the proxy, migrates, pins,~~
+    ~~compiles, runs (batteries ON), lints CG002-clean. The script also~~
+    ~~encodes the `v5 v4.2.1` version-pairing gotcha every real migration hit.~~
+11. ~~**Correctness batch (R4)**: `WithStrictPositionalArgs()` /~~ done at `e3f80dd`
+    ~~`WithArgsPassthrough()` shipped with tests; Builder made~~
+    ~~concurrency-safe (mutex) with race tests (same-name → duplicate~~
+    ~~detection on concurrent queues; unique-name → all attach); sequential~~
+    ~~`ExecuteWithArgs` × cancelled runs race-clean. All `-race` green, lint 0.~~
+12. ~~**Hardening batch (R5)**: koanf empty/missing → `ErrConfigFileNotFound`~~ done — ErrConfigFileNotFound contract pinned in core tests (empty LoadedPath named); WithoutBatteries describe tree, doctor shape and flightrecorder snapshot per the 12:00 report
+    ~~- empty `LoadedPath` contract named; `WithoutBatteries` describe tree~~
+      ~~pinned reduced vs batteries-ON; doctor zero-services all-green shape;~~
+      ~~flightrecorder error-snapshot survives Execute's context teardown~~
+      ~~(real `.trace` asserted, `Stop()` awaited, singleton-clean).~~
+13. ~~**Security (R7)**: `toolchain go1.27.3` pinned in root go.mod;~~ done at `593f95e`
+    ~~**govulncheck under 1.27.3 = ZERO vulnerabilities** (was 6 stdlib).~~
+14. ~~**Truth pass (R8)**: P6/P10/P11 struck with shipped-where evidence; H9~~ done — H9 closed with dot/blank-import fixtures (lint/crossfile_imports_test.go); gap pinned as H9b; the stale 2026-10-02 report annotated
+    ~~closed with dot/blank-import fixtures that **found a real gap**~~
+    ~~(dot-imported bare constructors untraced — pinned, filed as H9b);~~
+    ~~2026-10-02 report annotated with its v5 resolution.~~
+15. ~~**R9 + Tier D**: hero-code.ts de-v4'd + guarded; 11 missing sub-module~~ done at `6e2bd5d`
+    ~~release pages created; SECURITY.md v5-supported table;~~
+    ~~`docs/MIGRATION_RUNBOOK.md` (from 3 real migrations); QUICKSTART Builder~~
+    ~~section; config-explain discoverability (README + website);~~
+    ~~COMPARISON.md pass 1; samber-linter hw-5 inline suppressions with~~
+    ~~reasons; HTFC verdicts recorded in go-composable-business-types;~~
+    ~~sub-modules reset to the documented dev shape (GOWORK=off verified ×7);~~
+    ~~website builds 22 pages; closing report written and everything pushed.~~
+16. ~~**README/website de-v4**: stability note, measured coverage, batteries~~ done — README stability note, coverage, batteries rows and the website quick-start and installation rewritten to v5 (12:00 report; same-day commits)
+    ~~rows marked default-ON with `Without*` opt-outs, `RegisterTypeCodec`,~~
+    ~~compile-verified Builder example; website quick-start + installation~~
+    ~~rewritten (they taught v4 with pointer-flag code that never compiled).~~
 
 ## b) PARTIALLY DONE
 
