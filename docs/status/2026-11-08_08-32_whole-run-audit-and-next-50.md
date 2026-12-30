@@ -92,7 +92,7 @@
 4. ~~**ROADMAP candidates never written down** — NewApp-on-Builder signature~~ done — both candidates written into ROADMAP Raw Ideas (ROADMAP.md:172 NewApp-on-Builder; ROADMAP.md:178 strict positional-args, shipped riding v5.1.0)
    ~~question; strict-args default for subcommands (the silent-positional-arg~~
    ~~footgun I hit myself). Said "ROADMAP candidate" twice, added nothing.~~
-5. ~~**L6 Analyzer-bridge spike** — untouched (explicitly do-not-half-ship).~~ **NOT-DO — deliberately unstarted (do-not-half-ship), still tracked in the living lint row.**
+5. ~~**L6 Analyzer-bridge spike** — untouched (explicitly do-not-half-ship).~~ **NOT-DO — deliberately unstarted (do-not-half-ship), still tracked in the living lint row.** **→ routed to TODO_LIST.md Lint Sub-Module (`lint/`) section, the "golangci-lint module-plugin distribution layer" row**
 6. ~~**S2 beyond the check** — toolchain is already 1.27.3; nothing to do, but~~ done — verified current: no incident-era pin comment remains in flake.nix (the go_1_27 wrap comment at flake.nix:40-44 is current); the nixpkgs bump deferral is recorded in the 2026-11-11_17-30 report A26
    ~~the nixpkgs pin comment in flake.nix still references the older incident~~
    ~~unchanged.~~
