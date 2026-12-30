@@ -64,7 +64,9 @@ config_value() {
 	local value
 	value="$(awk -v key="$1" '
 		function ltrim() { sub(/^[[:space:]]+/, "") }
-		!found && { ltrim(); index($0, key ":") == 1 } {
+		!found {
+			ltrim()
+			if (index($0, key ":") != 1) next
 			found = 1
 			rest = substr($0, length(key) + 2)
 			if (rest !~ /[^[:space:]]/) { getline; ltrim(); rest = $0 }
@@ -163,7 +165,7 @@ render_card() {
 			-annotate "+$MARGIN+$((340 + index * TEXT_LINE_HEIGHT))" "${LINES[index]}"
 		)
 	done
-	draw+=(--depth 8 -alpha off -define png:exclude-chunks=date,time "png:$1")
+	draw+=(-depth 8 -alpha off -define png:exclude-chunks=date,time "png:$1")
 	mkdir -p "$(dirname "$1")"
 	magick "${draw[@]}"
 }
@@ -171,8 +173,9 @@ render_card() {
 for tool in magick; do
 	command -v "$tool" >/dev/null || fail "$tool is not installed"
 done
+font_list="$(magick -list font)"
 for font in "$TITLE_FONT" "$TEXT_FONT" "$WORDMARK_FONT" "$MARK_FONT"; do
-	magick -list font | grep -qx "[[:space:]]*Font: $font" || fail "font $font is not installed"
+	grep -qx "[[:space:]]*Font: $font" <<<"$font_list" || fail "font $font is not installed"
 done
 [[ -d "$docs_dir" ]] || fail "$docs_dir does not exist"
 
