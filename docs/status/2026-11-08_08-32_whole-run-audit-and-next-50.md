@@ -12,43 +12,43 @@
 
 ## a) FULLY DONE (verified this session)
 
-1. **Scaffold reds closed** — ERROR_REFERENCE regenerated (v5/TypeCodec
-   drift), lint `walk_test` v5 expectations, `TestHuhPrompter_*` renames.
-2. **Default flips ON with opt-outs (B1.4–B1.6)** — strict validation,
-   signal handling + graceful DI shutdown, strict config keys, batteries
-   bundle; `Without*` × 6 + `WithBatteries()` restore, all pinned by
-   `cli_defaults_matrix_test.go`.
-3. **Two root-cause bugs fixed** — stale cobra subcommand ctx across
-   executions (`CLI.execCtx` + per-Execute flowCtx rebuild) and per-execution
-   DI shutdown (now signal-path-only). Both have contract tests; AGENTS.md
-   documents both gotchas.
-4. **Builder (B1.3/M12)** — `Builder[T]` + `Add`/`AddParent`/`Try`/`Check`/
-   `Build`; taskctl migrated (error ladder gone), same suite green.
-5. **B1.11 + C4** — dead `TODO(v5)` godox exclusion removed; all dead
-   `pkg/cmdguard/v2/*` exclusions removed; v4 lint-config paths → v5;
-   ireturn allow-list `TypeCodec`.
-6. **B2 codemod + migration guide** — `docs/migration_v4_v5/codemod.sh`
-   (paths, aliases, renames, manual-follow-up flags) +
-   `docs/MIGRATION_v4_v5.md`; **erraudit dry-run: full suite green against
-   local v5**; timesheets committed-HEAD cmd packages green.
-7. **Tier C complete** — C1 (via dry-runs), C2 (QUICKSTART + TUTORIAL → v5
-   with batteries/describe/hints/runtime-tag sections), C3 (koanf edge tests:
-   TOML datetimes, YAML anchors/merge, int-vs-float64, empty files — found
-   and FIXED the empty-JSON startup crash), C4, C5/C6 (verified covered by
-   construction), C7 (samber-linter baseline committed + check-all ratchet),
-   C8 (CLI dedupe + Scope delegation), C9 (drift tests run in CI), C10
-   (cancellation tests + `do.HealthcheckerWithContext` guard for CLI).
-8. **Tier D bounded slices** — D18 (README/doc.go healthcheck text), D19
-   (already real), D22 (GH release pages v4.0.0 + v4.0.1 created), D26
-   (nixpkgs go 1.27.3 — already satisfied), D33 (gopls verdict recorded),
-   D34 (git-town values recorded), D38 (svg fresh + examples/README loop),
-   D39 (00-11 HTML archived).
-9. **Docs purge ritual** — 43 struck rows removed from TODO_LIST, substance
-   preserved in CHANGELOG `[Unreleased] → Housekeeping`; 8 TODO_LIST rows
-   annotated with fresh evidence.
-10. **CG002 corpus re-verify (corrected run)** — erraudit 12×CG002,
-    timesheets 15×CG002 + 1×CG003 (known TP), gsl/bf clean, probe fires:
-    zero false positives with `CurrentMajor = "v5"`.
+1. ~~**Scaffold reds closed** — ERROR_REFERENCE regenerated (v5/TypeCodec~~ done — "landed at `56fd69b` and held: the generated reference is byte-pinned today by the sentinel-count tripwire (CHANGELOG [5.2.0])"
+   ~~drift), lint `walk_test` v5 expectations, `TestHuhPrompter_*` renames.~~
+2. ~~**Default flips ON with opt-outs (B1.4–B1.6)** — strict validation,~~ done — "landed at `56fd69b`; CHANGELOG [5.0.0] pins the flips and core/cli_defaults_matrix_test.go still pins the full matrix"
+   ~~signal handling + graceful DI shutdown, strict config keys, batteries~~
+   ~~bundle; `Without*` × 6 + `WithBatteries()` restore, all pinned by~~
+   ~~`cli_defaults_matrix_test.go`.~~
+3. ~~**Two root-cause bugs fixed** — stale cobra subcommand ctx across~~ done — "landed at `56fd69b`; CHANGELOG [5.0.0] carries both fixes (graceful-shutdown semantics, repeated-Execute invariants) and AGENTS.md Key Gotchas documents both today"
+   ~~executions (`CLI.execCtx` + per-Execute flowCtx rebuild) and per-execution~~
+   ~~DI shutdown (now signal-path-only). Both have contract tests; AGENTS.md~~
+   ~~documents both gotchas.~~
+4. ~~**Builder (B1.3/M12)** — `Builder[T]` + `Add`/`AddParent`/`Try`/`Check`/~~ done — "landed at `56fd69b` (CHANGELOG [5.0.0] Builder registration); examples/taskctl still builds on it"
+   ~~`Build`; taskctl migrated (error ladder gone), same suite green.~~
+5. ~~**B1.11 + C4** — dead `TODO(v5)` godox exclusion removed; all dead~~ done — "landed at `56fd69b`; the CHANGELOG [5.0.0] Fixed block records the exclusion cleanup and the lint CurrentMajor v5 flip"
+   ~~`pkg/cmdguard/v2/*` exclusions removed; v4 lint-config paths → v5;~~
+   ~~ireturn allow-list `TypeCodec`.~~
+6. ~~**B2 codemod + migration guide** — `docs/migration_v4_v5/codemod.sh`~~ done — "codemod plus guide live in docs/migration_v4_v5/ (CHANGELOG [5.0.0] Migration kit), hardened by the round-trip harness at `c13c484`"
+   ~~(paths, aliases, renames, manual-follow-up flags) +~~
+   ~~`docs/MIGRATION_v4_v5.md`; **erraudit dry-run: full suite green against~~
+   ~~local v5**; timesheets committed-HEAD cmd packages green.~~
+7. ~~**Tier C complete** — C1 (via dry-runs), C2 (QUICKSTART + TUTORIAL → v5~~ done — "each strand landed in v5.0.0 (CHANGELOG [5.0.0]: QUICKSTART/TUTORIAL teach v5, the empty-config startup crash is fixed, samber baseline ratchet) and the guide guard is mechanized at `15b04be`"
+   ~~with batteries/describe/hints/runtime-tag sections), C3 (koanf edge tests:~~
+   ~~TOML datetimes, YAML anchors/merge, int-vs-float64, empty files — found~~
+   ~~and FIXED the empty-JSON startup crash), C4, C5/C6 (verified covered by~~
+   ~~construction), C7 (samber-linter baseline committed + check-all ratchet),~~
+   ~~C8 (CLI dedupe + Scope delegation), C9 (drift tests run in CI), C10~~
+   ~~(cancellation tests + `do.HealthcheckerWithContext` guard for CLI).~~
+8. ~~**Tier D bounded slices** — D18 (README/doc.go healthcheck text), D19~~ done — "outcomes recorded and durable: 11 missing sub-module release pages plus the SECURITY.md v5 table (2026-11-08_12-25 report a15); the v4.0.0 and v4.0.1 pages still serve (gh release view, 2026-12-30)"
+   ~~(already real), D22 (GH release pages v4.0.0 + v4.0.1 created), D26~~
+   ~~(nixpkgs go 1.27.3 — already satisfied), D33 (gopls verdict recorded),~~
+   ~~D34 (git-town values recorded), D38 (svg fresh + examples/README loop),~~
+   ~~D39 (00-11 HTML archived).~~
+9. ~~**Docs purge ritual** — 43 struck rows removed from TODO_LIST, substance~~ done — "the purge trail is preserved as the Housekeeping purge lines in CHANGELOG (CHANGELOG.md:535) and the TODO_LIST rows were re-annotated the same day"
+   ~~preserved in CHANGELOG `[Unreleased] → Housekeeping`; 8 TODO_LIST rows~~
+   ~~annotated with fresh evidence.~~
+10. ~~**CG002 corpus re-verify (corrected run)** — erraudit 12×CG002,~~ done — "re-dogfooded on the final tree before tagging lint/v0.3.0 (v5 tree 0 findings, erraudit 12, timesheets 15 plus the known CG003; 2026-11-08_12-25 report a2)"
+    ~~timesheets 15×CG002 + 1×CG003 (known TP), gsl/bf clean, probe fires:~~
+    ~~zero false positives with `CurrentMajor = "v5"`.~~
 
 ## b) PARTIALLY DONE
 
