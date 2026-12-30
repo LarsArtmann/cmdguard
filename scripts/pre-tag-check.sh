@@ -108,16 +108,19 @@ grep -q "v\*" .github/workflows/release.yml || fail "release.yml no longer trigg
 #     permissions (the SU46 promotion of the ad-hoc pre-push smoke).
 scripts/check-workflow-smoke.sh || fail "workflow smoke failed"
 
-# 8. Website build + JSON-LD: the hosting workflow validates the landing page's
-#    SoftwareApplication JSON-LD after every build (website.yml); the pre-tag gate
-#    must prove the same thing locally, so no tag is cut with broken structured data.
+# 8. Website build + JSON-LD + internal links/social images: the hosting
+#    workflow validates the landing page's SoftwareApplication JSON-LD and the
+#    built pages (links, titles, one Open Graph image per page) after every
+#    build (website.yml); the pre-tag gate must prove the same thing locally,
+#    so no tag is cut with broken structured data or a missing social card.
 if [ -n "$MODULE_DIR" ]; then
 	echo "--- website build skipped: $TAG is a sub-module tag cut from the same tree as the root tag ---"
 else
-	echo "--- website build + JSON-LD validation (hosting workflow gate) ---"
+	echo "--- website build + JSON-LD + link/social-image validation (hosting workflow gate) ---"
 	command -v pnpm >/dev/null || fail "pnpm not on PATH (enter: nix develop)"
 	(cd website && pnpm install --frozen-lockfile --prefer-offline && pnpm run build) || fail "website build failed"
 	python3 scripts/check-jsonld.py || fail "JSON-LD validation failed (landing page structured data)"
+	python3 scripts/check-website-links.py || fail "website link or social-image check failed (scripts/check-website-links.py)"
 fi
 
 echo ""
