@@ -6,6 +6,10 @@
 > ON by default; every piece has a `Without*` opt-out. Construction is
 > ladder-free with the new `Builder`.
 
+**Migrating a whole repository?** [MIGRATION_RUNBOOK.md](MIGRATION_RUNBOOK.md) is the
+step-by-step consumer runbook (codemod, `go.mod`, lint ratchet, verification)
+that wraps this guide.
+
 **Source version:** `v4.2.1` (the last stable v4)
 **Target version:** `v5.0.0` (`github.com/larsartmann/cmdguard/v5`)
 **Why:** v5 executes the deferred v4 breaking changes: the batteries defaults
