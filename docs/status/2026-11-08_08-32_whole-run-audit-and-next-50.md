@@ -184,28 +184,28 @@
     ~~(owner-gated) (5m).~~
 
 **Correctness / hardening**
-15. Ticket + implement strict positional-args default for cmdguard
-subcommands (the silent-ignore footgun) (30m).
+15. ~~Ticket + implement strict positional-args default for cmdguard~~ done — "shipped as the opt-in mechanism in v5.1.0 (CHANGELOG [5.1.0] WithStrictPositionalArgs/WithArgsPassthrough); the default flip stays owner-gated and pinned (core/cli_args_strict_test.go:80)"
+~~subcommands (the silent-ignore footgun) (30m).~~
 16. ~~Race-stress test for `Builder` (parallel Add from goroutines) (20m).~~ done at `e3f80dd` (`TestBuilder_ConcurrentAdds_AreRaceFree`: 16 goroutines x 8 parallel `Add` + `Check` on one `Builder`, then `Build`; pkg/cmdguard/v5/cli_args_strict_test.go:107)
-17. Race test for repeated `ExecuteWithArgs` + signal-cancel interleaving
-(20m).
-18. `KoanfLoader.LoadedPath` after empty-file skip: assert it stays empty
-(5m).
-19. Samber-linter: suppression/config for framework-internal services so the
-baseline measures domain services, not `*T`/FlagRegistry (15m).
-20. Wire samber-linter into GitHub Actions (needs flake input or install
-step) (30m).
+17. ~~Race test for repeated `ExecuteWithArgs` + signal-cancel interleaving~~ done — "landed at `e3f80dd` — TestRepeatedExecute_InterleavedSignalCancel_IsRaceFree (core/cli_args_strict_test.go:195) races repeated ExecuteWithArgs against signal cancel"
+~~(20m).~~
+18. ~~`KoanfLoader.LoadedPath` after empty-file skip: assert it stays empty~~ done — "landed at `e72651f` — TestKoanfLoader_LoadedPath_EmptyFileIsAbsent asserts LoadedPath stays empty across empty, whitespace-only, and missing files (pkg/cmdguard/v5/cli_hardening_test.go:15)"
+~~(5m).~~
+19. ~~Samber-linter: suppression/config for framework-internal services so the~~ done — "landed at `6e2bd5d` — hw-5 inline suppressions with reasons on the two ProvideValue sites (core/cli.go:278, 296); the domain-services-only floor is a documented tool limitation (2026-11-08_12-25 report b8)"
+~~baseline measures domain services, not `*T`/FlagRegistry (15m).~~
+20. ~~Wire samber-linter into GitHub Actions (needs flake input or install~~ **NOT-DO — "open, nothing replaced it — the CI legs carry no samber step (checked 2026-12-30); needs a TODO row — proposal: a samber-linter leg in ci.yml off the flake dev shell".**
+~~step) (30m).~~
 21. ~~`describe` golden: review the FULL regenerated diff (I reviewed ~60 of 108 lines) (10m).~~ done at `6284090`: golden re-pinned, guarded by `TestDescribe_GoldenFixtureByteStable`
-22. Add `WithConfigExplainCommand` mention to QUICKSTART config section
-(10m).
-23. Codemod round-trip test: fixture tree → codemod → build+lint green
-(30m).
+22. ~~Add `WithConfigExplainCommand` mention to QUICKSTART config section~~ **NOT-DO — "open bounded work — the QUICKSTART still carries no explain mention (grep 2026-12-30); the pointer exists in README and the website config-files guide; needs a TODO row — proposal: one config-explain paragraph in the QUICKSTART config section".**
+~~(10m).~~
+23. ~~Codemod round-trip test: fixture tree → codemod → build+lint green~~ done — "landed at `c13c484` — docs/migration_v4_v5/roundtrip.sh plus the roundtrip fixture: migrate, compile, run, lint clean"
+~~(30m).~~
 24. ~~`codemod.sh`: `chmod +x` + shellcheck pass (5m).~~ done — docs/migration_v4_v5/codemod.sh is mode 100755 and shellcheck reports nothing (2026-12-08)
-25. Bounded-args footgun in dogfood CLI: add arg validators to
-`lint`/`rules` commands (10m).
+25. ~~Bounded-args footgun in dogfood CLI: add arg validators to~~ **NOT-DO — "open bounded work — the dogfood lint and rules commands carry no arg validators (lint/cmd/cmdguard-lint/main.go, checked 2026-12-30); needs a TODO row — proposal: WithStrictPositionalArgs on both dogfood commands".**
+~~`lint`/`rules` commands (10m).~~
 
 **Docs / drift guards**
-26. Website QUICKSTART/TUTORIAL v5 rewrite (M16 first slices) (2×12m).
+26. ~~Website QUICKSTART/TUTORIAL v5 rewrite (M16 first slices) (2×12m).~~ done — "landed at `15b04be` — quick-start and installation rewritten to v5; the full 14-guide port followed 2026-11-11 (2026-11-11_01-33 report)"
 27. ~~Stale-ref guard: docs/ vs website/ same-name-guide sync check (30m).~~ done at `15b04be` (`scripts/check-guide-sync.sh`, the docs-vs-website guide guard of plan R3.4; since rebuilt on the 6-leg `scripts/check-docs-api.py` truth gate, wired at flake.nix:186)
 28. ~~README full v5 sweep (I only touched 2 lines + samples in passing) (30m).~~ done at `900fbf6` (README.md: stability note moved to v5.0.0, features-table rows flipped to default-ON, `RegisterTypeCodec`, CLI-options table, Builder example; only two historical `v4` mentions remain)
 29. ~~COMPARISON.md v4-claims audit (H6/D21) (30m).~~ done at `6e2bd5d` (docs/COMPARISON.md: header re-dated 2026-11-08 with the v5 default-ON note and the `v4.NewCommand` sample fixed to v5 — pass 1 of 3; no `v4` string left in the file)
