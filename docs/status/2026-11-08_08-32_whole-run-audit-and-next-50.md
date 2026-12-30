@@ -99,61 +99,61 @@
 
 ## d) TOTALLY FUCKED UP (honest list)
 
-1. **Forgot item 14 of the 03:56 report's own next-steps: update
-   `.agents/skills/cmdguard/SKILL.md` for v5.** It still carries 12 `v4`
-   references and source-line-anchored flag-scoping docs that now rot. I
-   READ that list at session start and executed items 1–13 but skipped 14
-   without a trace.
-2. **The final battery dropped `-race`.** I added Builder, the execCtx
-   change, the shutdown redesign, and the koanf skip AFTER the only race
-   run of the session. "All green" in the closing report is true for the
-   plain suite but oversells the concurrency verification.
-3. **Never ran the actual hard wall.** `nix run .#check-all` (which includes
-   the workspace-aware tidy gate) was not executed end-to-end; I
-   recomposed it from parts and called it a battery. The pre-commit wall
-   would have been the authority.
-4. **CHANGELOG staleness I read and ignored** — line 38 of the Unreleased
-   block still says `go test ./pkg/cmdguard/v4 -run
-   TestErrorReferenceDoc…`; on this branch that path does not exist. I
-   looked right at that block (several times, for the purge entry) and left
-   it.
-5. **"ROADMAP candidate" said, never done** — twice I flagged a ROADMAP
-   addition (NewApp-on-Builder, strict-args default) and moved on without
-   writing a line. The memory rule says write it at the moment of discovery.
-6. **Wasted a full corpus run on a bad invocation** — the first CG002
-   fleet pass linted cmdguard itself because the CLI silently ignored a
-   positional arg (`--dir` required). I nearly recorded "0 findings, no
-   FP" as a PASS before probing. The silent-acceptance is itself a UX bug I
-   noted but did not ticket anywhere durable.
-7. **grep hygiene** — one unscoped `grep -rn Healthcheck` walked the entire
-   tree including `website/node_modules` and dumped a huge blob into
-   context. Costly, avoidable, self-inflicted.
+1. ~~**Forgot item 14 of the 03:56 report's own next-steps: update~~ done — "rewritten at `0e424fd` the same morning with source anchors re-verified against the v5 tree (2026-11-08_12-25 report a5), later pinned by the sentinel-count tripwire (CHANGELOG [5.2.0])"
+   ~~`.agents/skills/cmdguard/SKILL.md` for v5.** It still carries 12 `v4`~~
+   ~~references and source-line-anchored flag-scoping docs that now rot. I~~
+   ~~READ that list at session start and executed items 1–13 but skipped 14~~
+   ~~without a trace.~~
+2. ~~**The final battery dropped `-race`.** I added Builder, the execCtx~~ done — "corrected the same day — the closing battery became check-all end-to-end including the full race suite across all 8 modules (2026-11-08_12-00 report final gates)"
+   ~~change, the shutdown redesign, and the koanf skip AFTER the only race~~
+   ~~run of the session. "All green" in the closing report is true for the~~
+   ~~plain suite but oversells the concurrency verification.~~
+3. ~~**Never ran the actual hard wall.** `nix run .#check-all` (which includes~~ done — "done — check-all ran end-to-end green on the final tree before the tag (2026-11-08_12-00 report R1) and scripts/pre-tag-check.sh now enforces the release battery per tag (CHANGELOG [5.2.0])"
+   ~~the workspace-aware tidy gate) was not executed end-to-end; I~~
+   ~~recomposed it from parts and called it a battery. The pre-commit wall~~
+   ~~would have been the authority.~~
+4. ~~**CHANGELOG staleness I read and ignored** — line 38 of the Unreleased~~ done — "fixed — the regen path names pkg/cmdguard/v5 today (CHANGELOG.md:439); no v4 test path remains in the file"
+   ~~block still says `go test ./pkg/cmdguard/v4 -run~~
+   ~~TestErrorReferenceDoc…`; on this branch that path does not exist. I~~
+   ~~looked right at that block (several times, for the purge entry) and left~~
+   ~~it.~~
+5. ~~**"ROADMAP candidate" said, never done** — twice I flagged a ROADMAP~~ done — "done — both bullets written into ROADMAP Raw Ideas (ROADMAP.md:172 and 178)"
+   ~~addition (NewApp-on-Builder, strict-args default) and moved on without~~
+   ~~writing a line. The memory rule says write it at the moment of discovery.~~
+6. ~~**Wasted a full corpus run on a bad invocation** — the first CG002~~ done — "ticketed and shipped — WithStrictPositionalArgs plus WithArgsPassthrough in v5.1.0 (CHANGELOG [5.1.0]); the silent default flip stays deliberately owner-gated (core/cli_args_strict_test.go:80 pins the passthrough default)"
+   ~~fleet pass linted cmdguard itself because the CLI silently ignored a~~
+   ~~positional arg (`--dir` required). I nearly recorded "0 findings, no~~
+   ~~FP" as a PASS before probing. The silent-acceptance is itself a UX bug I~~
+   ~~noted but did not ticket anywhere durable.~~
+7. ~~**grep hygiene** — one unscoped `grep -rn Healthcheck` walked the entire~~ **NOT-DO — "process slip with no repo artifact to change; the lesson stands recorded here: scope every recursive grep before it runs".**
+   ~~tree including `website/node_modules` and dumped a huge blob into~~
+   ~~context. Costly, avoidable, self-inflicted.~~
 
 ## e) WHAT WE SHOULD IMPROVE
 
-1. **Run the authoritative gate, not a recomposition of it.** If
-   `check-all` is the wall, the final battery should BE `nix run
-   .#check-all` (+ docs-gates), not a hand-picked subset.
-2. **Race-last rule**: any session that adds concurrency-adjacent code
-   should end with `-race` after the last code change, not reuse an earlier
-   green run.
-3. **Checklist inheritance**: when resuming a prior report's numbered
-   next-steps, carry EVERY number into the todo tool, not the ones that look
-   big (item 14 was small and got dropped exactly because it looked small).
-4. **"ROADMAP candidate" is not a write operation** — add the bullet or do
-   not use the phrase.
-5. **Codemod should be validated by round-trip**: run codemod → build →
-   `cmdguard-lint` on the result (it would have caught the
-   `pkg/cmdguard/v4` straggler BEFORE I built, not after).
-6. **Silent positional args**: cmdguard subcommands should default to
-   `WithExactArgs`/arg-count validation unless opted out — the footgun cost
-   me a wasted fleet pass and would cost consumers worse.
-7. **docs/ vs website/ drift needs a guard**: same-name guides in two trees
-   with no sync check is the next silent-drift class (stale-ref guard bundle
-   already routes this — prioritize it).
-8. **AGENTS.md is load-bearing**: on a branch that changes the module path,
-   AGENTS.md parity is not "docs later" — it is the context every future
-   session reads. Do it in the same commit as the rename, not after.
+1. ~~**Run the authoritative gate, not a recomposition of it.** If~~ done — "adopted — check-all end-to-end is the closing battery since that day (2026-11-08_12-00 final gates) and scripts/pre-tag-check.sh re-runs the release gates per tag (CHANGELOG [5.2.0])"
+   ~~`check-all` is the wall, the final battery should BE `nix run~~
+   ~~.#check-all` (+ docs-gates), not a hand-picked subset.~~
+2. ~~**Race-last rule**: any session that adds concurrency-adjacent code~~ done — "structural — check-all carries the race suite across all modules so the closing battery always races the final tree (AGENTS.md test commands; 2026-11-11_17-30 report A01)"
+   ~~should end with `-race` after the last code change, not reuse an earlier~~
+   ~~green run.~~
+3. ~~**Checklist inheritance**: when resuming a prior report's numbered~~ **NOT-DO — "never durably encoded; needs a TODO row — proposal: one AGENTS.md session-ritual line requiring every numbered next-step of a resumed report to enter the todo tool".**
+   ~~next-steps, carry EVERY number into the todo tool, not the ones that look~~
+   ~~big (item 14 was small and got dropped exactly because it looked small).~~
+4. ~~**"ROADMAP candidate" is not a write operation** — add the bullet or do~~ done — "honored that day — both ROADMAP bullets written (ROADMAP.md:172, 178) and every later owner decision encoded in the AGENTS.md Owner decisions section"
+   ~~not use the phrase.~~
+5. ~~**Codemod should be validated by round-trip**: run codemod → build →~~ done — "landed at `c13c484` — docs/migration_v4_v5/roundtrip.sh plus fixture: a v4.2.1 consumer migrates, compiles, runs, lints clean against the published v5"
+   ~~`cmdguard-lint` on the result (it would have caught the~~
+   ~~`pkg/cmdguard/v4` straggler BEFORE I built, not after).~~
+6. ~~**Silent positional args**: cmdguard subcommands should default to~~ done — "shipped as the opt-in pair in v5.1.0 (CHANGELOG [5.1.0]); the hard default flip is pinned as deliberately not flipped (core/cli_args_strict_test.go:80) and stays a ROADMAP idea"
+   ~~`WithExactArgs`/arg-count validation unless opted out — the footgun cost~~
+   ~~me a wasted fleet pass and would cost consumers worse.~~
+7. ~~**docs/ vs website/ drift needs a guard**: same-name guides in two trees~~ done — "landed at `15b04be` — scripts/check-guide-sync.sh, since rebuilt on the 6-leg check-docs-api.py truth gate (flake.nix)"
+   ~~with no sync check is the next silent-drift class (stale-ref guard bundle~~
+   ~~already routes this — prioritize it).~~
+8. ~~**AGENTS.md is load-bearing**: on a branch that changes the module path,~~ done — "landed at `0e424fd` — AGENTS.md rewritten the same morning, and owner decision D13 locks it load-bearing (AGENTS.md:287)"
+   ~~AGENTS.md parity is not "docs later" — it is the context every future~~
+   ~~session reads. Do it in the same commit as the rename, not after.~~
 
 ## f) NEXT 50 (ranked, ≤12-min slices unless noted)
 
