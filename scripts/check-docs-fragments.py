@@ -240,6 +240,7 @@ class Fragment:
     dirs: dict[str, str] = dataclasses.field(
         default_factory=dict
     )  # package dir -> variant
+    config: str = "AppConfig"  # config struct the page builds its CLI from
 
     def body(self) -> list[Item]:
         return [item for item in self.items if item.kind != "import"]
@@ -474,6 +475,7 @@ def _collect_prelude(fragment: Fragment, lines: list[str]) -> None:
     built = CONFIG_TYPE.search(fragment.blank)
     if built:
         config = built.group(1)
+    fragment.config = config
 
     # xHandler: the handler signature implied by the flags struct next to it.
     for name in _free_names(fragment, HANDLER_NAME, declared):
@@ -597,9 +599,10 @@ def _render(fragment: Fragment, lines: list[str]) -> None:
     if fragment.shape in ("decl", "import"):
         fragment.variants[fragment.shape] = Variant(header + decls)
     elif fragment.shape == "options":
+        config = fragment.config
         for variant, call in (
-            ("cli", 'var _, _ = v5.NewCLI[AppConfig]("app", "My app", AppConfig{},'),
-            ("cmd", 'var _, _ = v5.NewCommand[AppConfig]("x", v5.NoFlags{}, nil,'),
+            ("cli", f'var _, _ = v5.NewCLI[{config}]("app", "My app", {config}{{}},'),
+            ("cmd", f'var _, _ = v5.NewCommand[{config}]("x", v5.NoFlags{{}}, nil,'),
         ):
             tail: list[Line] = [(call, None)]
             for item in body:
