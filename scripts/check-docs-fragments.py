@@ -500,11 +500,14 @@ def _collect_prelude(fragment: Fragment, lines: list[str]) -> None:
     for flag in sorted(flags):
         if flag != "NoFlags" and flag not in declared and flag not in PRELUDE:
             extra.append(f"type {flag} struct{{}}")
+    if fragment.shape == "options":
+        take(config)  # the wrapper calls v5.NewCLI[config] / v5.NewCommand[config]
     fragment.prelude = [PRELUDE[name] for name in names] + extra
 
     harness_text = "\n".join(fragment.prelude)
     needed = {alias for alias, _ in PACKAGE_REF.findall(fragment.blank)}
     needed |= {alias for alias, _ in PACKAGE_REF.findall(harness_text)}
+    needed |= {"v5"} if fragment.shape == "options" else set()
     for alias in sorted(needed - _shown_imports(fragment, lines)):
         path = IMPORTS[alias]
         if alias == path or path.rsplit("/", 1)[-1] == alias:
