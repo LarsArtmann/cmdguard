@@ -115,7 +115,7 @@ carries a `> **Live remainder:**` banner.
 | 2026-11-21_17-02_lint-release-pristine-contract-fleet-batch-status.md              | ARCHIVE        | lint/v0.4.0 release and fleet batch report; every row and item carries an inline verdict, open work routed to TODO_LIST SU50 to SU52 (annotation passes 2026-12-19)                    |
 | 2026-11-22_14-53_session-self-review-wif-least-privilege-owner-decisions-status.md | ARCHIVE        | WIF least-privilege session report; five items done with evidence, two owner questions routed (ROADMAP Open Questions 9, TODO_LIST SEC1) (annotation passes 2026-12-17 and 2026-12-19) |
 
-## 2026-12-29 archive batch
+## 2026-12-29/30 archive batch
 
 Reports past the 45-day age limit, drained and archived in age order. Each
 was gate-clean before the move (`check-rows --strict`, `bare-rows`,
@@ -128,3 +128,4 @@ was gate-clean before the move (`check-rows --strict`, `bare-rows`,
 | 2026-11-08_03-56_tier-a-releases-and-v5-scaffold.md   | ARCHIVE        | Tier A releases and v5 scaffold report; 57 items done with landing commits, six closed with a reason, one routed to the Lint Sub-Module row (annotation pass 2026-12-29)              |
 | 2026-11-08_08-32_whole-run-audit-and-next-50.md       | ARCHIVE        | Whole-run audit and next-50 report; 69 items done with landing commits, six closed with a reason, two routed to the L6 and DC1 rows (annotation pass 2026-12-30)                      |
 | 2026-11-08_12-25_self-critique-status-v2-execution.md | ARCHIVE        | Self-critique of the 2026-11-08 execution session; 84 items done with landing commits, four won't-implement, five NOT-DO with reasons, eleven routed to living TODO_LIST/ROADMAP rows |
+| 2026-11-11_01-33_website-v5-docs-launch-status.md     | ARCHIVE        | Website v5 docs launch report; 59 items done with landing commits, 13 routed to living TODO_LIST/ROADMAP rows, 35 NOT-DO with reasons and proposals                                   |
