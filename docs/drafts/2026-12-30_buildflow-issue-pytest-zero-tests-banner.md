@@ -17,7 +17,7 @@ pytest 9.1.1 and 9.2.0.
 
 ## Symptom
 
-A repo with Python sources and no test suite (cmdguard at `f53ac97`: six
+A repo with Python sources and no test suite (cmdguard at `3dc1c10`: four
 `scripts/*.py`, zero test files). What the step runs, and what pytest answers:
 
 ```console
@@ -58,7 +58,7 @@ remain after auto-fix".
 
 Scale (local state DB, `step_outputs`, since 2026-11-30): 798 of 1,038
 successful `pytest-test` rows carry exactly 5 or 6 warnings, across 62 of 74
-repos. cmdguard's rows: 5 warnings at 2026-12-08T13:31Z (`c8c63cf`), 6 at
+repos (count shape — the rows keep counts, not messages). cmdguard's rows: 5 warnings at 2026-12-08T13:31Z (`c8c63cf`), 6 at
 2026-12-08T22:53Z and three times on 2026-12-09 (`9c34ea2`, `3dc1c10`), then
 `skipped` from 2026-12-09T15:34Z on — `skip_steps: [pytest-test]` landed in
 cmdguard `c49d6c3` (`.buildflow.yml:53-58`), which also switches the step off
