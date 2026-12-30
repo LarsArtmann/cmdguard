@@ -165,8 +165,9 @@ config_value() {
 }
 
 command -v magick >/dev/null 2>&1 || die "ImageMagick 7 (magick) is not installed"
+font_list=$(magick -list font)
 for font in "$FONT_TITLE" "$FONT_BODY" "$FONT_MONO"; do
-	magick -list font | grep -q "^  Font: $font\$" ||
+	grep -qx "  Font: $font" <<<"$font_list" ||
 		die "font '$font' is not installed (install it or set OG_FONT_TITLE / OG_FONT_BODY / OG_FONT_MONO)"
 done
 
