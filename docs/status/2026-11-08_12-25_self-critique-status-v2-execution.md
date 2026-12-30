@@ -257,70 +257,70 @@ the published tag. But three things deserve the harsh label:
 ~~config-files, rich-output, flow-context, shell-completion, audit-log,~~
 ~~plugins, migrating-from-cobra (14 pages, one slice each).~~
 24. ~~Extend check-guide-sync mappings as pages are ported (per-page pairs).~~ done — guide-sync green at 6 legs including the hero check (2026-11-21 13:10 report)
-25. COMPARISON.md pass 2: re-verify the claims table (stars, feature rows)
+25. COMPARISON.md pass 2: re-verify the claims table (stars, feature rows) **→ routed to ROADMAP Raw Ideas, the Port docs/COMPARISON.md to the website row**
 against current upstreams.
-26. COMPARISON.md pass 3: add v5-defaults column notes (batteries ON).
+26. COMPARISON.md pass 3: add v5-defaults column notes (batteries ON). **→ routed to ROADMAP Raw Ideas, the Port docs/COMPARISON.md to the website row**
 27. ~~api-reference.mdx: sample-code audit (it was only link-fixed).~~ done — verified 2026-11-11: zero v4-era idioms in api-reference.mdx (254 lines; grep clean for v4/SetConfig/CommandInfo/TypeHandler)
-28. Website changelog.mdx: add the v5.0.0 section (currently ends at v4).
-29. Feed FEATURES.md: new v5 facts (Builder, flips, new options, guards).
-30. Docs: mark MIGRATION_v4_v5.md as also covered by MIGRATION_RUNBOOK.md
-(link both directions).
-31. Add SECURITY.md to the website (rendered page + related-tools link).
-32. pkg/version: consider stamping `Version` from the tag in release builds
-(today it reports VCS short-rev; the tag exists but is unused at
-runtime).
+28. ~~Website changelog.mdx: add the v5.0.0 section (currently ends at v4).~~ done — website changelog.mdx carries v5.0.0 and v5.1.0 sections (changelog.mdx:9,31); the next cut is tracked by the R14 row
+29. ~~Feed FEATURES.md: new v5 facts (Builder, flips, new options, guards).~~ done — FEATURES.md carries the v5 surface (rebuilt 2026-11-11; SU2-class refresh continued)
+30. ~~Docs: mark MIGRATION_v4_v5.md as also covered by MIGRATION_RUNBOOK.md~~ **NOT-DO — never added: the RUNBOOK links the codemod paths but MIGRATION_v4_v5 has no runbook back-pointer; needs a row.**
+~~(link both directions).~~
+31. ~~Add SECURITY.md to the website (rendered page + related-tools link).~~ **NOT-DO — never rendered as a website page; the contact surface shipped as .well-known/security.txt instead (2026-12-10).**
+32. ~~pkg/version: consider stamping `Version` from the tag in release builds~~ **Won't implement — considered and declined: the VCS-stamp design stands (pkg/version precedence chain); nothing injects a tag string today.**
+~~(today it reports VCS short-rev; the tag exists but is unused at~~
+~~runtime).~~
 
 **Quality / hardening leftovers**
-33. H9b: trace dot-imported bare constructors in cmdguard-lint (fixture
-already pins the flip).
-34. Fuzz smoke: run each of the 7 fuzz targets for 30s around the release.
-35. Benchmarks: run the 26 benchmarks on the v5 tree, record a baseline
+33. ~~H9b: trace dot-imported bare constructors in cmdguard-lint (fixture~~ done — H9b closed 2026-11-11 (dot-import tracing, gap test flipped); shipped in lint v0.4.0
+~~already pins the flip).~~
+34. Fuzz smoke: run each of the 7 fuzz targets for 30s around the release. **→ routed to ROADMAP Flight Recorder Enhancements section, the CI fuzzing row**
+35. Benchmarks: run the 26 benchmarks on the v5 tree, record a baseline **→ routed to TODO_LIST Drain backlog section, the PERFORMANCE.md freshness pass post-v5: re-run the benchmarks on a quiet machine row**
 (post-flip perf numbers exist nowhere).
-36. Race-test the sub-modules' middleware under repeated Execute (only
-flightrecorder got the survives-Execute test).
-37. `WithoutBatteries` doctor-absence is tested; add the consumer-wins
-matrix row for `doctor`/`version` name collisions under batteries.
-38. Samber-linter: propose upstream coverage-counter honoring of
-suppressions (or a `--coverage-exclude` flag) so the floor can measure
-domain services (R6.5's blocked ambition).
-39. Wire `check-dep-tables.sh` + `check-guide-sync.sh` into the GitHub CI
-lint leg too (currently check-all only).
-40. Root go.mod: consider whether the release-shape sibling pins should be
-re-cut per release automatically (script the publish-shape dance to
-kill the manual multi-step ritual).
+36. ~~Race-test the sub-modules' middleware under repeated Execute (only~~ **NOT-DO — never pulled; the per-push race battery covers middleware tests, but no dedicated repeated-Execute middleware race test exists — needs a row.**
+~~flightrecorder got the survives-Execute test).~~
+37. ~~`WithoutBatteries` doctor-absence is tested; add the consumer-wins~~ **NOT-DO — never added; no doctor or version collision matrix rows exist in AGENTS.md or the core tests — needs a row.**
+~~matrix row for `doctor`/`version` name collisions under batteries.~~
+38. ~~Samber-linter: propose upstream coverage-counter honoring of~~ **Won't implement — declined: the counter design is documented as a tool limitation instead (12:00 and 17:30 reports); no upstream proposal opened.**
+~~suppressions (or a `--coverage-exclude` flag) so the floor can measure~~
+~~domain services (R6.5's blocked ambition).~~
+39. ~~Wire `check-dep-tables.sh` + `check-guide-sync.sh` into the GitHub CI~~ done — both guards run in CI via the nix-check job (flake check executes check-all including guide-sync and dep-tables); the per-push docs battery also runs
+~~lint leg too (currently check-all only).~~
+40. ~~Root go.mod: consider whether the release-shape sibling pins should be~~ **Won't implement — superseded by D12 (keep real sibling pins; documented deviation in AGENTS.md) plus pre-tag-check.sh mechanizing the release ritual.**
+~~re-cut per release automatically (script the publish-shape dance to~~
+~~kill the manual multi-step ritual).~~
 
 **Growth / Tier D pulls**
-41. SECURITY.md rendered on the website + SECURITY.md contact policy review.
-42. Logo + OG image (D37 headline items).
-43. FUNDING.yml + CITATION.cff (D37).
-44. Lighthouse pass on the deployed site (D37).
-45. check-dep-versions guard (D38 first slice — flags stale `// indirect`
-pins like the auditlog/templ class that bit BuildFlow today).
-46. Semver-tag consistency guard (D38: tag ↔ CHANGELOG section ↔ release
-page existence in one check — H7 would have been automated).
-47. markdownlint + lychee CI legs (D38).
-48. STATUS index page for docs/status (D38).
-49. L6 Analyzer-bridge spike study (gate for the golangci module-plugin —
+41. ~~SECURITY.md rendered on the website + SECURITY.md contact policy review.~~ done — the contact surface shipped as .well-known/security.txt (2026-12-10); the SECURITY.md v5 table is in place since release day
+42. ~~Logo + OG image (D37 headline items).~~ done — per-route OG images shipped in website/public/og plus favicon.svg; a dedicated shield logo remains a ROADMAP idea
+43. FUNDING.yml + CITATION.cff (D37). **→ routed to ROADMAP, the .github/FUNDING.yml row in the early-July harvest cluster (CITATION.cff bullet adjacent)**
+44. Lighthouse pass on the deployed site (D37). **→ routed to TODO_LIST Website Follow-ups section, the W12 row**
+45. ~~check-dep-versions guard (D38 first slice — flags stale `// indirect`~~ done — landed as scripts/check-dep-tables.sh (go.mod-derived tables) at fba9a1f, wired into check-all; templ trap documented
+~~pins like the auditlog/templ class that bit BuildFlow today).~~
+46. ~~Semver-tag consistency guard (D38: tag ↔ CHANGELOG section ↔ release~~ done — scripts/pre-tag-check.sh (870bc1b) enforces tag and CHANGELOG coherence pre-tag; live-proven twice
+~~page existence in one check — H7 would have been automated).~~
+47. ~~markdownlint + lychee CI legs (D38).~~ done — lychee legs in links.yml; markdownlint-cli2 rules in the website workflow
+48. STATUS index page for docs/status (D38). **→ routed to ROADMAP, the docs/STATUS.md index row in the early-July harvest cluster**
+49. L6 Analyzer-bridge spike study (gate for the golangci module-plugin — **→ routed to TODO_LIST Lint Sub-Module section, the golangci-lint module-plugin distribution layer row**
 read go-humanize-linter's `lint/plugin/` first; do not half-ship).
-50. Owner-decision batch (D44): branch policy, BuildFlow push, strict-args
-default, CHANGELOG backfill fold — one answer unblocks four items.
+50. ~~Owner-decision batch (D44): branch policy, BuildFlow push, strict-args~~ done — owner batch executed 2026-11-11 (branch policy and BuildFlow push resolved; strict-args mechanism shipped in v5.1.0; decisions D1-D14 in AGENTS.md)
+~~default, CHANGELOG backfill fold — one answer unblocks four items.~~
 
 ## g) QUESTIONS (I cannot figure these out myself)
 
-1. **Branch policy for v5:** master still carries the v4 line. Should
-   `v5-scaffold` become the new master (fast-forward/merge), or does v5
-   development continue on this branch indefinitely with master frozen at
-   v4.2.1? This decides where v5.1.0 tags from and whether the fleet PRs'
-   base branches are even right.
-2. **BuildFlow push authorization:** the v5-migration commits are local
-   (through 789625788 + tidy settlements). Push directly to BuildFlow
-   master now, or hold for your review? (§g2 from the 08:32 audit is still
-   unanswered.)
-3. **Strict positional-args default:** may I flip leaf commands to reject
-   undeclared positionals BY DEFAULT in the next v5.x (with
-   `WithArgsPassthrough()` as the opt-out), or does the default stay
-   passthrough? The mechanism, opt-out, and pinning tests are already
-   shipped — this is purely the owner call the guardrail requires.
+1. ~~**Branch policy for v5:** master still carries the v4 line. Should~~ done — answered 2026-11-11: master fast-forwarded to v5-scaffold (359feb3); the residual branch-fate note moved to ROADMAP Open Questions
+   ~~`v5-scaffold` become the new master (fast-forward/merge), or does v5~~
+   ~~development continue on this branch indefinitely with master frozen at~~
+   ~~v4.2.1? This decides where v5.1.0 tags from and whether the fleet PRs'~~
+   ~~base branches are even right.~~
+2. ~~**BuildFlow push authorization:** the v5-migration commits are local~~ done — answered 2026-11-11: the BuildFlow migration was pushed (queue item struck in the 12:00 report; the owner execute-directive lifted the gate)
+   ~~(through 789625788 + tidy settlements). Push directly to BuildFlow~~
+   ~~master now, or hold for your review? (§g2 from the 08:32 audit is still~~
+   ~~unanswered.)~~
+3. ~~**Strict positional-args default:** may I flip leaf commands to reject~~ done — answered: shipped as opt-in in v5.1.0; the default stays passthrough (owner-gated)
+   ~~undeclared positionals BY DEFAULT in the next v5.x (with~~
+   ~~`WithArgsPassthrough()` as the opt-out), or does the default stay~~
+   ~~passthrough? The mechanism, opt-out, and pinning tests are already~~
+   ~~shipped — this is purely the owner call the guardrail requires.~~
 
 ---
 
