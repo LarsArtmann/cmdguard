@@ -69,6 +69,7 @@ func newApp() (*v5.CLI[cliConfig], error) {
 		lintFlags{Dir: ".", Baseline: "", WriteBaseline: false},
 		runLint,
 		v5.WithShort("Lint a directory for cmdguard usage anti-patterns"),
+		v5.WithStrictPositionalArgs(),
 		v5.WithExample("cmdguard-lint lint --dir . --output sarif"),
 		v5.WithExample("cmdguard-lint lint --disable CG004,CG006"),
 		v5.WithExample("cmdguard-lint lint --write-baseline"),
@@ -82,6 +83,7 @@ func newApp() (*v5.CLI[cliConfig], error) {
 		rulesFlags{Markdown: false},
 		runRules,
 		v5.WithShort("List available rules"),
+		v5.WithStrictPositionalArgs(),
 		v5.WithExample("cmdguard-lint rules --markdown"),
 	)
 	if err != nil {
