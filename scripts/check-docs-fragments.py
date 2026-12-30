@@ -492,12 +492,12 @@ def _render(fragment: Fragment, lines: list[str]) -> None:
 
     header: list[Line] = [("package frag", None), ("", None)]
     header += [(spec, None) for spec in fragment.harness_imports]
-    if fragment.harness_imports:
+    header += fragment.own_imports
+    if fragment.harness_imports or fragment.own_imports:
         header.append(("", None))
     for decl in fragment.prelude:
         header += [(text, None) for text in decl.split("\n")]
         header.append(("", None))
-    header += fragment.own_imports + [("", None)]
 
     def mapped(item: Item, indent: str = "\t") -> list[Line]:
         chunk = lines[item.start : item.end + 1]
@@ -528,7 +528,9 @@ def _render(fragment: Fragment, lines: list[str]) -> None:
                 if item.names:
                     blanks = ", ".join("_" * len(item.names))
                     tail.append((f"\t{blanks} = {', '.join(item.names)}", None))
-        fragment.variants["stmt"] = Variant(header + tail + [("\treturn nil", None), ("}", None)])
+        fragment.variants["stmt"] = Variant(
+            header + decls + tail + [("\treturn nil", None), ("}", None)]
+        )
 
 
 def _can_wrap_expr(fragment: Fragment) -> bool:
@@ -603,7 +605,9 @@ def _diagnostics(output: str) -> tuple[dict[str, list[Diagnostic]], list[str]]:
             errors[last][-1] = (number, f"{message} {raw.strip()}")
         else:
             rest.append(raw)
-    return errors, rest
+    # ``-mod=mod`` reports how it resolved a package; only real failures matter.
+    noise = re.compile(r"^go: (finding module|found|downloading)\b")
+    return errors, [line for line in rest if not noise.match(line)]
 
 
 def _doc_line(rendered: Variant, number: int) -> int | None:
@@ -629,7 +633,7 @@ def _report(
             lines.append(f"    wrapped as {variant}:")
         rendered = fragment.variants.get(variant)
         for number, message in errors[variant]:
-            where = _doc_line(rendered, number) if rendered else fragment.line
+            where = (_doc_line(rendered, number) if rendered else None) or fragment.line
             lines.append(f"    {rel(fragment.path)}:{where}: {message}")
     fail(
         f"{rel(fragment.path)}:{fragment.line} Go fragment ({fragment.shape}) {what}{hint}:\n"
