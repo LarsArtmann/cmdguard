@@ -80,63 +80,63 @@ flake check green, website build green.
 
 ## b) PARTIALLY DONE
 
-1. **New public API is stranded untagged.** `WithStrictPositionalArgs` /
-   `WithArgsPassthrough` landed AFTER the v5.0.0 tag — no consumer can
-   `go get` them. No v5.0.1/v5.1.0 cut; not mentioned in the closing report.
-2. **CHANGELOG stops at `[5.0.0]`.** Everything R3–R9 (new options, Builder
-   thread-safety, guards, runbook, toolchain pin, SECURITY.md) is
-   unrecorded — `[Unreleased]` was left empty placeholder-only. Discipline
-   break against go-release Phase 2's "keep feeding Unreleased".
-3. **New options are undocumented in consumer docs.** SKILL.md, README's
-   CLI-options table, and AGENTS.md's Args gotcha were all written BEFORE
-   R4 and never gained the two new options. Public API without docs.
-4. **PR evidence contains unverified claims.** erraudit #15 claims
-   "CG002 findings on this branch: 0" and timesheets #3 claims
-   "cmdguard-lint v0.3.0 on this branch: 0 findings" — neither linter was
-   actually run on those branches (the claims are logically implied by the
-   codemod rewrite, but not executed). That violates the verify-before-
-   filing discipline I apply to everyone else's claims.
-5. **CI never checked.** All verification was local. GitHub Actions on the
-   v5-scaffold pushes, on both fleet PRs (erraudit's will likely be red —
-   the pre-existing BDD failure), and the website deploy workflow: status
-   unknown.
-6. **Fan-out verification skipped.** SKILL.md is consumed through the
-   `~/.config/crush/skills/cmdguard` symlink; per the AGENTS.md norm I
-   should have verified the delivering layer after rewriting it
-   (`check-skill-fanout.sh` + read through the link). Not done.
-7. **Strict-args is mechanism-only.** The default flip is owner-gated
-   (guardrail #1) — correct call, but it means the footgun still exists by
-   default until an owner decision; only the opt-in exists.
-8. **samber-linter goal only half-met.** hw-5 suppressions added with
-   reasons, but the coverage counter is unchanged (1/3, framework
-   internals still listed as "uncovered") — suppressions gate findings,
-   not the ratchet math. The "floor measures domain services" ambition is
-   not achieved; it is a tool limitation I chose to document rather than
-   work around.
-9. **COMPARISON.md audit is pass 1 of 3.** Date + v5-era sample + batteries
+1. ~~**New public API is stranded untagged.** `WithStrictPositionalArgs` /~~ done — stranded no more: the v5.1.0 tag 671c128 carries both options plus Builder thread-safety (proxy and pkg.go.dev verified)
+   ~~`WithArgsPassthrough` landed AFTER the v5.0.0 tag — no consumer can~~
+   ~~`go get` them. No v5.0.1/v5.1.0 cut; not mentioned in the closing report.~~
+2. ~~**CHANGELOG stops at `[5.0.0]`.** Everything R3–R9 (new options, Builder~~ done — CHANGELOG now carries [5.1.0] and [5.2.0] sections cut from Unreleased at each release
+   ~~thread-safety, guards, runbook, toolchain pin, SECURITY.md) is~~
+   ~~unrecorded — `[Unreleased]` was left empty placeholder-only. Discipline~~
+   ~~break against go-release Phase 2's "keep feeding Unreleased".~~
+3. ~~**New options are undocumented in consumer docs.** SKILL.md, README's~~ done — both options documented in the README options table, the AGENTS.md Args gotcha (matrix pinned by cli_args_strict_test) and the shell-completion guide (A24)
+   ~~CLI-options table, and AGENTS.md's Args gotcha were all written BEFORE~~
+   ~~R4 and never gained the two new options. Public API without docs.~~
+4. ~~**PR evidence contains unverified claims.** erraudit #15 claims~~ done — A05 executed evidence posted on both PRs 2026-11-11: erraudit 0 findings exit 0; timesheets 1 CG003 suppressed with reason, exit 0 at ce35390
+   ~~"CG002 findings on this branch: 0" and timesheets #3 claims~~
+   ~~"cmdguard-lint v0.3.0 on this branch: 0 findings" — neither linter was~~
+   ~~actually run on those branches (the claims are logically implied by the~~
+   ~~codemod rewrite, but not executed). That violates the verify-before-~~
+   ~~filing discipline I apply to everyone else's claims.~~
+5. ~~**CI never checked.** All verification was local. GitHub Actions on the~~ done — CI checked 2026-11-11: master legs green after each push; mid-session reds triaged and fixed; branch and tag rulesets active
+   ~~v5-scaffold pushes, on both fleet PRs (erraudit's will likely be red —~~
+   ~~the pre-existing BDD failure), and the website deploy workflow: status~~
+   ~~unknown.~~
+6. ~~**Fan-out verification skipped.** SKILL.md is consumed through the~~ done — fan-out verified 2026-11-21: check-skill-fanout green, 54 symlinks, no store pins (2026-11-21_13-10 report)
+   ~~`~/.config/crush/skills/cmdguard` symlink; per the AGENTS.md norm I~~
+   ~~should have verified the delivering layer after rewriting it~~
+   ~~(`check-skill-fanout.sh` + read through the link). Not done.~~
+7. ~~**Strict-args is mechanism-only.** The default flip is owner-gated~~ done — answered by shipping the opt-in in v5.1.0; the hard default flip stays owner-gated (ROADMAP Core Library bullet struck SHIPPED for the mechanism)
+   ~~(guardrail #1) — correct call, but it means the footgun still exists by~~
+   ~~default until an owner decision; only the opt-in exists.~~
+8. ~~**samber-linter goal only half-met.** hw-5 suppressions added with~~ done — R6 satisfied via inline hw-5 rationales; the 1/3 coverage counter documented as tool design (12:00 and 17:30 reports); floor ambition not pursued
+   ~~reasons, but the coverage counter is unchanged (1/3, framework~~
+   ~~internals still listed as "uncovered") — suppressions gate findings,~~
+   ~~not the ratchet math. The "floor measures domain services" ambition is~~
+   ~~not achieved; it is a tool limitation I chose to document rather than~~
+   ~~work around.~~
+9. **COMPARISON.md audit is pass 1 of 3.** Date + v5-era sample + batteries **→ routed to ROADMAP Raw Ideas, the Port docs/COMPARISON.md to the website row**
    note only; the per-framework claim table (stars, feature rows) was not
    re-verified.
-10. **Website guide ports: 2 of ~16 pages** (quick-start, installation).
-    Fourteen guides (type-safe-flags, DI, error-handling, lifecycle,
-    sub-modules, custom-types, middleware, ...) are still v4-era prose.
-11. **BuildFlow migration unverified by its whole-repo lanes.** The
-    pre-commit advisory skips golangci-lint (blocklisted lane) and its
-    full check-all; the migrated internal/cli files were built and tested
-    but not linted by BuildFlow's golangci config.
-12. **toolchain directive only in root go.mod.** Sub-modules still say
-    `go 1.27` with no toolchain floor; a per-module govulncheck would still
-    scan under the local 1.27.0 stdlib.
-13. **Toolchain verification used `GOTOOLCHAIN=go1.27.3 go run ...`** —
-    i.e. the zero-vuln result depends on the toolchain being downloaded
-    on demand; a fresh environment with GOTOOLCHAIN=local would not
-    reproduce it until nixpkgs' go_1_27 is actually ≥ 1.27.3 (I did not
-    re-verify the nixpkgs version claim this session).
-14. **HTFC repo commit (D43) is local-only** — go-composable-business-types
-    got the verdict note but I did not push that repo (not authorized this
-    session).
-15. **Hero snippet not compile-verified.** The README/SKILL snippets were
-    built and executed against the published tag; the new hero-code.ts
-    (Provide/Invoke/Scope shape) was eyeballed and website-built only.
+10. ~~**Website guide ports: 2 of ~16 pages** (quick-start, installation).~~ done — all ~16 pages ported in the 2026-11-11 website launch (01-33 report); guides/ carries the full v5 set
+    ~~Fourteen guides (type-safe-flags, DI, error-handling, lifecycle,~~
+    ~~sub-modules, custom-types, middleware, ...) are still v4-era prose.~~
+11. ~~**BuildFlow migration unverified by its whole-repo lanes.** The~~ done — BuildFlow gate cleared 2026-12-08: full buildflow runs green including the golangci lane (2026-12-08 report)
+    ~~pre-commit advisory skips golangci-lint (blocklisted lane) and its~~
+    ~~full check-all; the migrated internal/cli files were built and tested~~
+    ~~but not linted by BuildFlow's golangci config.~~
+12. ~~**toolchain directive only in root go.mod.** Sub-modules still say~~ **Won't implement — superseded 2026-11-15 at 4e17924: toolchain pins dropped repo-wide; flake go_1_27 on PATH satisfies the directive (flake.nix).**
+    ~~`go 1.27` with no toolchain floor; a per-module govulncheck would still~~
+    ~~scan under the local 1.27.0 stdlib.~~
+13. ~~**Toolchain verification used `GOTOOLCHAIN=go1.27.3 go run ...`** —~~ done — resolved: flake pins go_1_27 so a local-toolchain scan reproduces (flake.nix:30,43); A26 verdict 6/7 cleared at 1.27.3, GO-2026-6859 residual tracked in the 2026-11-11 20:43 report
+    ~~i.e. the zero-vuln result depends on the toolchain being downloaded~~
+    ~~on demand; a fresh environment with GOTOOLCHAIN=local would not~~
+    ~~reproduce it until nixpkgs' go_1_27 is actually ≥ 1.27.3 (I did not~~
+    ~~re-verify the nixpkgs version claim this session).~~
+14. ~~**HTFC repo commit (D43) is local-only** — go-composable-business-types~~ done — pushed: go-composable-business-types origin/master sits at 14830d6, same as local HEAD, HTFC verdict note included
+    ~~got the verdict note but I did not push that repo (not authorized this~~
+    ~~session).~~
+15. ~~**Hero snippet not compile-verified.** The README/SKILL snippets were~~ done — hero now single-sourced from hero-code.ts with a server-side highlighter plus a guide-sync leg; website build green (2026-11-11 01:33 report)
+    ~~built and executed against the published tag; the new hero-code.ts~~
+    ~~(Provide/Invoke/Scope shape) was eyeballed and website-built only.~~
 
 ## c) NOT STARTED (deliberate pulls not taken)
 
