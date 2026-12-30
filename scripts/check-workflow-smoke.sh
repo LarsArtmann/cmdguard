@@ -68,20 +68,22 @@ echo "=== workflow smoke: action pins ==="
 if ! gh auth status > /dev/null 2>&1; then
 	echo "SKIP no gh auth (run locally before a tag to audit the pins)"
 else
-	grep -rhoE 'uses: [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)?@[0-9a-f]{40}' .github/workflows/ |
-		sed 's/^uses: //' | sort -u | while read -r pin; do
-			repo=${pin%@*}
-			sha=${pin##*@}
-			resolved=$(gh api "repos/$repo/git/commits/$sha" --jq '.sha' 2> /dev/null |
-				grep -E '^[0-9a-f]{40}$' | head -n 1)
-			if [ "$resolved" = "$sha" ]; then
-				echo "ok   $repo @${sha:0:7} (commit)"
-			else
-				echo "FAIL $repo @${sha:0:7} is not a commit sha (tag object? dereference: gh api repos/$repo/git/tags/$sha --jq .object.sha)"
-			fi
-		done | tee /tmp/cmdguard-action-pins.$$ > /dev/null
-	bad=$(grep -c '^FAIL' /tmp/cmdguard-action-pins.$$ || true)
-	trash /tmp/cmdguard-action-pins.$$ 2> /dev/null || true
+	report=$(
+		grep -rhoE 'uses: [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)?@[0-9a-f]{40}' .github/workflows/ |
+			sed 's/^uses: //' | sort -u | while read -r pin; do
+				repo=${pin%@*}
+				sha=${pin##*@}
+				resolved=$(gh api "repos/$repo/git/commits/$sha" --jq '.sha' 2> /dev/null |
+					grep -E '^[0-9a-f]{40}$' | head -n 1)
+				if [ "$resolved" = "$sha" ]; then
+					echo "ok   $repo @${sha:0:7} (commit)"
+				else
+					echo "FAIL $repo @${sha:0:7} is not a commit sha (tag object? dereference: gh api repos/$repo/git/tags/$sha --jq .object.sha)"
+				fi
+			done
+	)
+	printf '%s\n' "$report"
+	bad=$(printf '%s\n' "$report" | grep -c '^FAIL' || true)
 	failures=$((failures + bad))
 fi
 
