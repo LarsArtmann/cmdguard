@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Fragment-level type-check for the Go snippets in the website docs.
 
 ``check-docs-api.py`` compiles the ``go`` fences that are complete programs.
@@ -173,9 +172,33 @@ IMPORT_SPEC = re.compile(r'^\s*(?:(\w+|[._])\s+)?"([^"]+)"\s*$')
 IMPORT_LINE = re.compile(r"^import\s+(.*)$")
 BLANK_IMPORT = re.compile(r'^(\s*(?:import\s+)?)(?:(?:\w+|[._])\s+)?(")')
 KEYWORDS = frozenset(
-    "break case chan const continue default defer else fallthrough for func "
-    "go goto if import interface map package range return select struct "
-    "switch type var".split()
+    {
+        "break",
+        "case",
+        "chan",
+        "const",
+        "continue",
+        "default",
+        "defer",
+        "else",
+        "fallthrough",
+        "for",
+        "func",
+        "go",
+        "goto",
+        "if",
+        "import",
+        "interface",
+        "map",
+        "package",
+        "range",
+        "return",
+        "select",
+        "struct",
+        "switch",
+        "type",
+        "var",
+    }
 )
 DIAGNOSTIC = re.compile(r"^frag/(\d{4})(?:-([a-z]+))?/main\.go:(\d+):\d+: (.*)$")
 NOT_USED = re.compile(r"\bis not used$")
@@ -370,7 +393,7 @@ def _option_like(item: Item, blank: list[str], lines: list[str]) -> bool:
     if not OPTION_HEAD.match(blank[item.first].strip()):
         return False
     last = lines[item.end].strip()
-    return last.endswith(")") or last.endswith("),")
+    return last.endswith((")", "),"))
 
 
 def plan_fragment(path: str, line: int, code: str, index: int) -> Fragment:
@@ -646,7 +669,7 @@ def _diagnostics(output: str) -> tuple[dict[str, list[Diagnostic]], list[str]]:
     rest: list[str] = []
     last: str | None = None
     for raw in output.splitlines():
-        text = raw[5:] if raw.startswith("vet: ") else raw
+        text = raw.removeprefix("vet: ")
         match = DIAGNOSTIC.match(text)
         if match:
             index, variant, number, message = match.groups()

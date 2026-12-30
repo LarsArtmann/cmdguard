@@ -9,7 +9,8 @@
 # The real checks live in scripts/check-docs-api.py:
 #   1. no stale major anywhere in website/src (mdx, astro, ts, mjs)
 #   2. every v5.X / cli.X / sub-module symbol in the docs exists in source
-#   3. every complete Go program embedded in the docs compiles
+#   3. every Go snippet embedded in the docs type-checks: complete programs are
+#      built, every other fence is wrapped by check-docs-fragments.py
 #   4. the hero snippet has a single source of truth
 #   5. every guide carries a "Where to go next" section
 #   6. `$ taskctl describe` excerpts in the docs match the real binary's bytes
