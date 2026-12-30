@@ -24,7 +24,7 @@ MI1 covers it on master; the `4ce7f37` binary still shows it. Nothing pins it: `
 
 Versions
 
-- Binary in use: `buildflow version 4ce7f37` = `4ce7f37bbf28837201053f275b885185b1660ea3` (2026-12-28 12:02:59 +0100). Its store path entered the nix profile at 2026-12-28 13:51:53 +0100, four minutes before cmdguard's 2026-12-28T12:55Z `module-inventory` row — that row is the `4ce7f37` verdict.
+- Binary in use: `buildflow version 4ce7f37` = `4ce7f37bbf28837201053f275b885185b1660ea3` (2026-12-28 12:02:59 +0100). Its store path `3yc73lpf…-buildflow-4ce7f37` was registered 2026-12-28 13:51:55 +0100 (`nix path-info --json`, `registrationTime`), four minutes before cmdguard's 2026-12-28T12:55Z `module-inventory` row — that row is the `4ce7f37` verdict.
 - Master at read time: `abdaa327046ee422886c47f7fd13ae6963584c94` (2026-12-30 07:59:58 +0100), 308 commits after the binary's commit. HEAD moves with the auto-commit daemon; line numbers below are pinned to these two hashes.
 - Master build for the replay: `git archive abdaa3270…` into scratch, `GOFLAGS=-mod=readonly go build ./cmd/buildflow` (the `../branching-flow` replace resolved by a scratch symlink to the sibling checkout; the BuildFlow checkout was not written).
 
