@@ -159,7 +159,9 @@ COMMAND_NAME = re.compile(r"\b([a-z]\w*Cmd)\b")
 FLAGS_TYPE = re.compile(r"\b([A-Z]\w*Flags)\b")
 ERROR_NAME = re.compile(r"\b([a-z]\w*Err)\b")
 CONFIG_TYPE = re.compile(r"\b(?:v5|core)\.New(?:CLI|App|ParentCommand)\[(\w+)\]")
-OPTION_HEAD = re.compile(r"^(?:[A-Za-z_]\w*\.)*(?:With|Without)[A-Z]\w*(?:\[[^\]]*\])?\s*\(")
+OPTION_HEAD = re.compile(
+    r"^(?:[A-Za-z_]\w*\.)*(?:With|Without)[A-Z]\w*(?:\[[^\]]*\])?\s*\("
+)
 IMPORT_KEYWORD = re.compile(r"^import\b")
 DECL_HEAD = re.compile(r"^(type|var|const|func)\b\s*(.*)$")
 # Left-hand side of a short declaration whose first token is a plain name.
@@ -210,7 +212,9 @@ class Fragment:
     harness_imports: list[str] = dataclasses.field(default_factory=list)
     own_imports: list[Line] = dataclasses.field(default_factory=list)
     variants: dict[str, Variant] = dataclasses.field(default_factory=dict)
-    dirs: dict[str, str] = dataclasses.field(default_factory=dict)  # package dir -> variant
+    dirs: dict[str, str] = dataclasses.field(
+        default_factory=dict
+    )  # package dir -> variant
 
     def body(self) -> list[Item]:
         return [item for item in self.items if item.kind != "import"]
@@ -392,7 +396,13 @@ def plan_fragment(path: str, line: int, code: str, index: int) -> Fragment:
         shape = "mixed"
 
     fragment = Fragment(
-        path=path, line=line, code=code, blank=blank, items=items, shape=shape, index=index
+        path=path,
+        line=line,
+        code=code,
+        blank=blank,
+        items=items,
+        shape=shape,
+        index=index,
     )
     if shape != UNCLASSIFIED:
         _collect_prelude(fragment, lines)
@@ -404,7 +414,9 @@ def _referenced(fragment: Fragment, name: str) -> bool:
     return re.search(r"\b" + re.escape(name) + r"\b", fragment.blank) is not None
 
 
-def _free_names(fragment: Fragment, pattern: re.Pattern[str], declared: set[str]) -> list[str]:
+def _free_names(
+    fragment: Fragment, pattern: re.Pattern[str], declared: set[str]
+) -> list[str]:
     return sorted(
         {
             match.group(1)
@@ -440,7 +452,9 @@ def _collect_prelude(fragment: Fragment, lines: list[str]) -> None:
 
     # xHandler: the handler signature implied by the flags struct next to it.
     for name in _free_names(fragment, HANDLER_NAME, declared):
-        match = re.search(r"([\w.]+)\{\s*\},\s*" + re.escape(name) + r"\b", fragment.blank)
+        match = re.search(
+            r"([\w.]+)\{\s*\},\s*" + re.escape(name) + r"\b", fragment.blank
+        )
         flag = match.group(1).split(".")[-1] if match else "NoFlags"
         flags.add(flag)
         take(config)
@@ -451,7 +465,9 @@ def _collect_prelude(fragment: Fragment, lines: list[str]) -> None:
     # xCmd: a command of the page's config with no flags of its own.
     for name in _free_names(fragment, COMMAND_NAME, declared):
         take(config)
-        extra.append(f'var {name}, _ = v5.NewCommand[{config}]("{name[:-3]}", v5.NoFlags{{}}, nil)')
+        extra.append(
+            f'var {name}, _ = v5.NewCommand[{config}]("{name[:-3]}", v5.NoFlags{{}}, nil)'
+        )
     # XFlags / xErr: a flags struct or an error value the prose owns.
     flags |= set(_free_names(fragment, FLAGS_TYPE, declared))
     for name in _free_names(fragment, ERROR_NAME, declared):
@@ -478,7 +494,9 @@ def _shown_imports(fragment: Fragment, lines: list[str]) -> set[str]:
     for item in fragment.items:
         if item.kind == "import":
             for alias, pkg in _import_specs(item, lines):
-                shown.add(pkg.rsplit("/", 1)[-1] if alias in (None, "", "_", ".") else alias)
+                shown.add(
+                    pkg.rsplit("/", 1)[-1] if alias in (None, "", "_", ".") else alias
+                )
     return shown
 
 
@@ -517,7 +535,9 @@ def _render(fragment: Fragment, lines: list[str]) -> None:
     for item in fragment.items:
         if item.kind != "import":
             continue
-        for offset, text in enumerate(lines[item.start : item.end + 1], start=item.start):
+        for offset, text in enumerate(
+            lines[item.start : item.end + 1], start=item.start
+        ):
             if fragment.shape == "import" and '"' in text:
                 text = BLANK_IMPORT.sub(r"\1_ \2", text)
             fragment.own_imports.append((text, doc + offset))
@@ -533,7 +553,10 @@ def _render(fragment: Fragment, lines: list[str]) -> None:
 
     def mapped(item: Item, indent: str = "\t") -> list[Line]:
         chunk = lines[item.start : item.end + 1]
-        return [(indent + text, doc + offset) for offset, text in enumerate(chunk, start=item.start)]
+        return [
+            (indent + text, doc + offset)
+            for offset, text in enumerate(chunk, start=item.start)
+        ]
 
     body = fragment.body()
     decls: list[Line] = []
@@ -657,8 +680,16 @@ def _report(
     fail,
     rel,
 ) -> None:
-    what = "does not parse inside its wrapper" if verdict == UNCLASSIFIED else "does not type-check"
-    hint = "; add // skip-validate inside the fence if that is intended" if verdict == UNCLASSIFIED else ""
+    what = (
+        "does not parse inside its wrapper"
+        if verdict == UNCLASSIFIED
+        else "does not type-check"
+    )
+    hint = (
+        "; add // skip-validate inside the fence if that is intended"
+        if verdict == UNCLASSIFIED
+        else ""
+    )
     lines: list[str] = []
     for variant in sorted(errors, key=lambda name: (len(errors[name]), name)):
         if len(fragment.variants) > 1:
@@ -674,7 +705,13 @@ def _report(
 
 
 def _check_group(
-    group: list[Fragment], work: str, go_bin: str, gofmt: str | None, env: dict[str, str], fail, rel
+    group: list[Fragment],
+    work: str,
+    go_bin: str,
+    gofmt: str | None,
+    env: dict[str, str],
+    fail,
+    rel,
 ) -> list[tuple[Fragment, str]]:
     """Type-check all fragments of one shape; returns (fragment, verdict) pairs."""
     verdicts: list[tuple[Fragment, str]] = []
@@ -696,7 +733,9 @@ def _check_group(
                 _run([gofmt, "-e", *files], work, env, stdout=False)
             )
             if rest:
-                fail("gofmt on the generated fragment files failed:\n" + "\n".join(rest))
+                fail(
+                    "gofmt on the generated fragment files failed:\n" + "\n".join(rest)
+                )
                 return verdicts + [(fragment, fragment.shape) for fragment in todo]
 
         parseable = [name for name in names if name not in parse_errors]
@@ -705,13 +744,21 @@ def _check_group(
             # The wrapper appends ``return nil`` after the snippet, which the
             # unreachable analyzer would flag whenever the snippet ends in a return.
             output = _run(
-                [go_bin, "vet", "-unreachable=false", *[f"./{name}" for name in parseable]],
+                [
+                    go_bin,
+                    "vet",
+                    "-unreachable=false",
+                    *[f"./{name}" for name in parseable],
+                ],
                 work,
                 env,
             )
             vet_errors, rest = _diagnostics(output)
             if rest:
-                fail(f"go vet on {len(parseable)} doc fragments failed:\n" + "\n".join(rest))
+                fail(
+                    f"go vet on {len(parseable)} doc fragments failed:\n"
+                    + "\n".join(rest)
+                )
                 return verdicts + [(fragment, fragment.shape) for fragment in todo]
 
         retry: list[Fragment] = []
@@ -722,17 +769,30 @@ def _check_group(
             }
             if any(not errors for errors in found.values()):
                 clean = [variant for variant, errors in found.items() if not errors]
-                verdict = "expr" if "expr" in clean and "stmt" not in clean else fragment.shape
+                verdict = (
+                    "expr"
+                    if "expr" in clean and "stmt" not in clean
+                    else fragment.shape
+                )
                 verdicts.append((fragment, verdict))
-            elif not any(name in parse_errors for name in fragment.dirs) and _can_wrap_expr(fragment) and all(
-                NOT_USED.search(message) for errors in found.values() for _, message in errors
+            elif (
+                not any(name in parse_errors for name in fragment.dirs)
+                and _can_wrap_expr(fragment)
+                and all(
+                    NOT_USED.search(message)
+                    for errors in found.values()
+                    for _, message in errors
+                )
             ):
                 _add_expr_variant(fragment)
                 retry.append(fragment)
             else:
-                verdict = UNCLASSIFIED if all(fragment.dirs) and all(
-                    name in parse_errors for name in fragment.dirs
-                ) else fragment.shape
+                verdict = (
+                    UNCLASSIFIED
+                    if all(fragment.dirs)
+                    and all(name in parse_errors for name in fragment.dirs)
+                    else fragment.shape
+                )
                 _report(fragment, found, verdict, fail, rel)
                 verdicts.append((fragment, verdict))
         todo = retry
@@ -772,6 +832,8 @@ def check_fragments(
 
     for shape in sorted({fragment.shape for fragment in planned}):
         group = [fragment for fragment in planned if fragment.shape == shape]
-        for _fragment, verdict in _check_group(group, work, go_bin, gofmt, env, fail, rel):
+        for _fragment, verdict in _check_group(
+            group, work, go_bin, gofmt, env, fail, rel
+        ):
             counts[verdict] = counts.get(verdict, 0) + 1
     return counts

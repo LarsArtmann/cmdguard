@@ -6,7 +6,9 @@ Checks, in order:
      except the changelog and the v4-to-v5 migration page where v4 is the subject.
   2. Every ``v5.X`` / ``cli.X`` / ``core.X`` / sub-module ``X.Y`` symbol mentioned in the docs
      exists in the source tree.
-  3. Every full Go program embedded in the docs compiles against the local v5 API.
+  3. Every Go snippet embedded in the docs type-checks against the local v5 API:
+     complete programs are built, every other fence is wrapped into a
+     compile-only package by check-docs-fragments.py.
   4. Every guide carries a "Where to go next" section.
   5. Every ``$ taskctl describe`` excerpt matches the real binary's bytes
      (elided at the guide's own ``/* ... */`` cut marks, verbatim elsewhere).
@@ -18,6 +20,7 @@ relative to this file.
 from __future__ import annotations
 
 import glob
+import importlib.util
 import os
 import re
 import shutil
@@ -189,94 +192,151 @@ def check_symbols() -> None:
 
 
 def go_blocks() -> list[tuple[str, int, str]]:
+    """Every ```go fence in the docs as (path, fence line, code)."""
     blocks: list[tuple[str, int, str]] = []
     for path in glob.glob(os.path.join(DOCS, "**", "*.mdx"), recursive=True):
         text = read_text(path)
         for match in re.finditer(r"```go\n(.*?)```", text, re.DOTALL):
-            code = match.group(1)
-            if not code.lstrip().startswith("package main"):
-                continue
             line = text.count("\n", 0, match.start()) + 1
-            blocks.append((path, line, code))
+            blocks.append((path, line, match.group(1)))
     return blocks
 
 
-def compile_samples() -> None:
-    blocks = go_blocks()
-    if not blocks:
-        return
+def is_program(code: str) -> bool:
+    return code.lstrip().startswith("package main")
 
+
+def doc_module(work: str) -> dict[str, str] | None:
+    """Create the throwaway module that resolves doc snippets against this repo.
+
+    Returns the environment to run go commands in, or None after reporting a
+    failure. The module's replace directives point at the local tree, so a
+    snippet importing ``github.com/larsartmann/cmdguard/v5/pkg/cmdguard/v5``
+    sees the working copy, not a released tag.
+    """
     go_bin = shutil.which("go")
     if go_bin is None:
-        print("SKIP: go not on PATH, cannot compile doc samples")
-        return
+        print("SKIP: go not on PATH, cannot compile doc snippets")
+        return None
 
-    work = tempfile.mkdtemp(prefix="cmdguard-docs-")
-    try:
-        module = os.path.join(work, "go.mod")
-        requires = [
-            "github.com/larsartmann/cmdguard/v5 v5.0.0",
-            "github.com/larsartmann/cmdguard/core v0.1.0",
-            *[f"github.com/larsartmann/cmdguard/{name} v0.0.0" for name in SUBMODULES],
-            "github.com/samber/do/v2 v2.1.0",
-            "github.com/larsartmann/go-output v0.38.7",
-            "github.com/larsartmann/samber-do-auditlog v0.12.1",
-        ]
-        replaces = [
-            "github.com/larsartmann/cmdguard/v5 => " + ROOT,
-            "github.com/larsartmann/cmdguard/core => " + CORE_DIR,
-        ] + [
-            f"github.com/larsartmann/cmdguard/{name} => {path}"
-            for name, path in SUBMODULES.items()
-        ]
+    requires = [
+        "github.com/larsartmann/cmdguard/v5 v5.0.0",
+        "github.com/larsartmann/cmdguard/core v0.1.0",
+        *[f"github.com/larsartmann/cmdguard/{name} v0.0.0" for name in SUBMODULES],
+        "github.com/samber/do/v2 v2.1.0",
+        "github.com/larsartmann/go-output v0.38.7",
+        "github.com/larsartmann/samber-do-auditlog v0.12.1",
+        # Pinned so -mod=mod needs no proxy lookups for snippet-only imports.
+        "github.com/spf13/cobra v1.10.2",
+        "github.com/spf13/pflag v1.1.0",
+        "go.opentelemetry.io/otel/trace v1.48.0",
+    ]
+    replaces = [
+        "github.com/larsartmann/cmdguard/v5 => " + ROOT,
+        "github.com/larsartmann/cmdguard/core => " + CORE_DIR,
+    ] + [
+        f"github.com/larsartmann/cmdguard/{name} => {path}"
+        for name, path in SUBMODULES.items()
+    ]
 
-        with open(module, "w", encoding="utf-8") as handle:
-            handle.write("module docscheck\n\ngo 1.27\n\nrequire (\n")
-            handle.writelines(f"\t{requirement}\n" for requirement in requires)
-            handle.write(")\n\nreplace (\n")
-            handle.writelines(f"\t{replacement}\n" for replacement in replaces)
-            handle.write(")\n")
+    with open(os.path.join(work, "go.mod"), "w", encoding="utf-8") as handle:
+        handle.write("module docscheck\n\ngo 1.27\n\nrequire (\n")
+        handle.writelines(f"\t{requirement}\n" for requirement in requires)
+        handle.write(")\n\nreplace (\n")
+        handle.writelines(f"\t{replacement}\n" for replacement in replaces)
+        handle.write(")\n")
 
-        env = os.environ | {
-            "GOWORK": "off",
-            "GOEXPERIMENT": "jsonv2",
-            "GOFLAGS": "-mod=mod",
-        }
-        tidy = subprocess.run(  # nosec B603
-            [go_bin, "mod", "tidy"],
+    env = os.environ | {
+        "GOWORK": "off",
+        "GOEXPERIMENT": "jsonv2",
+        "GOFLAGS": "-mod=mod",
+    }
+    tidy = subprocess.run(  # nosec B603
+        [go_bin, "mod", "tidy"],
+        cwd=work,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if tidy.returncode != 0:
+        fail(f"go mod tidy for doc samples failed:\n{tidy.stderr.strip()[:2000]}")
+        return None
+    return env
+
+
+def compile_samples(
+    blocks: list[tuple[str, int, str]], work: str, env: dict[str, str]
+) -> int:
+    """Build every complete program in the docs; returns how many were built."""
+    go_bin = shutil.which("go")
+    if go_bin is None or not blocks:
+        return 0
+
+    for index, (path, line, code) in enumerate(blocks):
+        sample_dir = os.path.join(work, f"sample{index}")
+        os.makedirs(sample_dir, exist_ok=True)
+        with open(os.path.join(sample_dir, "main.go"), "w", encoding="utf-8") as handle:
+            handle.write(code)
+
+        build = subprocess.run(  # nosec B603
+            [go_bin, "build", "-o", os.devnull, "./sample" + str(index)],
             cwd=work,
             env=env,
             capture_output=True,
             text=True,
             check=False,
         )
-        if tidy.returncode != 0:
-            fail(f"go mod tidy for doc samples failed:\n{tidy.stderr.strip()[:2000]}")
-            return
-
-        for index, (path, line, code) in enumerate(blocks):
-            sample_dir = os.path.join(work, f"sample{index}")
-            os.makedirs(sample_dir, exist_ok=True)
-            with open(
-                os.path.join(sample_dir, "main.go"), "w", encoding="utf-8"
-            ) as handle:
-                handle.write(code)
-
-            build = subprocess.run(  # nosec B603
-                [go_bin, "build", "-o", os.devnull, "./sample" + str(index)],
-                cwd=work,
-                env=env,
-                capture_output=True,
-                text=True,
-                check=False,
+        if build.returncode != 0:
+            fail(
+                f"{rel(path)}:{line} Go sample does not compile:\n"
+                f"{build.stderr.strip()[:2000]}"
             )
-            if build.returncode != 0:
-                fail(
-                    f"{rel(path)}:{line} Go sample does not compile:\n"
-                    f"{build.stderr.strip()[:2000]}"
-                )
+    return len(blocks)
+
+
+def fragment_harness():
+    """Load the sibling script (its name has a hyphen, so not importable by name)."""
+    path = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "check-docs-fragments.py"
+    )
+    spec = importlib.util.spec_from_file_location("check_docs_fragments", path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module  # dataclasses look their module up here
+    spec.loader.exec_module(module)
+    return module
+
+
+def check_fragments(
+    blocks: list[tuple[str, int, str]], work: str, env: dict[str, str]
+) -> int:
+    """Type-check every non-program fence; returns how many were checked."""
+    go_bin = shutil.which("go")
+    if go_bin is None:
+        return 0
+    counts = fragment_harness().check_fragments(
+        blocks, work=work, go_bin=go_bin, env=env, fail=fail, rel=rel
+    )
+    shapes = ", ".join(f"{shape}={counts[shape]}" for shape in sorted(counts))
+    print(f"doc fragments type-checked: {sum(counts.values())} ({shapes})")
+    return sum(count for shape, count in counts.items() if shape != "unclassified")
+
+
+def check_snippets() -> str:
+    """Compile the doc programs and type-check the fragments; returns a summary."""
+    blocks = go_blocks()
+    programs = [block for block in blocks if is_program(block[2])]
+    fragments = [block for block in blocks if not is_program(block[2])]
+    work = tempfile.mkdtemp(prefix="cmdguard-docs-")
+    try:
+        env = doc_module(work)
+        if env is None:
+            return "doc samples"
+        built = compile_samples(programs, work, env)
+        checked = check_fragments(fragments, work, env)
     finally:
         shutil.rmtree(work, ignore_errors=True)
+    return f"{built} doc programs and {checked} doc fragments"
 
 
 def check_guide_next_sections() -> None:
@@ -388,7 +448,7 @@ def main() -> int:
     check_hero_single_source()
     check_quick_start()
     check_symbols()
-    compile_samples()
+    snippets = check_snippets()
     check_guide_next_sections()
     check_describe_excerpt()
 
@@ -397,7 +457,7 @@ def main() -> int:
         print(f"check-guide-sync FAILED with {len(failures)} finding(s).")
         return 1
 
-    print("check-guide-sync OK: docs, API symbols, and doc samples match the code")
+    print(f"check-guide-sync OK: docs, API symbols, and {snippets} match the code")
     return 0
 
 
