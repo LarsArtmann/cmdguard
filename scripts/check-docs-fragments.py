@@ -36,11 +36,12 @@ Prelude
 Snippets borrow bindings from the prose around them ("given a cli built from
 your AppConfig"). The harness declares them at package level, but only those a
 fragment references, and never when the fragment declares the name itself
-(see PRELUDE). Two name families are inferred per fragment: ``xHandler``
-becomes ``func(context.Context, *AppConfig, F) error`` with ``F`` the flags
-struct passed next to it, and ``xCmd`` a ``v5.Command[AppConfig, v5.NoFlags]``.
-Statements that declare variables the snippet never reads again (the docs
-show the result, not the use) get a ``_, _ = a, b`` line after them.
+(see PRELUDE). Four name families are inferred per fragment: ``xHandler``
+becomes ``func(context.Context, *T, F) error`` with ``T`` the config type the
+page builds its CLI from and ``F`` the flags struct passed next to it, ``xCmd``
+a ``v5.Command[T, v5.NoFlags]``, ``XFlags`` an empty struct and ``xErr`` an
+error. Statements that declare variables the snippet never reads again (the
+docs show the result, not the use) get a ``_, _ = a, b`` line after them.
 """
 
 from __future__ import annotations
@@ -155,6 +156,9 @@ DEPENDS: dict[str, tuple[str, ...]] = {
 
 HANDLER_NAME = re.compile(r"\b([a-z]\w*Handler)\b")
 COMMAND_NAME = re.compile(r"\b([a-z]\w*Cmd)\b")
+FLAGS_TYPE = re.compile(r"\b([A-Z]\w*Flags)\b")
+ERROR_NAME = re.compile(r"\b([a-z]\w*Err)\b")
+CONFIG_TYPE = re.compile(r"\b(?:v5|core)\.New(?:CLI|App|ParentCommand)\[(\w+)\]")
 OPTION_HEAD = re.compile(r"^(?:[A-Za-z_]\w*\.)*(?:With|Without)[A-Z]\w*(?:\[[^\]]*\])?\s*\(")
 IMPORT_KEYWORD = re.compile(r"^import\b")
 DECL_HEAD = re.compile(r"^(type|var|const|func)\b\s*(.*)$")
@@ -415,6 +419,7 @@ def _collect_prelude(fragment: Fragment, lines: list[str]) -> None:
     declared = _top_level_names(fragment.items, lines)
     names: list[str] = []
     extra: list[str] = []
+    flags: set[str] = set()
 
     def take(name: str) -> None:
         if name in declared or name in names:
