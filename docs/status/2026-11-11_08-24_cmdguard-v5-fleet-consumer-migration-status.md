@@ -66,17 +66,17 @@ Already-v5 consumers touched only to repair stale Nix pins: **erraudit**,
 
 Per repository:
 
-1. Capture baseline: `go build ./...` + `go test ./... -count=1`.
-2. Run the shipped codemod (`docs/migration_v4_v5/codemod.sh`).
-3. Pin `github.com/larsartmann/cmdguard/v5 v5.0.0` in `go.mod`.
-4. `go mod tidy`, `go build ./...`.
-5. Fix compile/runtime fallout individually.
-6. Re-run tests; compare failures against the baseline (worktree A/B where needed).
-7. Update living docs (`AGENTS.md`, `README.md`, `FEATURES.md`, `TODO_LIST.md`,
-   `ROADMAP.md`, `STACK.md`, `CONTRIBUTING.md`, `docs/dev/*`, `docs/agents/*`)
-   and functional pins (`flake.nix`, `scripts/pin-guard.sh`, `go.work`).
-8. Re-vendor where the repo commits/uses `vendor/`.
-9. Verify with `cmdguard-lint` (0 CG002) and binary smoke (`--help`, `describe`).
+1. ~~Capture baseline: `go build ./...` + `go test ./... -count=1`.~~ done — "baselines captured for all 24 listed repos (appendix evidence: /tmp/mig/baseline)"
+2. ~~Run the shipped codemod (`docs/migration_v4_v5/codemod.sh`).~~ done — "the codemod ran per repo; its mis-scoped run and the later hardening are in section d and A34"
+3. ~~Pin `github.com/larsartmann/cmdguard/v5 v5.0.0` in `go.mod`.~~ done — "v5.0.0 pinned across the 25 repos + cv; the 17:30 session re-pinned 27 of them to v5.1.0"
+4. ~~`go mod tidy`, `go build ./...`.~~ done — "tidy + build per module; the 30/30 build sweep held (section a.2)"
+5. ~~Fix compile/runtime fallout individually.~~ done — "fallout fixed per repo (section a.5: crm replaces, templ regen, go.work repair, exit paths)"
+6. ~~Re-run tests; compare failures against the baseline (worktree A/B where needed).~~ done — "tests re-run and classified; A/B worktrees used four times (section d)"
+7. ~~Update living docs (`AGENTS.md`, `README.md`, `FEATURES.md`, `TODO_LIST.md`,~~ done — "44 living-doc files across the fleet + 1 in cv updated (section a.5)"
+   ~~`ROADMAP.md`, `STACK.md`, `CONTRIBUTING.md`, `docs/dev/*`, `docs/agents/*`)~~
+   ~~and functional pins (`flake.nix`, `scripts/pin-guard.sh`, `go.work`).~~
+8. ~~Re-vendor where the repo commits/uses `vendor/`.~~ done — "re-vendored in media-atlas, mr-sync, file-and-image-renamer, project-dependency-graph (section a.5)"
+9. ~~Verify with `cmdguard-lint` (0 CG002) and binary smoke (`--help`, `describe`).~~ done — "0 CG002 across the fleet (section a.3) and the smoke suite ran (section a.6)"
 
 ---
 
