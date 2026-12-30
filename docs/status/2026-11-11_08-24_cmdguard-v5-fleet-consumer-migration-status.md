@@ -213,20 +213,20 @@ All 30 modules pass `go build ./...`:
 
 ## c) NOT STARTED
 
-1. `nix flake lock --update-input cmdguard` + `nix build`/`nix flake check` for
-   the 9 Nix-managed repos.
-2. Releasing **cmdguard v5.0.1** to remove the leaked indirect requires
-   (templ and friends) from the root and sub-module go.mod files.
-3. Removing the temporary top-level `replace github.com/a-h/templ` pins
-   (CV, cv, nsfw-classifier, Zlota44) after that release.
-4. Migrating out-of-scope v4 holders: `bank-sync`, `DiscordSync`,
-   `Code-Quality-Agent`, `ci-siblings/go-cqrs-lite`, and the staged worktrees
-   (`crm-stage-t13b`, `cv-stage-crmfix`, `BuildFlow-pr44`) — or archiving them.
-5. Updating `cmdguard/docs/MIGRATION_v4_v5.md` with the traps discovered today
-   (templ floor, Nix lock, codemod's unconditional identifier renames).
-6. A fleet-wide CI-able verification script (what I ran ad hoc).
-7. Consumer-side `golangci-lint`/`go vet`/`-race` sweeps.
-8. CHANGELOG/docs of the "what changed for me" kind in each consumer.
+1. ~~`nix flake lock --update-input cmdguard` + `nix build`/`nix flake check` for~~ done — "locks were refreshed to v5-era cmdguard revs in all 9 repos after this report and crm ran the full chain (nix build exit 0, nix flake check exit 0, verify-pinned full) on 2026-11-11 per crm GATES.md"
+   ~~the 9 Nix-managed repos.~~
+2. ~~Releasing **cmdguard v5.0.1** to remove the leaked indirect requires~~ **NOT-DO — "no release removed the leaked indirects: the v5.1.0 go.mod still requires templ v0.3.1100 indirect and flightrecorder still lists 65 indirect requires today; no living row tracks it".**
+   ~~(templ and friends) from the root and sub-module go.mod files.~~
+3. ~~Removing the temporary top-level `replace github.com/a-h/templ` pins~~ done — "the fleet upgraded instead of pinning: CV, nsfw-classifier and Zlota44 ride templ v0.3.1118 with templ-components v1.28+ today and the templ replace pins are gone (Zlota44 keeps a same-version no-op)"
+   ~~(CV, cv, nsfw-classifier, Zlota44) after that release.~~
+4. ~~Migrating out-of-scope v4 holders: `bank-sync`, `DiscordSync`,~~ done — "resolved by attrition: bank-sync, DiscordSync and Code-Quality-Agent hold no cmdguard require in go.mod today, ci-siblings and the three staged worktrees are gone; staged-worktree policy stays ROADMAP Q3"
+   ~~`Code-Quality-Agent`, `ci-siblings/go-cqrs-lite`, and the staged worktrees~~
+   ~~(`crm-stage-t13b`, `cv-stage-crmfix`, `BuildFlow-pr44`) — or archiving them.~~
+5. ~~Updating `cmdguard/docs/MIGRATION_v4_v5.md` with the traps discovered today~~ done — "docs/MIGRATION_v4_v5.md section 3 Known traps records the templ floor, the Nix lock step and the codemod scoping (A27, verified in the file)"
+   ~~(templ floor, Nix lock, codemod's unconditional identifier renames).~~
+6. ~~A fleet-wide CI-able verification script (what I ran ad hoc).~~ done — "scripts/fleet-sweep.sh (26-repo vet + lint verdict table) and scripts/fleet-bump.sh exist; CI scheduling is TODO_LIST CI2"
+7. ~~Consumer-side `golangci-lint`/`go vet`/`-race` sweeps.~~ done — "the vet + golangci legs ran 26/26 green (A09/FM8, 17:30 report); the race leg stayed out of the sweep (see section b item 6)"
+8. ~~CHANGELOG/docs of the "what changed for me" kind in each consumer.~~ **NOT-DO — "same A47 gap as section b item 7: the per-consumer what-changed batch never ran fleet-wide (17:42 report verdict)".**
 
 ---
 
