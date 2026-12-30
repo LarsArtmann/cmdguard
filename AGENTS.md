@@ -133,7 +133,7 @@ cmdguard/
 ├── lychee.toml               # External link checker config (archived-doc exclusions)
 ├── scripts/                  # Truth gates: pre-tag-check, check-docs-api, check-jsonld, check-website-*, fleet-*
 ├── go.work                   # Go workspace (9 modules) — LOCAL ONLY, not committed (untracked since d29bc4d)
-├── core/                     # CORE MODULE github.com/larsartmann/cmdguard/core (ADR-002): the typed-flag engine (cobra + samber/do + pflag ONLY, stdlib json v1); slim consumers import THIS. Own go.mod, own tests (171 files), testdata/, core/testutil/ shared assertions
+├── core/                     # CORE MODULE github.com/larsartmann/cmdguard/core (ADR-002): the typed-flag engine (cobra + samber/do + pflag ONLY, stdlib JSON only); slim consumers import THIS. Own go.mod, own tests (171 files), testdata/, core/testutil/ shared assertions
 ├── pkg/cmdguard/v5/compat_generated.go  # root re-export layer over core (scripts/gen-compat.py regenerates; hand edits lost)
 ├── pkg/cmdguard/v5/fang.go   # fang executor + WithFang* options (core never imports fang)
 ├── flake.nix                 # Nix dev shell, formatter, checks
@@ -178,7 +178,7 @@ Each sub-module is independently importable — core has **zero** dependencies o
 
 ### GOEXPERIMENT=jsonv2
 
-The project uses `encoding/json/v2` and `encoding/json/jsontext` (experimental in Go 1.26). The `GOEXPERIMENT=jsonv2` flag is set in `flake.nix` devShells. All `go build`/`go test` commands require this flag. When Go 1.27+ makes json/v2 default, the flag can be removed.
+The project uses `encoding/json/v2` and `encoding/json/jsontext` (experimental in Go 1.26, ungated since Go 1.27: on go1.27.5 `GOEXPERIMENT=jsonv2=off` answers `unknown GOEXPERIMENT` and every module builds without the variable, verified 2026-12-30). The `GOEXPERIMENT=jsonv2` flag is still set in `flake.nix` devShells, the workflows and `scripts/pre-tag-check.sh`; on Go 1.27+ it is inert and can be dropped in one change. `core` uses v2 for the error envelope, `config explain`, config loading and key normalization, and v1 only for the byte-parity describe emitter (ADR-002, corrected 2026-12-30).
 
 Key v2 differences handled:
 
@@ -259,7 +259,7 @@ go build ./...                                   # Verify build
 
 ### Core module split (ADR-002, 2026-12-16 — issue #25)
 
-The library is TWO modules: `core/` (module `github.com/larsartmann/cmdguard/core`, package `core` — the typed-flag engine, requires ONLY cobra + samber/do/v2 + pflag, stdlib json v1) and the root `pkg/cmdguard/v5` (module `github.com/larsartmann/cmdguard/v5`, package `v5` — batteries-on wrapper: fang executor default, go-output, koanf loader, audit-log plugin). Full rationale and measurements in `docs/adr/002-core-module-split.md`. Rules that keep the split honest:
+The library is TWO modules: `core/` (module `github.com/larsartmann/cmdguard/core`, package `core` — the typed-flag engine, requires ONLY cobra + samber/do/v2 + pflag, stdlib JSON only) and the root `pkg/cmdguard/v5` (module `github.com/larsartmann/cmdguard/v5`, package `v5` — batteries-on wrapper: fang executor default, go-output, koanf loader, audit-log plugin). Full rationale and measurements in `docs/adr/002-core-module-split.md`. Rules that keep the split honest:
 
 - **In-root import inversion CANNOT prune the graph.** Go resolves a package's module graph from its go.mod's require list, so any root-module package — however few heavy symbols it references — drags fang/koanf/go-output/auditlog into every consumer. Only a separate go.mod can. Do not "simplify" by moving fang wiring back into core.
 - **testutil lives in the core module** (`core/testutil`, import `github.com/larsartmann/cmdguard/core/testutil`). A testutil package inside the ROOT module leaks root's whole graph into slim consumers: `go mod tidy` records the TEST dependencies of required modules (`go mod why`: `consumer → core → core.test → pkg/testutil`). testutil imports no cmdguard package, so core's internal (`package core`) and external (`package core_test`) tests both use it without cycles. Adding a testutil feature that wants cmdguard types means the feature does not belong in testutil. The root module ships `pkg/testutil` again (since v5.2.0, issue #45): a HAND-WRITTEN re-export of every exported identifier of `core/testutil` (type aliases, var aliases, thin wrappers for the generic funcs; imports only core/testutil and stdlib), so the v5.1.0 import path keeps compiling. `TestReexportParity` parses both packages and fails when core/testutil grows an export the root does not forward; `scripts/gen-compat.py` does not generate it. New code imports the core path directly, and core's tests still never import the root package.
