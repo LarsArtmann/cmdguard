@@ -20,12 +20,13 @@ How
                   ``v5.NewCommand[AppConfig](...)`` call with ``v5.NoFlags{}``
      ``expr``     a lone expression that is no statement -> ``var _ = <expr>``
 2. Each fragment becomes one tiny ``package frag`` in the doc-sample module
-   that ``compile_samples`` prepares (replace directives point at this repo).
-   Fragments never share a package: ``AppConfig`` and ``func main`` recur
-   across pages and would collide.
-3. All fragments of one shape go through ONE ``go vet`` run (``gofmt -e``
-   gates the generated files first); diagnostics are mapped back to the doc
-   file and the line inside the fence.
+   that ``check-docs-api.py`` prepares for the doc programs (its replace
+   directives point at this repo). Fragments never share a package:
+   ``AppConfig`` and ``func main`` recur across pages and would collide.
+3. All fragments of one shape go through ONE ``go vet -unreachable=false``
+   run (``gofmt -e`` gates the generated files first; the wrapper appends
+   ``return nil`` after the snippet, which the unreachable analyzer would
+   flag). Diagnostics are mapped back to the doc file and its line.
 4. Nothing is skipped silently: a fence that cannot be parsed inside its
    wrapper is reported as ``unclassified``. The only opt-out is a
    ``// skip-validate`` comment inside the fence.
@@ -538,19 +539,21 @@ def _comma(mapping: list[Line]) -> list[Line]:
 def _expression(mapping: list[Line]) -> list[Line]:
     """Turn the lines of a lone item into the right-hand side of ``var _ = ...``."""
     first = 0
-    while first < len(mapping) - 1 and mapping[first][0].strip().startswith("//"):
+    while first < len(mapping) and not mapping[first][0].strip():
+        first += 1
+    while first < len(mapping) and mapping[first][0].strip().startswith("//"):
         first += 1
     last = len(mapping) - 1
     while last > first and not mapping[last][0].strip():
         last -= 1
     head = mapping[first][0].strip().rstrip(",;")
-    tail = mapping[last][0].rstrip().rstrip(",;")
-    return (
-        mapping[:first]
-        + [(f"var _ = {head}", mapping[first][1])]
-        + mapping[first + 1 : last]
-        + [(tail, mapping[last][1])]
-    )
+    body = [
+        (f"var _ = {head}", mapping[first][1]),
+        *mapping[first + 1 : last],
+    ]
+    if last > first:
+        body.append((mapping[last][0].rstrip().rstrip(",;"), mapping[last][1]))
+    return mapping[:first] + body + mapping[last + 1 :]
 
 
 def _render(fragment: Fragment, lines: list[str]) -> None:
