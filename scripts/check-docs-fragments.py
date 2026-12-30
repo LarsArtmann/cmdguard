@@ -703,16 +703,13 @@ def _report(
     fail,
     rel,
 ) -> None:
-    what = (
-        "does not parse inside its wrapper"
-        if verdict == UNCLASSIFIED
-        else "does not type-check"
-    )
-    hint = (
-        "; add // skip-validate inside the fence if that is intended"
-        if verdict == UNCLASSIFIED
-        else ""
-    )
+    if verdict == UNCLASSIFIED:
+        what = (
+            "is unclassified: it does not parse inside its wrapper; "
+            "add // skip-validate inside the fence if that is intended"
+        )
+    else:
+        what = "does not type-check"
     lines: list[str] = []
     for variant in sorted(errors, key=lambda name: (len(errors[name]), name)):
         if len(fragment.variants) > 1:
