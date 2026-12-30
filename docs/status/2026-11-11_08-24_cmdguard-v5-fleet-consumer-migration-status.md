@@ -99,11 +99,11 @@ Per repository:
 
 All 30 modules pass `go build ./...`:
 
-| Group                   | Count | Result      |
-| ----------------------- | ----- | ----------- |
-| Listed consumer repos   | 24    | 24/24 build |
-| `cv` (lowercase, extra) | 1     | build       |
-| go-cqrs-lite `cmd/*/v4` | 5     | 5/5 build   |
+| Group                                                                                                                                             | Count  | Result          |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | --------------- |
+| ~~Listed consumer repos~~ done — the 30/30 build sweep held and the fleet re-verified at v5.1.0 (27 repos bumped, vet + lint green, 17:30 report) | ~~24~~ | ~~24/24 build~~ |
+| ~~`cv` (lowercase, extra)~~ done — cv origin/master carries the migration (FM7 SUPERSEDED; local fork preserved on local-fork-backup-20261111)    | ~~1~~  | ~~build~~       |
+| ~~go-cqrs-lite `cmd/*/v4`~~ done — the five cmd/*/v4 modules ride the workspace tidy and the go-cqrs-lite CI Tidy job (284d78ebe)                 | ~~5~~  | ~~5/5 build~~   |
 
 ### a.3 Lint (migration-specific rule)
 
@@ -238,21 +238,21 @@ All 30 modules pass `go build ./...`:
    ~~codemod across the **entire projects tree** for ~20–25 seconds before I~~
    ~~killed it. Detection and containment:~~
    ~~- Signature scan (`cmdguard/v5 v<4.x>` in go.mod) found exactly one~~
-     ~~half-migrated repo: **BuildFlow-pr44**. Its 8 touched files were reverted~~
-     ~~with a reverse patch of exactly that diff (the other 22 dirty files there~~
-     ~~were pre-existing and untouched).~~
+   ~~half-migrated repo: **BuildFlow-pr44**. Its 8 touched files were reverted~~
+   ~~with a reverse patch of exactly that diff (the other 22 dirty files there~~
+   ~~were pre-existing and untouched).~~
    ~~- **`cv`** was the only other repo the run partially rewrote; I completed~~
-     ~~its migration properly rather than reverting.~~
+   ~~its migration properly rather than reverting.~~
    ~~- **`cmdguard`'s own `docs/migration_v4_v5/roundtrip/_fixture/main.go`** was~~
-     ~~also rewritten (it must stay a v4 fixture). I found it only while writing~~
-     ~~this report and restored it.~~
+   ~~also rewritten (it must stay a v4 fixture). I found it only while writing~~
+   ~~this report and restored it.~~
    ~~- No other repository showed migrated paths or collateral identifier~~
-     ~~renames (`CommandMetadata`/`TypeCodec`/`HuhPrompter` scans were clean~~
-     ~~outside cmdguard consumers; the only `CommandMetadata` hits were CV's own~~
-     ~~pre-existing domain type and media-atlas's regenerated vendor).~~
+   ~~renames (`CommandMetadata`/`TypeCodec`/`HuhPrompter` scans were clean~~
+   ~~outside cmdguard consumers; the only `CommandMetadata` hits were CV's own~~
+   ~~pre-existing domain type and media-atlas's regenerated vendor).~~
    ~~- Not assessed: `BuildFlow.vendor.bak` (a non-git dead backup directory).~~
-     ~~Root cause: no argument validation in my wrapper script. This was avoidable~~
-     ~~and is the single worst thing in the session.~~
+   ~~Root cause: no argument validation in my wrapper script. This was avoidable~~
+   ~~and is the single worst thing in the session.~~
 2. ~~**Codemod false positive inside a migrated repo.** Running the codemod over~~ done — "renames now apply only to cmdguard-importing files (set_renames over cmdguard_go_files in codemod.sh, A34); the cqrs-lint golden was reverted the same day"
    ~~`go-cqrs-lite/cmd/cqrs-lint/v4` renamed that tool's **own**~~
    ~~`analyzer.CommandInfo` type to `CommandMetadata`, which broke its API-surface~~
@@ -277,21 +277,21 @@ All 30 modules pass `go build ./...`:
 
 **Pre-existing breakage confirmed by A/B (not mine, left or fixed as noted):**
 
-| Repo                           | Failure                                                               | Baseline?                     | Status                                 |
-| ------------------------------ | --------------------------------------------------------------------- | ----------------------------- | -------------------------------------- |
-| CV                             | `TestLoadIdentityPortalsSection`                                      | fails at HEAD                 | left (pre-existing)                    |
-| CV                             | render goldens (`seanthegeek` vs `crowdsecurity` order)               | fails at HEAD                 | left (non-deterministic fixture order) |
-| CV                             | `TestDefaultsYAMLContainsEveryConfigKey` (`crm.checkpoint_path`)      | fails at HEAD                 | left                                   |
-| nsfw-classifier                | `TestContainerHealthCheckJoinsAllFailures` (`oops.Join` single cause) | fails at pre-migration commit | left                                   |
-| projects-management-automation | health-probe panics (`Routes.Version` without `WithVersion`) ×2       | fails at pre-migration commit | left                                   |
-| go-cqrs-lite                   | `doc-check` path tests (README/recipes resolved from `cmd/`)          | fails at pre-migration commit | left                                   |
-| go-cqrs-lite                   | 2 `cqrs-lint` tests hang in `go/packages` (network/toolchain)         | hangs at pre-migration commit | left                                   |
-| crm                            | `internal/httpapi` test package: `undefined: createDeal`              | helper never existed at HEAD  | left                                   |
-| code-duplicate-analyzer        | templ/parse build failure                                             | fails at HEAD                 | **fixed**                              |
-| Standup-Killer                 | broken `go.work` (39 paths)                                           | fails at HEAD                 | **fixed**                              |
-| mr-sync                        | inconsistent vendoring                                                | fails at HEAD                 | **fixed**                              |
-| Zlota44                        | templ runtime/codegen mismatch + vendoring                            | fails at HEAD                 | **fixed**                              |
-| crm                            | stale go-cqrs-lite replaces (29)                                      | fails at HEAD                 | **fixed**                              |
+| Repo                                                                                                                                                                                                       | Failure                                                                   | Baseline?                         | Status                                     |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------- | ------------------------------------------ |
+| ~~CV~~ done — passes at CV HEAD today (FM2 STALE, 17:30 report item 13); the only CV red is its own TestKeywordLogoCoverage                                                                                | ~~`TestLoadIdentityPortalsSection`~~                                      | ~~fails at HEAD~~                 | ~~left (pre-existing)~~                    |
+| ~~CV~~ done — stable across five runs incl. -shuffle=on (struck section f item 12, 2026-12-10)                                                                                                             | ~~render goldens (`seanthegeek` vs `crowdsecurity` order)~~               | ~~fails at HEAD~~                 | ~~left (non-deterministic fixture order)~~ |
+| ~~CV~~ done — FM3 FIXED: crm.checkpoint_path added to defaultsCRMYAML, key ratchet test green (17:30 report item 14)                                                                                       | ~~`TestDefaultsYAMLContainsEveryConfigKey` (`crm.checkpoint_path`)~~      | ~~fails at HEAD~~                 | ~~left~~                                   |
+| ~~nsfw-classifier~~ done — passed three consecutive runs with exit 0 (struck section f item 14, 2026-12-10)                                                                                                | ~~`TestContainerHealthCheckJoinsAllFailures` (`oops.Join` single cause)~~ | ~~fails at pre-migration commit~~ | ~~left~~                                   |
+| ~~projects-management-automation~~ done — in the LarsArtmann/projects-management-automation repo — FM4 FIXED + PUSHED: NewServer clears routes.Version on an empty stamp, 10x green (17:30 report item 15) | ~~health-probe panics (`Routes.Version` without `WithVersion`) ×2~~       | ~~fails at pre-migration commit~~ | ~~left~~                                   |
+| ~~go-cqrs-lite~~ **NOT-DO — the path resolution was never fixed; FM5 (57982df48 there) fixed only the cqrs-lint timeouts; no living row.**                                                                 | ~~`doc-check` path tests (README/recipes resolved from `cmd/`)~~          | ~~fails at pre-migration commit~~ | ~~left~~                                   |
+| ~~go-cqrs-lite~~ done — in the LarsArtmann/go-cqrs-lite repo at `57982df48` — shared sync.Once BuildContext cut the two go/packages tests from 116s to about 24s (FM5, 17:30 report item 16)               | ~~2 `cqrs-lint` tests hang in `go/packages` (network/toolchain)~~         | ~~hangs at pre-migration commit~~ | ~~left~~                                   |
+| ~~crm~~ done — in the LarsArtmann/crm repo at `282329a6` — helper restored in carddavin/projection_test.go (2026-12-10, SU13)                                                                              | ~~`internal/httpapi` test package: `undefined: createDeal`~~              | ~~helper never existed at HEAD~~  | ~~left~~                                   |
+| ~~code-duplicate-analyzer~~ done — fixed in-session (a-h/parse downgrade, section a.5) and the repo is vet-clean in the 26/26 fleet sweep                                                                  | ~~templ/parse build failure~~                                             | ~~fails at HEAD~~                 | ~~**fixed**~~                              |
+| ~~Standup-Killer~~ done — the 39 use paths were repaired in-session (section a.5); the repo sweeps clean apart from its 2 standing CG003                                                                   | ~~broken `go.work` (39 paths)~~                                           | ~~fails at HEAD~~                 | ~~**fixed**~~                              |
+| ~~mr-sync~~ done — re-vendored in-session (section a.5) and again by the v5.1.0 fleet bump follow-up pass (17:30 report item 11)                                                                           | ~~inconsistent vendoring~~                                                | ~~fails at HEAD~~                 | ~~**fixed**~~                              |
+| ~~Zlota44~~ done — fixed in-session at 0.3.1070 (section a.5); since upgraded to templ v0.3.1118 + templ-components v1.28 (go.mod today)                                                                   | ~~templ runtime/codegen mismatch + vendoring~~                            | ~~fails at HEAD~~                 | ~~**fixed**~~                              |
+| ~~crm~~ done — the 29 replace directives were repaired in-session (section a.5); the crm chain went fully green on 2026-11-11 (crm GATES.md)                                                               | ~~stale go-cqrs-lite replaces (29)~~                                      | ~~fails at HEAD~~                 | ~~**fixed**~~                              |
 
 ---
 
@@ -352,13 +352,13 @@ All 30 modules pass `go build ./...`:
    ~~compile.~~
 10. ~~Verify the crm contact-notes fold nil-pointer after the concurrent~~ done — "done in the LarsArtmann/crm repo at `282329a6` — contact-notes fold verified: TestContactNotesProjectionAndSearchIndex and TestContactNotesKeyedBare pass (2026-12-10, SU13)"
     ~~workstream lands (its BDD suite is red for that reason).~~
-11. Fix CV `TestLoadIdentityPortalsSection`. **→ TODO_LIST Fleet follow-ups FM2 (repo: CV)**
+11. ~~Fix CV `TestLoadIdentityPortalsSection`.~~ done — "PASSES at CV HEAD today (FM2 STALE: the only CV red is its own TestKeywordLogoCoverage; 17:30 report item 13)"
 12. ~~Make CV's render goldens deterministic (fixture ordering) or regenerate them~~ done — "2026-12-10: CV render goldens stable across five runs of internal/render and internal/cli/platforms, three of them with -shuffle=on (13 pass, 2 Chrome PDF goldens skipped: no browser); the golden tests iterate slices, not maps"
     ~~deliberately.~~
-13. Fix CV `crm.checkpoint_path` missing defaultsYAML entry. **→ TODO_LIST Fleet follow-ups FM3 (repo: CV)**
+13. ~~Fix CV `crm.checkpoint_path` missing defaultsYAML entry.~~ done — "FM3 FIXED: crm.checkpoint_path added to defaultsCRMYAML and the key ratchet test is green (17:30 report item 14)"
 14. ~~Fix nsfw `TestContainerHealthCheckJoinsAllFailures` (single-failure join~~ done — "2026-12-10: nsfw-classifier TestContainerHealthCheckJoinsAllFailures (internal/app/app_test.go:281) passed three consecutive runs with exit 0"
     ~~shape).~~
-15. Fix pma's health-probe panics (`Routes.Version` without `WithVersion`). **→ TODO_LIST Fleet follow-ups FM4 (repo: projects-management-automation)**
+15. ~~Fix pma's health-probe panics (`Routes.Version` without `WithVersion`).~~ done — "done in the LarsArtmann/projects-management-automation repo — FM4 FIXED + PUSHED: NewServer clears routes.Version when cfg.Version is empty, 10x green (17:30 report item 15)"
 16. ~~Fix go-cqrs-lite `doc-check` path resolution (module lives at `cmd/…/v4`).~~ **NOT-DO — "doc-check path resolution was never fixed in go-cqrs-lite; FM5 (57982df48 there) fixed only the cqrs-lint go/packages timeouts; no living row".**
 17. Fix/skip the two hanging `cqrs-lint` `go/packages` tests in offline CI. **→ TODO_LIST Fleet follow-ups FM5 (repo: go-cqrs-lite)**
 18. ~~Commit `cv`'s migration (20 files). **→ TODO_LIST FM7 (repo: cv) — commit the migration**~~ done — cv origin/master carries the migration; local fork preserved on branch local-fork-backup-20261111 (FM7 struck 2026-11-11: SUPERSEDED, another active session landed it)
@@ -413,7 +413,7 @@ All 30 modules pass `go build ./...`:
     ~~Nix lock as part of a flake change).~~
 48. ~~Verify `cmdguard/schema` and other sub-modules are not similarly~~ **NOT-DO — "schema/go.mod still carries the heavy indirect set (fang, lipgloss, templ and friends) today, same class as flightrecorder; no living row".**
     ~~over-requireing after the v5.0.1 tidy.~~
-49. Add a `describe`-contract snapshot test per consumer (agents depend on it). **→ TODO_LIST Fleet follow-ups FM6**
+49. ~~Add a `describe`-contract snapshot test per consumer (agents depend on it).~~ done — "the FM6 harness shipped (A21: AssertDescribeContract + committed goldens for taskctl and docs-generator; 17:30 report item 17)"
 50. ~~Schedule a follow-up fleet status report after the Nix layer is finished so~~ done — "the follow-up fleet report exists: docs/status/2026-11-20_12-29_fleet-audit-findings-execution-status.md"
     ~~the "done" claim is backed by `nix build`, not only `go build`.~~
 
