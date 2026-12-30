@@ -310,6 +310,8 @@ The `docs/reviews/2026-11-17_16-14_cmdguard-docs-marketing-ai-skills-41-reviews.
 - **D15 — headline tiering.** README leads with WHY-SWITCH ("catches missing handlers, duplicate commands, and invalid flags at construction — not at 2am in production"); the website hero leads with WHAT-IT-IS ("From flags to shutdown, type-safe."). Each surface links the other (README header → cmdguard.lars.software; website hero → this repo). Do NOT converge the two lines — the tiering is deliberate.
 - **One fact, one home.** Canonical surfaces: tag vocabulary → README "Flag Tags Reference" (13-tag superset); validate rules → README "Validate rules" table + website type-safe-flags guide (same 10-rule registry, `flags_validate.go:57-67` is the source); sentinel counts → `docs/ERROR_REFERENCE.md` only (generated — derive counts with `rg`, never hand-count); coverage number → the CI-generated badge `.github/badges/coverage.svg` (committed by ci.yml on every master push, never hand-edited; it reports FLEET-TOTAL coverage by owner decision 2026-11-21, so core-only headline numbers in README/AGENTS are deliberate tiering, not badge drift; Codecov is not activated for this repo and its badge stays "unknown"); feature availability → "(since vX.Y.Z)" annotations at each mention (CHANGELOG is the version source). SKILL.md, website guides, and AGENTS.md point at these homes instead of restating.
 
+- **D16 — every numbered next step a session executes goes into the `todos` tool first.** A step that lives only in a chat message is lost at the next restart; the 2026-11-08 self-critique report asked for this line (§e3) and it was added on 2026-12-30.
+
 ### Lint Strategy
 
 **Goal:** 0 lint issues via real code fixes, not silencing linters.
