@@ -395,6 +395,12 @@ error: ...: failed to load config file: loading config file: "/home/me/.config/m
 `app doctor` reports config problems (missing file, parse failure, unknown
 keys) alongside DI health.
 
+**Where did this value come from?** Add `v5.WithConfigExplainCommand()` and
+`app config explain` resolves every config field to its source — flag,
+environment variable, config file, or default — as a table or as JSON
+(`app config explain --output json`); fields tagged `secret` print as `***`.
+The programmatic form is `cli.ExplainConfig()`.
+
 ---
 
 ## Key Concepts
