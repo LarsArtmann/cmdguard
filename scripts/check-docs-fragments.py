@@ -19,14 +19,14 @@ How
      ``options``  bare option calls -> trailing arguments of a real
                   ``v5.NewCLI[AppConfig](...)`` call, or of a
                   ``v5.NewCommand[AppConfig](...)`` call with ``v5.NoFlags{}``
-     ``expr``     anything else -> ``var _ = <expr>``
+     ``expr``     a lone non-statement expression -> ``var _ = <expr>``
 2. Each fragment becomes one tiny ``package frag`` in the doc-sample module
    that ``compile_samples`` prepares (replace directives point at this repo).
    Fragments never share a package: ``AppConfig`` and ``func main`` recur
    across pages and would collide.
 3. All fragments of one shape go through ONE ``go vet`` run (``gofmt -e``
-   gates the generated files first); ``vet:`` lines are mapped back to the
-   doc file and the line inside the fence.
+   gates the generated files first); diagnostics are mapped back to the doc
+   file and the line inside the fence.
 4. Nothing is skipped silently: a fence that cannot be parsed inside its
    wrapper is reported as ``unclassified``. The only opt-out is a
    ``// skip-validate`` comment inside the fence.
@@ -52,6 +52,7 @@ import shutil
 import subprocess  # nosec B404
 
 UNCLASSIFIED = "unclassified"
+Line = tuple[str, int | None]  # (generated Go line, doc line or None)
 
 SKIP_MARKER = re.compile(r"^\s*//\s*skip-validate\b", re.MULTILINE)
 
@@ -109,8 +110,9 @@ HELPER_FUNCS = (
 )
 
 # Bindings snippets legitimately borrow from their page. Keyed by the name a
-# fragment references; emitted only when referenced and not declared by the
-# fragment itself. Keep this small: a new entry needs two pages using it.
+# fragment references; emitted only when referenced (directly, or through
+# DEPENDS) and never when the fragment declares the name itself. Keep this
+# small: a new entry wants a second page using the name.
 PRELUDE: dict[str, str] = {
     "AppConfig": "type AppConfig struct {\n\tVerbose bool\n\tDatabase struct{ Port int }\n}",
     "Config": "type Config struct{ Verbose bool }",
@@ -118,6 +120,9 @@ PRELUDE: dict[str, str] = {
     "Database": "type Database struct{ dsn string }",
     "WorkerPool": "type WorkerPool struct{}",
     "ReportStore": "type ReportStore struct{}",
+    "dbStub": (
+        "type dbStub struct{}\n\nfunc (*dbStub) Ping(context.Context) error { return nil }"
+    ),
     "DatabasePlugin": (
         "type DatabasePlugin struct{}\n\n"
         'func (DatabasePlugin) Name() string { return "database" }\n\n'
@@ -142,28 +147,28 @@ PRELUDE: dict[str, str] = {
     "NewReportStore": "func NewReportStore(do.Injector) *ReportStore { return nil }",
     **{name: f"func {name}(...any) error {{ return nil }}" for name in HELPER_FUNCS},
 }
-# Declarations a prelude entry needs besides its own.
+# Other prelude entries an entry needs before it compiles.
 DEPENDS: dict[str, tuple[str, ...]] = {
     "cli": ("AppConfig",),
     "cfg": ("AppConfig",),
     "db": ("dbStub",),
 }
-DEPENDS_DECLS: dict[str, str] = {
-    "dbStub": "type dbStub struct{}\n\n"
-    "func (*dbStub) Ping(context.Context) error { return nil }",
-}
 
 HANDLER_NAME = re.compile(r"\b([a-z]\w*Handler)\b")
 COMMAND_NAME = re.compile(r"\b([a-z]\w*Cmd)\b")
-OPTION_HEAD = re.compile(r"^(?:[A-Za-z_]\w*\.)*(?:With|Without)[A-Z]\w*(?:\[[^\]]*\])?\s*\(")
-IMPORT_SPEC = re.compile(r'^\s*(?:(\w+|[._])\s+)?"([^"]+)"\s*$')
-IMPORT_LINE = re.compile(r'^import\s+(.*)$')
-DECL_HEAD = re.compile(r"^(type|var|const|func)\b\s*(\(?)\s*(\w*)")
+OPTION_HEAD = re.compile(
+    r"^(?:[A-Za-z_]\w*\.)*(?:With|Without)[A-Z]\w*(?:\[[^\]]*\])?\s*\("
+)
+IMPORT_KEYWORD = re.compile(r"^import\b")
+DECL_HEAD = re.compile(r"^(type|var|const|func)\b\s*(.*)$")
 # Left-hand side of a short declaration whose first token is a plain name.
 SHORT_DECL = re.compile(r"^\s*((?:[A-Za-z_]\w*\s*,\s*)*[A-Za-z_]\w*)\s*:?=")
 VAR_DECL = re.compile(r"^\s*var\s+(\w+)")
 FIRST_WORD = re.compile(r"^\s*(\w+)")
-CONTINUATION = re.compile(r"(?:[+\-*/%&|^,.=]|&&|\|\||<-)\s*$")
+CONTINUATION = re.compile(r"[+\-*/%&|^,.=]|&&|\|\||<-$")
+IMPORT_SPEC = re.compile(r'^\s*(?:(\w+|[._])\s+)?"([^"]+)"\s*$')
+IMPORT_LINE = re.compile(r"^import\s+(.*)$")
+BLANK_IMPORT = re.compile(r'^(\s*(?:import\s+)?)(?:(?:\w+|[._])\s+)?(")')
 KEYWORDS = frozenset(
     "break case chan const continue default defer else fallthrough for func "
     "go goto if import interface map package range return select struct "
@@ -171,6 +176,7 @@ KEYWORDS = frozenset(
 )
 DIAGNOSTIC = re.compile(r"^frag/(\d{4})(?:-([a-z]+))?/main\.go:(\d+):\d+: (.*)$")
 NOT_USED = re.compile(r"\bis not used$")
+SHAPES = ("stmt", "mixed", "decl", "import", "options", "expr")
 
 
 @dataclasses.dataclass
@@ -178,7 +184,7 @@ class Item:
     """One top-level item of a fence: an import block, a declaration or a statement."""
 
     kind: str  # import | decl | stmt | other
-    start: int  # first line (0-based, into the fence)
+    start: int  # first line of the item (0-based, into the fence)
     end: int  # last line
     first: int  # first line that carries code
     names: tuple[str, ...] = ()  # variables a statement declares at the top scope
@@ -188,7 +194,7 @@ class Item:
 class Variant:
     """One way to compile a fragment: the generated file and its line map."""
 
-    lines: list[tuple[str, int | None]]  # (generated line, doc line or None)
+    lines: list[Line]
 
 
 @dataclasses.dataclass
@@ -199,10 +205,14 @@ class Fragment:
     blank: str
     items: list[Item]
     shape: str
-    index: int = 0
+    index: int
     prelude: list[str] = dataclasses.field(default_factory=list)
-    imports: list[str] = dataclasses.field(default_factory=list)
+    harness_imports: list[str] = dataclasses.field(default_factory=list)
+    own_imports: list[Line] = dataclasses.field(default_factory=list)
     variants: dict[str, Variant] = dataclasses.field(default_factory=dict)
+
+    def body(self) -> list[Item]:
+        return [item for item in self.items if item.kind != "import"]
 
 
 def blank_literals(code: str) -> str:
@@ -222,18 +232,17 @@ def blank_literals(code: str) -> str:
                 out.append(" ")
                 i += 1
         elif char == "/" and nxt == "*":
-            while i < n and not (code.startswith("*/", i)):
+            while i < n and not code.startswith("*/", i):
                 out.append("\n" if code[i] == "\n" else " ")
                 i += 1
             out.append("  ")
             i += 2
         elif char in ('"', "'", "`"):
-            quote = char
             out.append(" ")
             i += 1
-            while i < n and code[i] != quote:
+            while i < n and code[i] != char:
                 out.append("\n" if code[i] == "\n" else " ")
-                i += 2 if quote != "`" and code[i] == "\\" else 1
+                i += 2 if char != "`" and code[i] == "\\" else 1
             out.append(" ")
             i += 1
         else:
@@ -245,11 +254,10 @@ def blank_literals(code: str) -> str:
 def split_items(lines: list[str], blank: str) -> list[Item]:
     """Split a fence into top-level items at bracket depth zero."""
     items: list[Item] = []
+    blank_lines = blank.split("\n")
     depth = 0
     start: int | None = None
-    pending: int | None = None
-    first = 0
-    blank_lines = blank.split("\n")
+    pending: int | None = None  # comment lines that introduce the next item
     for index, text in enumerate(blank_lines):
         stripped = text.strip()
         if start is None:
@@ -258,7 +266,6 @@ def split_items(lines: list[str], blank: str) -> list[Item]:
                     pending = index
                 continue
             start = pending if pending is not None else index
-            first = index
             pending = None
         for char in stripped:
             if char in "([{":
@@ -267,25 +274,28 @@ def split_items(lines: list[str], blank: str) -> list[Item]:
                 depth -= 1
         if depth <= 0 and not CONTINUATION.search(stripped):
             last = index
-            while last > first and not blank_lines[last].strip():
+            while last > start and not blank_lines[last].strip():
                 last -= 1
-            items.append(classify(lines, blank_lines, start, last, first))
+            items.append(classify(lines, blank_lines, start, last))
             start = None
             depth = 0
     if start is not None:
-        items.append(classify(lines, blank_lines, start, len(lines) - 1, first))
+        items.append(classify(lines, blank_lines, start, len(lines) - 1))
     return items
 
 
-def classify(lines: list[str], blank: list[str], start: int, end: int, first: int) -> Item:
+def classify(lines: list[str], blank: list[str], start: int, end: int) -> Item:
+    first = start
+    while not blank[first].strip():
+        first += 1
     head = blank[first].strip()
     kind = "stmt"
-    if head.startswith("import") and (head[6:7] in ("", "(", "\t", " ") or not head[6:7].isalnum()):
+    if IMPORT_KEYWORD.match(head):
         kind = "import"
-    elif DECL_HEAD.match(head) and not _is_func_literal(blank, first):
-        kind = "decl"
     elif head.startswith("package"):
         kind = "other"
+    elif DECL_HEAD.match(head) and not _is_func_literal(head):
+        kind = "decl"
 
     names: tuple[str, ...] = ()
     if kind == "stmt":
@@ -301,11 +311,8 @@ def classify(lines: list[str], blank: list[str], start: int, end: int, first: in
     return Item(kind=kind, start=start, end=end, first=first, names=names)
 
 
-def _is_func_literal(blank: list[str], first: int) -> bool:
+def _is_func_literal(head: str) -> bool:
     """Tell ``func (x T) M()`` (method) from ``func (x T) error {`` (literal)."""
-    head = blank[first].strip()
-    if not head.startswith("func"):
-        return False
     after = head[4:].lstrip()
     if not after.startswith("("):
         return False
@@ -316,8 +323,7 @@ def _is_func_literal(blank: list[str], first: int) -> bool:
         elif char == ")":
             depth -= 1
             if depth == 0:
-                rest = after[offset + 1 :].lstrip()
-                return not re.match(r"\w+\s*[(\[]", rest)
+                return not re.match(r"\w+\s*[(\[]", after[offset + 1 :].lstrip())
     return False
 
 
@@ -326,15 +332,16 @@ def _top_level_names(items: list[Item], lines: list[str]) -> set[str]:
     for item in items:
         if item.kind != "decl":
             continue
-        head = lines[item.first].strip()
-        match = DECL_HEAD.match(head)
-        if not match:
-            continue
-        if match.group(3):
-            names.add(match.group(3))
-        elif match.group(2):
-            for line in lines[item.first + 1 : item.end]:
-                word = re.match(r"^\s*(\w+)\b", line)
+        match = DECL_HEAD.match(lines[item.first].strip())
+        keyword, rest = match.groups()  # type: ignore[union-attr]
+        if keyword == "func" and rest.startswith("("):
+            continue  # method: declares no package-level name
+        name = re.match(r"(\w+)", rest)
+        if name:
+            names.add(name.group(1))
+        elif rest.startswith("("):
+            for line in lines[item.first + 1 : item.end + 1]:
+                word = re.match(r"\s*(\w+)\b", line)
                 if word:
                     names.add(word.group(1))
     return names
@@ -347,7 +354,7 @@ def _import_specs(item: Item, lines: list[str]) -> list[tuple[str | None, str]]:
         single = IMPORT_LINE.match(text)
         if single:
             text = single.group(1)
-        elif text in ("import", "import (", ")", "("):
+        elif text in ("import", "import (", "(", ")"):
             continue
         match = IMPORT_SPEC.match(text)
         if match:
@@ -355,17 +362,18 @@ def _import_specs(item: Item, lines: list[str]) -> list[tuple[str | None, str]]:
     return specs
 
 
-def _option_like(item: Item, lines: list[str], blank: list[str]) -> bool:
-    if OPTION_HEAD.match(blank[item.first].strip()) is None:
+def _option_like(item: Item, blank: list[str], lines: list[str]) -> bool:
+    if not OPTION_HEAD.match(blank[item.first].strip()):
         return False
     last = lines[item.end].strip()
     return last.endswith(")") or last.endswith("),")
 
 
 def plan_fragment(path: str, line: int, code: str, index: int) -> Fragment:
-    """Classify a fence and render every variant of its wrapper."""
+    """Classify a fence into a shape and render its wrapper variants."""
     blank = blank_literals(code)
     lines = code.rstrip("\n").split("\n")
+    blank_lines = blank.rstrip("\n").split("\n")
     items = split_items(lines, blank)
     kinds = {item.kind for item in items}
     body = [item for item in items if item.kind != "import"]
@@ -374,7 +382,7 @@ def plan_fragment(path: str, line: int, code: str, index: int) -> Fragment:
         shape = UNCLASSIFIED
     elif not body:
         shape = "import"
-    elif all(_option_like(item, lines, blank.split("\n")) for item in body):
+    elif all(_option_like(item, blank_lines, lines) for item in body):
         shape = "options"
     elif kinds <= {"import", "decl"}:
         shape = "decl"
@@ -387,6 +395,7 @@ def plan_fragment(path: str, line: int, code: str, index: int) -> Fragment:
         path=path, line=line, code=code, blank=blank, items=items, shape=shape, index=index
     )
     if shape != UNCLASSIFIED:
+        _collect_prelude(fragment, lines)
         _render(fragment, lines)
     return fragment
 
@@ -395,8 +404,8 @@ def _referenced(fragment: Fragment, name: str) -> bool:
     return re.search(r"\b" + re.escape(name) + r"\b", fragment.blank) is not None
 
 
-def _prelude(fragment: Fragment, lines: list[str]) -> None:
-    """Collect the harness declarations and imports a fragment needs."""
+def _collect_prelude(fragment: Fragment, lines: list[str]) -> None:
+    """Derive the harness declarations and imports from what the fence references."""
     declared = _top_level_names(fragment.items, lines)
     picked: list[str] = []
 
@@ -410,34 +419,42 @@ def _prelude(fragment: Fragment, lines: list[str]) -> None:
     for name in PRELUDE:
         if _referenced(fragment, name):
             take(name)
-    for dep_name, decl in DEPENDS_DECLS.items():
-        if dep_name in picked:
-            fragment.prelude.append(decl)
 
+    # xHandler: the handler signature the call next to it implies.
     flags: set[str] = set()
     for name in _free_names(fragment, HANDLER_NAME, declared):
         match = re.search(r"([\w.]+)\{\s*\},\s*" + re.escape(name) + r"\b", fragment.blank)
         flag = match.group(1).split(".")[-1] if match else "NoFlags"
         flags.add(flag)
-        fragment.prelude.append(
+        take("AppConfig")
+        picked.append(
             f"var {name} = func(context.Context, *AppConfig, {flag}) error {{ return nil }}"
         )
+    # xCmd: a command with no flags of its own.
     for name in _free_names(fragment, COMMAND_NAME, declared):
-        fragment.plude = None
-        fragment.prelude.append(
+        take("AppConfig")
+        picked.append(
             f'var {name}, _ = v5.NewCommand[AppConfig]("{name[:-3]}", v5.NoFlags{{}}, nil)'
         )
     for flag in sorted(flags):
         if flag != "NoFlags" and flag not in declared and flag not in PRELUDE:
-            fragment.prelude.append(f"type {flag} struct{{}}")
+            picked.append(f"type {flag} struct{{}}")
+    for dep in DEPENDS:
+        pass
+    fragment.prelude = [PRELUDE[name] for name in picked if name in PRELUDE] + [
+        text for text in picked if text not in PRELUDE
+    ]
 
     harness_text = "\n".join(fragment.prelude)
     needed = {alias for alias, _ in PACKAGE_REF.findall(fragment.blank)}
     needed |= {alias for alias, _ in PACKAGE_REF.findall(harness_text)}
     needed |= {"context", "v5"} if fragment.prelude else set()
-    shown = _shown_imports(fragment, lines)
-    for alias in sorted(needed - shown):
-        fragment.imports.append(f'import {alias} "{IMPORTS[alias]}"' if alias != IMPORTS[alias].split("/")[-1] or alias in ("v5",) else f'import "{IMPORTS[alias]}"')
+    for alias in sorted(needed - _shown_imports(fragment, lines)):
+        path = IMPORTS[alias]
+        if alias == path or path.rsplit("/", 1)[-1] == alias:
+            fragment.harness_imports.append(f'import "{path}"')
+        else:
+            fragment.harness_imports.append(f'import {alias} "{path}"')
 
 
 def _free_names(fragment: Fragment, pattern: re.Pattern[str], declared: set[str]) -> list[str]:
@@ -445,102 +462,94 @@ def _free_names(fragment: Fragment, pattern: re.Pattern[str], declared: set[str]
         {
             match.group(1)
             for match in pattern.finditer(fragment.blank)
-            if match.group(1) not in declared
+            if match.group(1) not in declared and match.group(1) not in PRELUDE
         }
     )
 
 
 def _shown_imports(fragment: Fragment, lines: list[str]) -> set[str]:
-    """Aliases the fragment imports itself (verbatim) or gets as blank imports."""
+    """Aliases the fragment imports itself; the harness adds only the rest."""
     shown: set[str] = set()
     for item in fragment.items:
-        if item.kind != "import":
-            continue
-        for alias, pkg in _import_specs(item, lines):
-            if alias in (None, "", "_", "."):
-                shown.add(pkg.rsplit("/", 1)[-1])
-            else:
-                shown.add(alias)
+        if item.kind == "import":
+            for alias, pkg in _import_specs(item, lines):
+                shown.add(pkg.rsplit("/", 1)[-1] if alias in (None, "", "_", ".") else alias)
     return shown
 
 
 def _render(fragment: Fragment, lines: list[str]) -> None:
-    _prelude(fragment, lines)
-    fragment.lines = None
-    body = [item for item in fragment.items if item.kind != "import"]
-
-    def mapped(item: Item) -> list[tuple[str, int | None]]:
-        doc = fragment.line + 1
-        return [(text, doc + offset) for offset, text in enumerate(lines[item.start : item.end + 1], start=item.start)]
-
-    imports: list[tuple[str, int | None]] = []
+    """Write the fragment's own imports and build every wrapper variant."""
+    doc = fragment.line + 1
     for item in fragment.items:
         if item.kind != "import":
             continue
-        blank_imports = fragment.shape == "import"
-        for offset, raw in enumerate(lines[item.start : item.end + 1], start=item.start):
-            text = raw
-            if blank_imports:
-                text = re.sub(r'^(import\s+)?(?:(\w+)\s+)?"', lambda m: (m.group(1) or "") + '_', text)
-            imports.append((text, fragment.line + 1 + offset))
+        for offset, text in enumerate(lines[item.start : item.end + 1], start=item.start):
+            if fragment.shape == "import" and '"' in text:
+                text = BLANK_IMPORT.sub(r'\1_ \2', text)
+            fragment.own_imports.append((text, doc + offset))
 
-    header: list[tuple[str, int | None]] = [("package frag", None), ("", None)]
-    header += [(spec, None) for spec in fragment.imports]
-    header += [("", None)]
+    header: list[Line] = [("package frag", None), ("", None)]
+    header += [(spec, None) for spec in fragment.harness_imports]
+    if fragment.harness_imports:
+        header.append(("", None))
     for decl in fragment.prelude:
         header += [(text, None) for text in decl.split("\n")]
-        header += [("", None)]
+        header.append(("", None))
+    header += fragment.own_imports + [("", None)]
 
-    def file(tail: list[tuple[str, int | None]]) -> Variant:
-        return Variant(lines=header + imports + [("", None)] + tail)
+    def mapped(item: Item, indent: str = "\t") -> list[Line]:
+        return [
+            (indent + text, doc + offset)
+            for offset, text in enumerate(lines[item.start : item.end + 1], start=item.start)
+        ]
 
-    decls = [item for item in body if item.kind == "decl"]
-    stmts = [item for item in body if item.kind == "stmt"]
-    hoisted: list[tuple[str, int | None]] = []
-    for item in decls:
-        hoisted += mapped(item) + [("", None)]
+    body = fragment.body()
+    decls: list[Line] = []
+    for item in body:
+        if item.kind == "decl":
+            decls += mapped(item, "") + [("", None)]
 
     if fragment.shape in ("decl", "import"):
-        fragment.variants[fragment.shape] = file(hoisted)
-        return
-    if fragment.shape == "options":
+        fragment.variants[fragment.shape] = Variant(header + decls)
+    elif fragment.shape == "options":
         for variant, call in (
             ("cli", 'var _, _ = v5.NewCLI[AppConfig]("app", "My app", AppConfig{},'),
             ("cmd", 'var _, _ = v5.NewCommand[AppConfig]("x", v5.NoFlags{}, nil,'),
         ):
-            tail = [(call, None)]
+            tail: list[Line] = [(call, None)]
             for item in body:
-                tail += [("\t" + text, doc) for text, doc in mapped(item)]
-            fragment.variants[variant] = file(tail + [(")", None)])
-        return
+                tail += mapped(item)
+            fragment.variants[variant] = Variant(header + tail + [(")", None)])
+    else:
+        tail = [("func frag() any {", None)]
+        for item in body:
+            if item.kind == "stmt":
+                tail += mapped(item)
+                if item.names:
+                    blanks = ", ".join("_" * len(item.names))
+                    tail.append((f"\t{blanks} = {', '.join(item.names)}", None))
+        fragment.variants["stmt"] = Variant(header + tail + [("\treturn nil", None), ("}", None)])
 
-    tail: list[tuple[str, int | None]] = [("func frag() any {", None)]
-    for item in body:
-        if item.kind == "decl":
-            continue
-        tail += [("\t" + text, doc) for text, doc in mapped(item)]
-        if item.names:
-            tail += [(f"\t{', '.join('_' * len(item.names))} = {', '.join(item.names)}", None)]
-    fragment.variants["stmt"] = file(tail + [("\treturn nil", None), ("}", None)])
 
-
-def add_expr_variant(fragment: Fragment) -> bool:
-    """Re-render a single-item statement fragment as ``var _ = <expr>``."""
-    body = [item for item in fragment.items if item.kind != "import"]
-    if fragment.shape != "stmt" or len(body) != 1:
+def _add_expr_variant(fragment: Fragment) -> bool:
+    """Re-wrap a lone statement as ``var _ = <expr>`` when Go rejects it as a statement."""
+    body = fragment.body()
+    if fragment.shape != "stmt" or len(body) != 1 or "expr" in fragment.variants:
         return False
-    item = body[0]
     lines = fragment.code.rstrip("\n").split("\n")
-    expr: list[tuple[str, int | None]] = [("var _ = (", None)]
-    for offset, text in enumerate(lines[item.start : item.end + 1], start=item.start):
-        expr.append((text, fragment.line + 1 + offset))
-    base = fragment.variants["stmt"].lines
-    cut = len(base) - len([line for line in base if line[0].startswith("func frag")])  # noqa: E501
-    fragment.variants["expr"] = Variant(lines=base[: cut - 1] + expr + [(")", None)])
+    stmt = fragment.variants["stmt"].lines
+    head = stmt.index(("func frag() any {", None))
+    item = body[0]
+    tail: list[Line] = [("var _ = (", None)] + [
+        (text, fragment.line + 1 + offset)
+        for offset, text in enumerate(lines[item.start : item.end + 1], start=item.start)
+    ]
+    fragment.variants["expr"] = Variant(stmt[:head] + tail + [(")", None)])
     return True
 
 
 def _write(fragment: Fragment, work: str) -> dict[str, str]:
+    """Write every variant to its own package directory; returns dir -> variant."""
     dirs: dict[str, str] = {}
     for variant, rendered in fragment.variants.items():
         suffix = "" if len(fragment.variants) == 1 else "-" + variant
@@ -552,83 +561,105 @@ def _write(fragment: Fragment, work: str) -> dict[str, str]:
     return dirs
 
 
+def _run(args: list[str], cwd: str, env: dict[str, str]) -> str:
+    try:
+        run = subprocess.run(  # nosec B603
+            args,
+            cwd=cwd,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=900,
+        )
+    except subprocess.TimeoutExpired:
+        return f"{args[0]} timed out after 900s"
+    return run.stdout + run.stderr
+
+
 def _diagnostics(output: str) -> tuple[dict[str, list[tuple[int, str]]], list[str]]:
     """Map ``<dir>/main.go:line:col: msg`` lines to their package directory."""
     errors: dict[str, list[tuple[int, str]]] = {}
     rest: list[str] = []
     last: str | None = None
     for raw in output.splitlines():
-        line = raw[5:] if raw.startswith("vet: ") else raw
-        match = DIAGNOSTIC.match(line)
+        match = DIAGNOSTIC.match(raw[5:] if raw.startswith("vet: ") else raw)
         if match:
             index, variant, number, message = match.groups()
             name = f"frag/{index}" + (f"-{variant}" if variant else "")
             errors.setdefault(name, []).append((int(number), message))
             last = name
+        elif raw.startswith("# ") or raw.startswith("vet: ") or not raw.strip():
             continue
-        if raw.startswith("# ") or not raw.strip():
-            continue
-        if last and raw.startswith("\t"):
-            errors[last][-1] = (errors[last][-1][0], errors[last][-1][1] + " " + raw.strip())
-            continue
-        rest.append(raw)
+        elif last and raw.startswith("\t"):
+            line, message = errors[last][-1]
+            errors[last][-1] = (line, f"{message} {raw.strip()}")
+        else:
+            rest.append(raw)
     return errors, rest
 
 
-def _run(args: list[str], cwd: str, env: dict[str, str]) -> tuple[int, str]:
-    run = subprocess.run(  # nosec B603
-        args,
-        cwd=cwd,
-        env=env,
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=900,
-    )
-    return run.returncode, run.stdout + run.stderr
-
-
 def _doc_line(rendered: Variant, number: int) -> int | None:
-    for text, doc in reversed(rendered.lines[: max(number, 1)]):
+    """Doc line of a generated line; harness-inserted lines take the line before."""
+    for _, doc in reversed(rendered.lines[: max(number, 1)]):
         if doc is not None:
             return doc
     return None
 
 
-def check_fragments(
-    blocks: list[tuple[str, int, str]],
-    *,
-    work: str,
-    go_bin: str,
-    env: dict[str, str],
-    fail,
-    rel,
-) -> dict[str, int]:
-    """Type-check every non-program ``go`` fence; returns the shape counts."""
-    counts: dict[str, int] = {}
-    planned: list[Fragment] = []
-    gofmt = shutil.which("gofmt") or os.path.join(os.path.dirname(go_bin), "gofmt")
-    for index, (path, line, code) in enumerate(blocks):
-        if SKIP_MARKER.search(code):
-            counts["skip-validate"] = counts.get("skip-validate", 0) + 1
-            print(f"skip-validate: {rel(path)}:{line} (fragment not type-checked)")
-            continue
-        fragment = plan_fragment(path, line, code, index)
-        counts[fragment.shape] = counts.get(fragment.shape, 0) + 1
-        if fragment.shape == UNCLASSIFIED:
-            fail(
-                f"{rel(path)}:{line} Go fragment is unclassified: not an import "
-                "block, declaration, statement sequence, option list or "
-                "expression; add // skip-validate inside the fence if that is intended"
-            )
-            continue
-        planned.append(fragment)
+def _report(fragment: Fragment, errors: dict[str, list[tuple[int, str]]], fail, rel) -> None:
+    what = "does not parse inside its wrapper" if fragment.shape == UNCLASSIFIED else "does not type-check"
+    lines = []
+    for variant in sorted(errors, key=lambda name: (len(errors[name]), name)):
+        rendered = fragment.variants.get(variant)
+        for number, message in errors[variant]:
+            where = _doc_line(rendered, number) if rendered else fragment.line
+            lines.append(f"    {rel(fragment.path)}:{where}: {message}")
+    fail(
+        f"{rel(fragment.path)}:{fragment.line} Go fragment ({fragment.shape}) {what}:\n"
+        + "\n".join(lines)
+    )
 
-    failed: dict[int, str] = {}
-    for shape in sorted({fragment.shape for fragment in planned}):
-        group = [fragment for fragment in planned if fragment.shape == shape]
-        errors = _check_group(group, work, go_bin, gofmt, env)
-        for fragment in group:
-            found = {variant: errors.get(name, []) for name, variant in _write(fragment, work).items()}
-            ...
-    return counts
+
+def _check_group(
+    group: list[Fragment], work: str, go_bin: str, gofmt: str, env: dict[str, str], fail, rel
+) -> list[tuple[Fragment, str]]:
+    """Type-check all fragments of one shape; returns (fragment, verdict) pairs."""
+    verdicts: list[tuple[Fragment, str]] = []
+    todo = list(group)
+    for _round in range(3):
+        if not todo:
+            break
+        written: dict[str, tuple[Fragment, str]] = {}
+        for fragment in todo:
+            for name, variant in _write(fragment, work).items():
+                written[name] = (fragment, variant)
+        names = sorted(written)
+
+        parse_errors, rest = _diagnostics(_run([gofmt, "-e", *[f"{n}/main.go" for n in names]], work, env))
+        for fragment in todo:
+            found = {
+                variant: parse_errors.get(name, [])
+                for name, (owner, variant) in written.items()
+                if owner is fragment
+            }
+            if any(not errors for errors in found.values()) or _add_expr_variant(fragment):
+                continue
+            _report(fragment, found, fail, rel)
+            verdicts.append((fragment, UNCLASSIFIED))
+        todo = [
+            fragment
+            for fragment in todo
+            if all(
+                parse_errors.get(name)
+                for name, (owner, _variant) in written.items()
+                if owner is fragment
+            )
+            and "expr" not in fragment.variants
+        ] if False else [
+            fragment
+            for fragment in todo
+            if fragment not in {v for v, _ in verdicts} and len(fragment.variants) > 1
+        ] + []
+        ...
+    return verdicts
