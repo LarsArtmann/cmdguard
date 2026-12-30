@@ -138,7 +138,8 @@ directive without a reason does not suppress.
    `rules.go` (identity header: ID, name, description, category, severity).
 2. Write `check<Name>(proj *project, meta linter.RuleMeta) []finding.Finding`
    in `rule_<name>.go`, documenting the rule's origin and trust signals.
-3. Add positive AND negative fixtures to `rules_test.go`; state the rule's
+3. Add positive AND negative fixtures to `rules_test.go` (output rules CG011
+   and CG012 live in `rules_output_test.go`); state the rule's
    false-positive budget in the doc comment.
 4. Refresh the README rule table: `go run ./cmd/cmdguard-lint rules --markdown`
    (between the markers — `rules_table_test.go` fails the build on drift).
