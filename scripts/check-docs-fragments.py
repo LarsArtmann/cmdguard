@@ -722,7 +722,7 @@ def _report(
             where = (_doc_line(rendered, number) if rendered else None) or fragment.line
             lines.append(f"    {rel(fragment.path)}:{where}: {message}")
     fail(
-        f"{rel(fragment.path)}:{fragment.line} Go fragment ({fragment.shape}) {what}{hint}:\n"
+        f"{rel(fragment.path)}:{fragment.line} Go fragment ({fragment.shape}) {what}:\n"
         + "\n".join(lines)
     )
 
