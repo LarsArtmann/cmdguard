@@ -144,7 +144,7 @@ $ worker doctor
 
 ```go
 docCmd, err := v5.DoctorCommand(cli,
-    v5.WithDoctorCheck("external-api", func(ctx context.Context) error {
+    v5.WithDoctorCheck[AppConfig]("external-api", func(ctx context.Context) error {
         return pingExternalAPI(ctx)
     }),
 )
