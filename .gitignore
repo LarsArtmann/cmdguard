@@ -86,6 +86,9 @@ ehthumbs.db
 ## Buildflow artifacts
 audit-log.*
 workflow-audit-log.*
+# The pattern above also matches website/public/og/guides/audit-log.png, so the
+# website's Open Graph images (one per docs page) are re-included here.
+!website/public/og/**
 .buildflow-workflow-baseline.json
 
 ## Reports and coverage
