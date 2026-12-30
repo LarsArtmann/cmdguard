@@ -237,7 +237,7 @@
 **Owner-gated / decisions**
 42. ~~v4/v5 branch policy: does master stay v4-maintenance or fast-forward?~~ done — "done — resolved 2026-11-11: master fast-forwarded to v5-scaffold (359feb3), so master is the v5 line; v4 frozen on release/v4 with v4.3.1 final (AGENTS.md:9)"
 ~~(docs/ROADMAP note, 5m)~~
-43. `go install …/cmdguard-lint@vX` impossibility: pick the fix path
+~~43. `go install …/cmdguard-lint@vX` impossibility: pick the fix path~~ done — shape resolved keep-the-pattern: consumers run go run …/lint/cmd/cmdguard-lint@vX (docs/MIGRATION_RUNBOOK.md:79; the 2026-11-08_03-56 report g2 verdict)
 (strip replaces at release vs install-script) (decision, 15m).
 ~~44. Schema sub-module: re-confirm hold-until-v5.0.0 decision (5m).~~ done — overtaken: the schema/ sub-module shipped in the v5 era (AGENTS.md sub-module table); the hold decision is moot
 45. Purge cadence: archive the 2026-10-02 batch (37 days old, threshold 45)
