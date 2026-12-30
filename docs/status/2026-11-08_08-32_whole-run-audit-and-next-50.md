@@ -52,50 +52,50 @@
 
 ## b) PARTIALLY DONE
 
-1. **AGENTS.md parity** — gotchas/nolints updated (3 surgical spots) but the
-   file still carries **21 `v4` references** (Quick Start, structure tree,
-   test counts, coverage %) — it describes the v4 tree while the branch is
-   v5. Future sessions get partial lies.
-2. **Docs vs website split-brain** — `docs/QUICKSTART.md`/`TUTORIAL.md` now
-   teach v5; the **website copies** (`website/src/content/.../quick-start.mdx`
-   etc.) still teach v4. Intentionally left (M16) but the disagreement is
-   now live inside one repo.
-3. **samber-linter CI** — wired into flake `check-all` with the committed
-   baseline (33% floor), but with presence-detection: **GitHub Actions has no
-   samber-linter step** (not a flake input; CI doesn't run check-all).
-4. **`-race` coverage of the newest tests** — the race battery ran BEFORE
-   Builder/koanf/shutdown-redesign landed; the final battery ran plain tests.
-   New code (Builder, execCtx change, shutdown redesign, koanf loader skip)
-   has never raced. (See d2.)
-5. **`check-all` end-to-end** — I ran its components (build/test/lint/flake/
-   docs-gates) manually but never `nix run .#check-all` itself, which adds
-   the workspace-aware `go mod tidy` gate. go.sum drift from the daemon is
-   therefore unverified.
-6. **lint module on the branch** — `CurrentMajor = "v5"` works and the
-   corpus re-verified, but the lint go.mod is in dev shape (unversioned
-   replace); the release-shape + re-release + BuildFlow bump loop for a
-   `lint/v0.3.0` (tracking v5) has not started.
-7. **CG002 dogfood binary** — the fleet re-verify used a binary built early
-   in the session; later lint changes (none behavioral) mean the recorded
-   run is from a slightly stale build.
+1. ~~**AGENTS.md parity** — gotchas/nolints updated (3 surgical spots) but the~~ done — "landed at `0e424fd` that morning (21 v4 refs down to 5 legitimate historical ones; 2026-11-08_12-25 report a5) and owner decision D13 keeps the file load-bearing (AGENTS.md:287)"
+   ~~file still carries **21 `v4` references** (Quick Start, structure tree,~~
+   ~~test counts, coverage %) — it describes the v4 tree while the branch is~~
+   ~~v5. Future sessions get partial lies.~~
+2. ~~**Docs vs website split-brain** — `docs/QUICKSTART.md`/`TUTORIAL.md` now~~ done — "landed at `15b04be` (first website v5 rewrite) and completed by the 2026-11-11 launch: 16 pages teach v5, live at cmdguard.lars.software (2026-11-11_01-33 report); the guide-sync gate holds the pair"
+   ~~teach v5; the **website copies** (`website/src/content/.../quick-start.mdx`~~
+   ~~etc.) still teach v4. Intentionally left (M16) but the disagreement is~~
+   ~~now live inside one repo.~~
+3. ~~**samber-linter CI** — wired into flake `check-all` with the committed~~ **NOT-DO — "still open and deliberate: the CI legs carry plain build/test/race plus the flake check, none runs the samber step (checked 2026-12-30); needs a TODO row — proposal: a samber-linter leg in ci.yml off the flake dev shell".**
+   ~~baseline (33% floor), but with presence-detection: **GitHub Actions has no~~
+   ~~samber-linter step** (not a flake input; CI doesn't run check-all).~~
+4. ~~**`-race` coverage of the newest tests** — the race battery ran BEFORE~~ done — "closed by the end-of-day rerun: check-all carries the full race suite across all 8 modules on the final tree (2026-11-08_12-00 report final gates; re-proven 2026-11-11 17:30 A01)"
+   ~~Builder/koanf/shutdown-redesign landed; the final battery ran plain tests.~~
+   ~~New code (Builder, execCtx change, shutdown redesign, koanf loader skip)~~
+   ~~has never raced. (See d2.)~~
+5. ~~**`check-all` end-to-end** — I ran its components (build/test/lint/flake/~~ done — "ran for real the same day: check-all end-to-end green on the final tree before the v5.0.0 tag, workspace-aware tidy leg included (2026-11-08_12-00 report R1)"
+   ~~docs-gates) manually but never `nix run .#check-all` itself, which adds~~
+   ~~the workspace-aware `go mod tidy` gate. go.sum drift from the daemon is~~
+   ~~therefore unverified.~~
+6. ~~**lint module on the branch** — `CurrentMajor = "v5"` works and the~~ done — "done that day: lint/v0.3.0 tagged and proxy-served on release shape (2026-11-08_12-00 report R2); the loop repeated for lint/v0.4.0 on 2026-11-21"
+   ~~corpus re-verified, but the lint go.mod is in dev shape (unversioned~~
+   ~~replace); the release-shape + re-release + BuildFlow bump loop for a~~
+   ~~`lint/v0.3.0` (tracking v5) has not started.~~
+7. ~~**CG002 dogfood binary** — the fleet re-verify used a binary built early~~ done — "moot — the fresh build was re-dogfooded before the lint/v0.3.0 tag (2026-11-08_12-25 report a2) and every later lint release repeats the dogfood"
+   ~~in the session; later lint changes (none behavioral) mean the recorded~~
+   ~~run is from a slightly stale build.~~
 
 ## c) NOT STARTED (open by design or deferral)
 
-1. **v5.0.0 release itself** — tag, GH release, proxy verify, publish-shape
-   go.mods (real pin + version-scoped replaces per the 2026-11-02 playbook),
-   BuildFlow consumer bump, fleet migration (real repos, not /tmp dry-runs).
-2. **Website v4 → v5 sweep (M16)** — ~100 non-Go v4 references in
-   `website/`, plus README residuals I did not sweep (I only fixed two
-   healthcheck lines + flipped code samples in passing).
-3. **Website guide ports, marketing bundle, doc-CI guards, FR enhancement
-   batch, misc harvest** — untouched (Tier D pull-based by plan).
-4. **ROADMAP candidates never written down** — NewApp-on-Builder signature
-   question; strict-args default for subcommands (the silent-positional-arg
-   footgun I hit myself). Said "ROADMAP candidate" twice, added nothing.
-5. **L6 Analyzer-bridge spike** — untouched (explicitly do-not-half-ship).
-6. **S2 beyond the check** — toolchain is already 1.27.3; nothing to do, but
-   the nixpkgs pin comment in flake.nix still references the older incident
-   unchanged.
+1. ~~**v5.0.0 release itself** — tag, GH release, proxy verify, publish-shape~~ done — "shipped at `56fd69b` that afternoon: tag plus 6 coordinated sub-module tags proxy-served, GH release published, scratch consumer verified, real sibling pins, BuildFlow migrated, fleet migrations opened as PRs (2026-11-08_12-00 report R1/R2)"
+   ~~go.mods (real pin + version-scoped replaces per the 2026-11-02 playbook),~~
+   ~~BuildFlow consumer bump, fleet migration (real repos, not /tmp dry-runs).~~
+2. ~~**Website v4 → v5 sweep (M16)** — ~100 non-Go v4 references in~~ done — "done — the full website port landed 2026-11-11 (14 guides plus 6 new pages, 120 v4 occurrences cleared, live at cmdguard.lars.software; 2026-11-11_01-33 report)"
+   ~~`website/`, plus README residuals I did not sweep (I only fixed two~~
+   ~~healthcheck lines + flipped code samples in passing).~~
+3. ~~**Website guide ports, marketing bundle, doc-CI guards, FR enhancement~~ done — "landed in slices: guide ports and site launch 2026-11-11 (2026-11-11_01-33), site CI deploy 2026-11-11_20-43, marketing surface via the 41-review adoption overhaul in CHANGELOG [5.2.0]; the residue lives in the TODO_LIST Website Follow-ups rows"
+   ~~batch, misc harvest** — untouched (Tier D pull-based by plan).~~
+4. ~~**ROADMAP candidates never written down** — NewApp-on-Builder signature~~ done — "done — both candidates written into ROADMAP Raw Ideas (ROADMAP.md:172 NewApp-on-Builder; ROADMAP.md:178 strict positional-args, shipped riding v5.1.0)"
+   ~~question; strict-args default for subcommands (the silent-positional-arg~~
+   ~~footgun I hit myself). Said "ROADMAP candidate" twice, added nothing.~~
+5. ~~**L6 Analyzer-bridge spike** — untouched (explicitly do-not-half-ship).~~ **NOT-DO — "deliberately unstarted (do-not-half-ship), still tracked in the living lint row".**
+6. ~~**S2 beyond the check** — toolchain is already 1.27.3; nothing to do, but~~ done — "verified current: no incident-era pin comment remains in flake.nix (the go_1_27 wrap comment at flake.nix:40-44 is current); the nixpkgs bump deferral is recorded in the 2026-11-11_17-30 report A26"
+   ~~the nixpkgs pin comment in flake.nix still references the older incident~~
+   ~~unchanged.~~
 
 ## d) TOTALLY FUCKED UP (honest list)
 
