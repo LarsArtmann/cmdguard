@@ -1,209 +1,192 @@
 #!/usr/bin/env bash
-# Usage: bash website/scripts/gen-og.sh  (needs ImageMagick 7 `magick`; writes website/public/og/<route-slug>.png)
-# Each card shows the page title and description from its docs frontmatter (website/src/content/docs/**);
-# the landing card takes both from website/src/data/config.ts and is only rewritten with OG_REGENERATE_HOME=1.
-# Output is idempotent: ImageMagick's date:create/date:modify/date:timestamp tEXt and tIME chunks are excluded,
-# so a re-run rewrites byte-identical files. Run it after adding or renaming a page or changing a title, then
-# `pnpm build`; scripts/check-website-links.py fails on any built page whose card is missing or not 1200x630.
+# Open Graph images: writes one 1200x630 PNG per website route into website/public/og/,
+# named after the page URL (getting-started/quick-start.png, changelog.png, ...), with the
+# title and summary taken from each docs page's frontmatter (website/src/content/docs/**).
+# Run `bash website/scripts/gen-og.sh` after adding a docs page or changing its title or
+# description; re-runs are byte-identical. OG_HOME=1 also replaces the hand-made og/home.png.
 
 set -euo pipefail
 
-readonly WIDTH=1200 HEIGHT=630 MARGIN=84
-readonly MAX_TEXT_WIDTH=$((WIDTH - 2 * MARGIN))
-readonly TITLE_FONT='Noto-Sans-Bold' TITLE_SIZE=68 TITLE_MIN_SIZE=44
-readonly TEXT_FONT='Noto-Sans' TEXT_SIZE=30 TEXT_MAX_LINES=2 TEXT_LINE_HEIGHT=46
-readonly WORDMARK_FONT='Noto-Sans-SemiBold' MARK_FONT='Noto-Sans-Mono-Bold'
-readonly BG='#0c0a09' ACCENT='#7c83f0' TEXT='#e7e5e4' MUTED='#a8a29e' HAIRLINE='#292524'
-readonly ELLIPSIS='…'
+WEBSITE=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+DOCS_DIR="$WEBSITE/src/content/docs"
+SITE_CONFIG="$WEBSITE/src/data/config.ts"
+OUT_DIR="$WEBSITE/public/og"
 
-readonly website_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-readonly docs_dir="$website_dir/src/content/docs"
-readonly site_config="$website_dir/src/data/config.ts"
-readonly out_dir="${OG_OUT_DIR:-$website_dir/public/og}"
+# Fonts installed on this machine (closest to the site's Space Grotesk / JetBrains Mono).
+# Override with OG_FONT_TITLE / OG_FONT_BODY / OG_FONT_MONO when generating elsewhere.
+FONT_TITLE=${OG_FONT_TITLE:-Red-Hat-Display-Bold}
+FONT_BODY=${OG_FONT_BODY:-Red-Hat-Text-Regular}
+FONT_MONO=${OG_FONT_MONO:-DejaVu-Sans-Mono-Bold}
 
-LINES=()
-TITLE_TEXT='' TITLE_SIZE_USED=$TITLE_SIZE
+W=1200
+H=630
+MARGIN=84
+MAXW=$((W - 2 * MARGIN))
+BG="#0c0a09"      # --color-bg-primary
+ACCENT="#7c83f0"  # --color-accent
+TEXT="#e7e5e4"    # --color-text-primary
+MUTED="#a8a29e"   # --color-text-secondary
+TITLE_SIZE=76
+TITLE_MIN=48
+TITLE_Y=292
+SUMMARY_SIZE=32
+SUMMARY_LEADING=10
+SUMMARY_LINES=3
+SUMMARY_GAP=50
+title_size=$TITLE_SIZE
+summary_max_h=0
 
-fail() {
+die() {
 	printf 'gen-og: %s\n' "$*" >&2
 	exit 1
 }
 
-# Prints the value with surrounding whitespace and matching quotes removed.
-unquote() {
-	local value="$1"
-	value="${value#"${value%%[![:space:]]*}"}"
-	value="${value%"${value##*[![:space:]]}"}"
-	case "$value" in
-	\"*\") value="${value#\"}"; value="${value%\"}"; value="${value//\\\"/\"}" ;;
-	\'*\') value="${value#\'}"; value="${value%\'}"; value="${value//\'\'/\'}" ;;
-	esac
-	printf '%s' "$value"
+# ImageMagick reads `%` as an escape and a leading `@` as a file name.
+im_text() {
+	local text=$1
+	[[ $text != @* ]] || die "unsupported leading '@' in: $text"
+	printf '%s' "$text" | sed 's/%/%%/g'
 }
 
-# Prints the frontmatter value of a key (single-line scalars only) or fails naming the file.
+text_width() {
+	magick -font "$1" -pointsize "$2" label:"$(im_text "$3")" -format '%w' info:
+}
+
+caption_height() {
+	magick -background none -font "$1" -pointsize "$2" -interline-spacing "$SUMMARY_LEADING" \
+		-size "$3x" caption:"$(im_text "$4")" -format '%h' info:
+}
+
+title_fits() {
+	(("$(text_width "$FONT_TITLE" "$title_size" "$1")" <= MAXW))
+}
+
+summary_fits() {
+	(("$(caption_height "$FONT_BODY" "$SUMMARY_SIZE" "$MAXW" "$1")" <= summary_max_h))
+}
+
+with_ellipsis() {
+	local joined="$*"
+	printf '%s…' "${joined%%[,.:;-]}"
+}
+
+# truncate_to_fit MEASURE TEXT: TEXT when MEASURE accepts it, else the longest word prefix
+# (plus an ellipsis) that MEASURE accepts, found by binary search over the word count.
+truncate_to_fit() {
+	local measure=$1 text=$2 lo=1 mid hi candidate
+	words=()
+	if "$measure" "$text"; then
+		printf '%s' "$text"
+		return
+	fi
+	read -r -a words <<<"$text"
+	hi=$((${#words[@]} - 1))
+	((hi >= 1)) || die "a single word does not fit: $text"
+	while ((lo < hi)); do
+		mid=$(((lo + hi + 1) / 2))
+		candidate=$(with_ellipsis "${words[@]:0:mid}")
+		if "$measure" "$candidate"; then lo=$mid; else hi=$((mid - 1)); fi
+	done
+	with_ellipsis "${words[@]:0:lo}"
+}
+
+render() { # slug title summary
+	local slug=$1 title=$2 summary=$3 summary_y
+	while ((title_size > TITLE_MIN)) && ! title_fits "$title"; do
+		title_size=$((title_size - 4))
+	done
+	if ! title_fits "$title"; then
+		title=$(truncate_to_fit title_fits "$title")
+	fi
+	summary_max_h=$((SUMMARY_LINES * $(caption_height "$FONT_BODY" "$SUMMARY_SIZE" "$MAXW" "Ag") + 2))
+	if ! summary_fits "$summary"; then
+		summary=$(truncate_to_fit summary_fits "$summary")
+	fi
+	summary_y=$((TITLE_Y + title_size + SUMMARY_GAP))
+	title_size=$TITLE_SIZE
+
+	mkdir -p "$OUT_DIR/$(dirname "$slug")"
+	# png:exclude-chunks drops the tIME and date:* chunks ImageMagick embeds by default,
+	# which is what makes re-runs byte-identical.
+	magick -size "${W}x${H}" xc:"$BG" \
+		\( -size 1800x1800 radial-gradient:"rgba(124,131,240,0.22)-rgba(124,131,240,0" \) \
+		-gravity Center -geometry +260-420 -compose Over -composite \
+		-fill "$ACCENT" -draw "roundrectangle $MARGIN,64 $((MARGIN + 44)),108 10,10" \
+		\( -size 44x44 xc:none -font "$FONT_MONO" -pointsize 22 -fill white -gravity Center \
+		-annotate +0+0 "CG" \) -gravity NorthWest -geometry +"$MARGIN"+64 -composite \
+		-font "$FONT_TITLE" -pointsize 34 -fill "$TEXT" -gravity NorthWest \
+		-annotate +$((MARGIN + 62))+66 "cmdguard" \
+		-fill "$ACCENT" -draw "rectangle $MARGIN,262 $((MARGIN + 64)),267" \
+		-font "$FONT_TITLE" -pointsize "$title_size" -fill "$TEXT" -gravity NorthWest \
+		-annotate +"$MARGIN"+"$TITLE_Y" "$title" \
+		\( -background none -font "$FONT_BODY" -pointsize "$SUMMARY_SIZE" -fill "$MUTED" \
+		-interline-spacing "$SUMMARY_LEADING" -size "${MAXW}x" caption:"$(im_text "$summary")" \) \
+		-gravity NorthWest -geometry +"$MARGIN"+"$summary_y" -compose Over -composite \
+		-depth 8 -define png:exclude-chunks=date,time -define png:compression-level=9 \
+		"$OUT_DIR/$slug.png"
+	printf 'wrote %s\n' "${OUT_DIR#"$WEBSITE"/}/$slug.png" 2>/dev/null || true
+	printf 'wrote %s\n' "website/public/og/$slug.png"
+}
+
+# frontmatter_value FILE KEY: the single-line frontmatter value KEY of a Markdown file.
 frontmatter_value() {
 	local value
-	value="$(awk -v key="$2" '
-		NR == 1 { next }
-		$0 == "---" { exit }
-		!found && index($0, key ":") == 1 { found = 1; print substr($0, length(key) + 2) }
-	' "$1")"
-	value="$(unquote "$value")"
-	case "$value" in
-	'') fail "$1: frontmatter has no single-line $2" ;;
-	'|'* | '>'*) fail "$1: multi-line $2 is not supported" ;;
-	'@'*) fail "$1: $2 starting with @ is not supported" ;;
-	esac
-	printf '%s' "$value"
+	value=$(awk -v key="$2" '
+		NR == 1 { if ($0 != "---") exit 1; in_frontmatter = 1; next }
+		in_frontmatter && $0 == "---" { exit 1 }
+		in_frontmatter && index($0, key ":") == 1 { sub("^" key ":[ ]*", ""); print; exit }
+	' "$1") || die "$1: no '$2' in its frontmatter"
+	[[ -n $value && $value != [|\>]* ]] || die "$1: '$2' must be a single line"
+	if [[ $value == \"*\" || $value == \'*\' ]]; then
+		value=${value:1:${#value} - 2}
+	fi
+	[[ -n $value ]] || die "$1: empty '$2'"
+	printf '%s\n' "$value"
 }
 
-# Prints a string property of siteConfig; a formatter may wrap the value onto the next line,
-# so an empty remainder falls through to the next non-blank line.
+# config_value KEY: the string value of KEY in the site config (the landing page's source).
 config_value() {
 	local value
-	value="$(awk -v key="$1" '
-		function ltrim() { sub(/^[[:space:]]+/, "") }
-		!found {
-			ltrim()
-			if (index($0, key ":") != 1) next
-			found = 1
-			rest = substr($0, length(key) + 2)
-			if (rest !~ /[^[:space:]]/) { getline; ltrim(); rest = $0 }
-			sub(/[[:space:]]*,[[:space:]]*$/, "", rest)
-			print rest
+	value=$(awk -v key="$1" '
+		index($0, key ":") == 1 || match($0, /^[ \t]+/) && substr($0, RLENGTH + 1, length(key) + 1) == key ":" {
+			line = $0
+			sub("^[ \t]*" key ":[ \t]*", "", line)
+			if (line == "") getline line
+			gsub(/^[ \t]+|[ \t,]+$/, "", line)
+			print line
 			exit
-		}
-	' "$site_config")"
-	value="$(unquote "$value")"
-	[[ -n "$value" ]] || fail "$site_config: siteConfig has no string property $1"
-	printf '%s' "$value"
+		}' "$SITE_CONFIG") || die "$SITE_CONFIG: cannot read '$1'"
+	value=${value#\"}
+	value=${value%,}
+	value=${value%\"}
+	[[ -n $value ]] || die "$SITE_CONFIG: empty '$1'"
+	printf '%s\n' "$value"
 }
 
-# Advance width in pixels of text drawn with the given font and point size.
-text_width() {
-	magick -background none -font "$1" -pointsize "$2" "label:$3" -format '%w' info:
-}
-
-# Prints the longest prefix of text plus an ellipsis that fits max_width (cut mid-word).
-truncate_to_width() {
-	local candidate
-	for ((length = 1; length <= ${#4}; length++)); do
-		candidate="${4:0:length}${ELLIPSIS}"
-		if (($(text_width "$1" "$2" "$candidate") > $3)); then
-			((length > 1)) || fail "cannot fit '${4:0:1}' into ${3}px"
-			printf '%s' "${4:0:length - 1}${ELLIPSIS}"
-			return
-		fi
-	done
-	printf '%s' "$candidate"
-}
-
-# Greedy word wrap into LINES[] of at most $3 px, at most $4 lines long; text beyond that is
-# cut at a word boundary and marked with an ellipsis, so nothing ever leaves the text column.
-wrap_text() {
-	local -a words=()
-	read -r -a words <<<"$5"
-	local word line=''
-	for word in "${words[@]}"; do
-		if [[ -n "$line" && $(text_width "$1" "$2" "$line $word") -gt $3 ]]; then
-			LINES+=("$line")
-			line="$word"
-		else
-			line="${line:+$line }$word"
-		fi
-	done
-	LINES+=("$line")
-	if ((${#LINES[@]} > $4)); then
-		LINES=("${LINES[@]:0:$4}")
-		line="${LINES[$4 - 1]}"
-		while [[ "$line" == *" " && $(text_width "$1" "$2" "$line$ELLIPSIS") -gt $3 ]]; do
-			line="${line% *}"
-		done
-		LINES[$4 - 1]="$line$ELLIPSIS"
-	fi
-	local index
-	for index in "${!LINES[@]}"; do
-		if (($(text_width "$1" "$2" "${LINES[index]}") > $3)); then
-			LINES[index]="$(truncate_to_width "$1" "$2" "$3" "${LINES[index]}")"
-		fi
-	done
-}
-
-# Shrinks the title font until the title fits one line; sets TITLE_TEXT and TITLE_SIZE_USED.
-fit_title() {
-	local size
-	for ((size = TITLE_SIZE; size >= TITLE_MIN_SIZE; size -= 4)); do
-		if (($(text_width "$TITLE_FONT" "$size" "$1") <= MAX_TEXT_WIDTH)); then
-			TITLE_TEXT="$1" TITLE_SIZE_USED="$size"
-			return
-		fi
-	done
-	TITLE_TEXT="$(truncate_to_width "$TITLE_FONT" "$TITLE_MIN_SIZE" "$MAX_TEXT_WIDTH" "$1")"
-	TITLE_SIZE_USED="$TITLE_MIN_SIZE"
-}
-
-# Writes the 1200x630 card for one route: dark site background, wordmark on top, title, summary.
-render_card() {
-	fit_title "$2"
-	wrap_text "$TEXT_FONT" "$TEXT_SIZE" "$MAX_TEXT_WIDTH" "$TEXT_MAX_LINES" "$3"
-	local -a draw=(
-		-size "${WIDTH}x${HEIGHT}" "xc:$BG"
-		\( -size 1400x1400 "radial-gradient:rgba(124,131,240,0.35)-rgba(124,131,240,0)" \)
-		-gravity Northwest -geometry +520-720 -composite
-		-fill "$HAIRLINE" -draw "rectangle $MARGIN,150 $((WIDTH - MARGIN)),151"
-		\( -size 44x44 xc:none -fill "$ACCENT" -draw 'roundrectangle 0,0 43,43 10,10'
-		-gravity Center -font "$MARK_FONT" -pointsize 20 -fill white -annotate +0+1 'CG' \)
-		-gravity Northwest -geometry +84,58 -composite
-		-font "$WORDMARK_FONT" -pointsize 34 -fill "$TEXT" -annotate +146+67 'cmdguard'
-		-font "$TITLE_FONT" -pointsize "$TITLE_SIZE_USED" -fill "$TEXT" -annotate "+$MARGIN+250" "$TITLE_TEXT"
-	)
-	local index
-	for index in "${!LINES[@]}"; do
-		draw+=(
-			-font "$TEXT_FONT" -pointsize "$TEXT_SIZE" -fill "$MUTED"
-			-annotate "+$MARGIN+$((340 + index * TEXT_LINE_HEIGHT))" "${LINES[index]}"
-		)
-	done
-	draw+=(-depth 8 -alpha off -define png:exclude-chunks=date,time "png:$1")
-	mkdir -p "$(dirname "$1")"
-	magick "${draw[@]}"
-}
-
-for tool in magick; do
-	command -v "$tool" >/dev/null || fail "$tool is not installed"
+command -v magick >/dev/null 2>&1 || die "ImageMagick 7 (magick) is not installed"
+for font in "$FONT_TITLE" "$FONT_BODY" "$FONT_MONO"; do
+	magick -list font | grep -q "^  Font: $font\$" || die "font '$font' is not installed (install it or set OG_FONT_TITLE / OG_FONT_BODY / OG_FONT_MONO)"
 done
-font_list="$(magick -list font)"
-for font in "$TITLE_FONT" "$TEXT_FONT" "$WORDMARK_FONT" "$MARK_FONT"; do
-	grep -qx "[[:space:]]*Font: $font" <<<"$font_list" || fail "font $font is not installed"
-done
-[[ -d "$docs_dir" ]] || fail "$docs_dir does not exist"
 
-written=()
 shopt -s globstar nullglob
-for file in "$docs_dir"/**/*.mdx; do
-	slug="${file#"$docs_dir"/}"
-	slug="${slug%.mdx}"
-	render_card "$out_dir/$slug.png" \
-		"$(frontmatter_value "$file" title)" "$(frontmatter_value "$file" description)"
-	written+=("$slug.png")
+generated=()
+for file in $(printf '%s\n' "$DOCS_DIR"/**/*.md | "$DOCS_DIR"/**/*.mdx | LC_ALL=C sort); do
+	slug=${file#"$DOCS_DIR"/}
+	slug=${slug%.*}
+	render "$slug" "$(frontmatter_value "$file" title)" "$(frontmatter_value "$file" description)"
+	generated+=("$slug.png")
 done
 
-if [[ -e "$out_dir/home.png" && "${OG_REGENERATE_HOME:-0}" != 1 ]]; then
-	home_state='kept'
+if [[ ! -f $OUT_DIR/home.png || ${OG_HOME:-0} == 1 ]]; then
+	render home "$(config_value title)" "$(config_value description)"
 else
-	render_card "$out_dir/home.png" "$(config_value title)" "$(config_value description)"
-	home_state='written'
+	printf 'kept website/public/og/home.png (hand-made screenshot; OG_HOME=1 regenerates it)\n'
 fi
+generated+=(home.png)
 
-stale=()
-for file in "$out_dir"/**/*.png; do
-	slug="${file#"$out_dir"/}"
-	[[ " ${written[*]} " == *" $slug "* || "$slug" == home.png ]] || stale+=("$slug")
+for png in $(printf '%s\n' "$OUT_DIR"/**/*.png | LC_ALL=C sort); do
+	relative=${png#"$OUT_DIR"/}
+	[[ " ${generated[*]} " == *" $relative "* ]] ||
+		printf 'stale (not removed): website/public/og/%s\n' "$relative" >&2
 done
-
-printf 'gen-og: wrote %d cards to %s (home.png %s)' "${#written[@]}" "$out_dir" "$home_state"
-if ((${#stale[@]})); then
-	printf '; not produced by this run, kept: %s' "${stale[*]}"
-fi
-printf '\n'
+printf 'gen-og: %s docs pages rendered into website/public/og\n' "$((${#generated[@]} - 1))"
