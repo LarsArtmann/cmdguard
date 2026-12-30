@@ -159,29 +159,29 @@
 
 **Release-critical (v5.0.0)**
 
-1. Fix CHANGELOG Unreleased stale regen path (`v4` → `v5`) (2m).
-2. AGENTS.md full v5 parity pass: paths, tree, counts, coverage %, module
-   table (30m).
-3. `.agents/skills/cmdguard/SKILL.md` v5 update: import path, renames,
-   flips, flag-scoping source lines (30m).
-4. Add 2 ROADMAP bullets: NewApp-on-Builder; strict positional-args default
-   (5m).
-5. Run `nix run .#check-all` end-to-end; fix whatever the tidy gate finds
-   (15m).
-6. Full `-race` battery on the final tree (including Builder/koanf/shutdown)
-   (10m).
-7. Publish-shape `go.mod` files for root + 7 sub-modules (real pin + version-
-   scoped replaces) (20m).
-8. Tag `v5.0.0` annotated; push; proxy-verify via scratch consumer (15m).
-9. GH release page v5.0.0 from MIGRATION + CHANGELOG (10m).
-10. Re-release `lint/v0.3.0` with release-shape go.mod (CurrentMajor=v5
-    already in) (20m).
-11. BuildFlow: bump cmdguard input + lint require; vendorHash; wiring tests;
-    `docs --check`; fleet smoke (40m).
-12. Fleet migration for real: erraudit + timesheets codemod → PRs (60m).
+1. ~~Fix CHANGELOG Unreleased stale regen path (`v4` → `v5`) (2m).~~ done — "landed — the Unreleased block was cut into the [5.0.0] section at `43106f0` and the regen path names pkg/cmdguard/v5 today (CHANGELOG.md:439)"
+2. ~~AGENTS.md full v5 parity pass: paths, tree, counts, coverage %, module~~ done — "landed at `0e424fd` that morning — full v5 parity (21 v4 refs down to 5 legitimate historical; 2026-11-08_12-25 report a5)"
+   ~~table (30m).~~
+3. ~~`.agents/skills/cmdguard/SKILL.md` v5 update: import path, renames,~~ done — "landed at `0e424fd` — import path, renames, flips, re-anchored source lines (2026-11-08_12-25 report a5); later pinned by the sentinel-count tripwire (CHANGELOG [5.2.0])"
+   ~~flips, flag-scoping source lines (30m).~~
+4. ~~Add 2 ROADMAP bullets: NewApp-on-Builder; strict positional-args default~~ done — "done — both bullets in ROADMAP Raw Ideas (ROADMAP.md:172, 178)"
+   ~~(5m).~~
+5. ~~Run `nix run .#check-all` end-to-end; fix whatever the tidy gate finds~~ done — "done — end-to-end green on the final tree before the tag, tidy leg included (2026-11-08_12-00 report R1)"
+   ~~(15m).~~
+6. ~~Full `-race` battery on the final tree (including Builder/koanf/shutdown)~~ done — "done — full race battery across all 8 modules inside check-all on the final tree (2026-11-08_12-00 final gates)"
+   ~~(10m).~~
+7. ~~Publish-shape `go.mod` files for root + 7 sub-modules (real pin + version-~~ done — "landed at `56fd69b` — real sibling pins on the tag commit plus coordinated sub-module tags (schema/v0.1.0 first tag), all proxy-served (2026-11-08_12-00 R1); shape re-verified from a scratch consumer 2026-11-11 (17-30 report a6)"
+   ~~scoped replaces) (20m).~~
+8. ~~Tag `v5.0.0` annotated; push; proxy-verify via scratch consumer (15m).~~ done — "landed at `56fd69b` — annotated tag pushed and proxy-verified through a scratch consumer: build, describe contract, batteries ON, opt-out (2026-11-08_12-00 R1)"
+9. ~~GH release page v5.0.0 from MIGRATION + CHANGELOG (10m).~~ done — "done — GH release page v5.0.0 published with the migration guide as notes, marked latest (2026-11-08_12-00 R1; gh release view 2026-12-30)"
+10. ~~Re-release `lint/v0.3.0` with release-shape go.mod (CurrentMajor=v5~~ done — "done — lint/v0.3.0 tagged, proxy-served, released; CurrentMajor v5 dogfooded on the v5 tree and erraudit before tagging (2026-11-08_12-00 R2)"
+    ~~already in) (20m).~~
+11. ~~BuildFlow: bump cmdguard input + lint require; vendorHash; wiring tests;~~ done — "done — BuildFlow migrated to v5 (codemod, v5.0.0 pins, flake input pinned to lint/v0.3.0, vendorHash cycle, suites green) and pushed 2026-11-11 (2026-11-08_12-00 R2 plus its owner-gated queue item 1)"
+    ~~`docs --check`; fleet smoke (40m).~~
+12. ~~Fleet migration for real: erraudit + timesheets codemod → PRs (60m).~~ done — "done — erraudit PR #15 and timesheets PR #3 opened 2026-11-08 (docs/MIGRATION_RUNBOOK.md), then the fleet-wide v5.1.0 bump pushed 27 repos (2026-11-11_17-30 report a11)"
 13. ~~`submodule-smoke.yml` sanity: workflow paths vs branch layout (10m).~~ done at `3c4d64d` (`.github/workflows/submodule-smoke.yml`: the external-resolve job pins the `cmdguard/v5` replace/require — landed 06:19 the same morning, before this report; the `glamour, prompts, spinner, telemetry` matrix matches the root layout; re-checked today with zero stale `cmdguard/v4` refs under `.github/`, and the job was green on master per docs/status/2026-11-21_07-31 line 5)
-14. Push decision for `v5-scaffold` branch + BuildFlow local commits
-    (owner-gated) (5m).
+14. ~~Push decision for `v5-scaffold` branch + BuildFlow local commits~~ done — "landed at `359feb3` — v5-scaffold pushed and fast-forwarded to master 2026-11-11 with the BuildFlow commits; the residual branch-fate question lives in ROADMAP Open Questions"
+    ~~(owner-gated) (5m).~~
 
 **Correctness / hardening**
 15. Ticket + implement strict positional-args default for cmdguard
