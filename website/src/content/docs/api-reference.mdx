@@ -71,8 +71,8 @@ Duplicate detection keys on the cobra command name.
 | `Execute(ctx) error` | Run the CLI |
 | `ExecuteWithArgs(ctx, args) error` | Run with explicit arguments; safe to call repeatedly |
 | `ExecuteAndExit(ctx)` | Run and exit with the mapped code |
-| `ExecuteToExit(ctx, exit) error` | Run and call `exit` once with the mapped code on failure: the testable seam (since v5.1.0) |
-| `ExecuteWithArgsToExit(ctx, args, exit) error` | The same seam with explicit arguments (since v5.1.0) |
+| `ExecuteToExit(ctx, exit) error` | Run and call `exit` once with the mapped code on failure: the testable seam (since v5.2.0) |
+| `ExecuteWithArgsToExit(ctx, args, exit) error` | The same seam with explicit arguments (since v5.2.0) |
 | `Shutdown(ctx) error` | Tear down the DI scope explicitly |
 
 ### Introspection
@@ -136,7 +136,7 @@ Duplicate detection keys on the cobra command name.
 
 `WithSilenceErrors`, `WithSilenceUsage`, `WithoutSilenceUsage`,
 `WithoutErrorHints`, `WithOnError(fn)`, `WithExitCodePolicy(policy)`
-(since v5.1.0: codes per envelope class, per signal, and for timeouts).
+(since v5.2.0: codes per envelope class, per signal, and for timeouts).
 
 An `ExitCodePolicy` names `ByClass` (envelope class to code), `OnCancel`
 (signal to code) and `OnTimeout` (the timeout code). The zero policy keeps every
@@ -246,7 +246,7 @@ the repository's `docs/ERROR_REFERENCE.md`.
 | `cmdguard/spinner` | Terminal spinner middleware |
 | `cmdguard/telemetry` | OpenTelemetry spans |
 | `cmdguard/flightrecorder` | `runtime/trace` flight recorder |
-| `cmdguard/lint` | Usage linter (CG001-CG008) |
+| `cmdguard/lint` | Usage linter (CG001-CG012) |
 | `cmdguard/schema` | JSON Schema emitter |
 
 ## Full API
