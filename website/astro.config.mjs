@@ -52,9 +52,7 @@ export default defineConfig({
 			title: "cmdguard",
 			favicon: "/favicon.svg",
 			// Adds each page's Open Graph image to <head> (public/og/<slug>.png).
-			components: {
-				Head: "./src/components/Head.astro",
-			},
+			routeMiddleware: "./src/routeData.ts",
 			customCss: ["./src/styles/starlight.css"],
 			lastUpdated: true,
 			editLink: {

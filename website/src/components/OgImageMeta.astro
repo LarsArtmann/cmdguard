@@ -1,10 +1,11 @@
 ---
 /**
- * The Open Graph / Twitter image tags for one page's social card. Each card is a
- * 1200x630 PNG written by `scripts/gen-og.sh` to `public/og/<slug>.png`; the
- * absolute URL is built from `site` in astro.config.mjs. `twitter:card` is not
- * repeated here because Starlight and LandingLayout already emit it.
-*/
+ * The Open Graph / Twitter image tags for one page's social card, for pages
+ * outside Starlight (the landing layout). Docs pages get the same tags from
+ * `src/routeData.ts`; both share `og-image.ts`, so the tag set stays identical.
+ */
+import { ogImageTags, ogImageUrl } from './og-image';
+
 interface Props {
 	/** Image path under `public/og/` without the `.png` extension, e.g. `guides/exit-codes`. */
 	slug: string;
@@ -13,11 +14,7 @@ interface Props {
 }
 
 const { slug, alt } = Astro.props;
-const image = new URL(`/og/${slug}.png`, Astro.site).href;
+const tags = ogImageTags(ogImageUrl(Astro.site, slug), alt);
 ---
 
-<meta property="og:image" content={image} />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content={alt} />
-<meta name="twitter:image" content={image} />
+{tags.map(({ attrs }) => <meta {...attrs} />)}
