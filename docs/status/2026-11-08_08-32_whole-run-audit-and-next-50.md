@@ -209,34 +209,34 @@
 27. ~~Stale-ref guard: docs/ vs website/ same-name-guide sync check (30m).~~ done at `15b04be` (`scripts/check-guide-sync.sh`, the docs-vs-website guide guard of plan R3.4; since rebuilt on the 6-leg `scripts/check-docs-api.py` truth gate, wired at flake.nix:186)
 28. ~~README full v5 sweep (I only touched 2 lines + samples in passing) (30m).~~ done at `900fbf6` (README.md: stability note moved to v5.0.0, features-table rows flipped to default-ON, `RegisterTypeCodec`, CLI-options table, Builder example; only two historical `v4` mentions remain)
 29. ~~COMPARISON.md v4-claims audit (H6/D21) (30m).~~ done at `6e2bd5d` (docs/COMPARISON.md: header re-dated 2026-11-08 with the v5 default-ON note and the `v4.NewCommand` sample fixed to v5 — pass 1 of 3; no `v4` string left in the file)
-30. PERFORMANCE.md freshness check post-v5 (12m).
-31. `docs/QUICKSTART.md`: Builder section (the ladder-free shape) (15m).
-32. Annotate the 08-04 closing report §d residue into TODO_LIST rows
-(10m).
+30. ~~PERFORMANCE.md freshness check post-v5 (12m).~~ **NOT-DO — "open work, tracked in the living drain row".**
+31. ~~`docs/QUICKSTART.md`: Builder section (the ladder-free shape) (15m).~~ done — "landed at `6212376` — the QUICKSTART Builder section landed with the truth-in-docs parity pass (CHANGELOG [5.0.0] teach-v5 note)"
+32. ~~Annotate the 08-04 closing report §d residue into TODO_LIST rows~~ done — "done — the 08-04 closing report is fully annotated (23 struck markers, zero unharvested findings for it in the freshness replay); residue resolved in-report with shipped-where evidence"
+~~(10m).~~
 
 **Fleet / consumers**
-33. go-structure-linter + branching-flow: confirm they do NOT import
-cmdguard (they showed no imports) — record the evidence in TODO_LIST
-(10m).
+33. ~~go-structure-linter + branching-flow: confirm they do NOT import~~ done — "done — evidence recorded in the 2026-11-08_12-00 report R2 fleet smoke (go-structure-linter 0, BuildFlow 0), re-swept 26/26 clean on 2026-11-11 (2026-11-11_17-30 report a12)"
+~~cmdguard (they showed no imports) — record the evidence in TODO_LIST~~
+~~(10m).~~
 34. ~~erraudit PR with codemod applied once v5.0.0 is proxy-verified (30m).~~ NOT-DO — erraudit-repo work (the PR lives in that repo; nothing lands in cmdguard): opened there 2026-11-08 as erraudit PR #15 with the codemod applied (docs/MIGRATION_RUNBOOK.md:5; docs/status/2026-11-08_12-25_self-critique-status-v2-execution.md line 41)
-35. timesheets: hold until owner resolves `internal/parser` WIP; leave a
-note in its TODO_LIST (5m).
-36. BuildFlow: decide lint/v0.3.0 tracking vs staying on v0.2.1 until v5
-ships (decision memo, 10m).
+35. ~~timesheets: hold until owner resolves `internal/parser` WIP; leave a~~ done — "done — hold lifted: the parser work had resolved, timesheets PR #3 opened 2026-11-08 (2026-11-08_12-00 report R2)"
+~~note in its TODO_LIST (5m).~~
+36. ~~BuildFlow: decide lint/v0.3.0 tracking vs staying on v0.2.1 until v5~~ done — "done — decision executed: the BuildFlow flake input pinned to the lint/v0.3.0 ref during the migration (2026-11-08_12-00 report R2); the later pin bump is TODO_LIST SU50"
+~~ships (decision memo, 10m).~~
 
 **Quality / coverage**
-37. `koanf_loader.go` empty-skip: unit test whitespace-only files (spaces/
-newlines) explicitly (5m).
-38. Coverage: bring `lint` walk.go dot/blank-import arms to green (H9/D23
-fixture) (30m).
+37. ~~`koanf_loader.go` empty-skip: unit test whitespace-only files (spaces/~~ done — "landed at `e72651f` — the whitespace-only case rides TestKoanfLoader_LoadedPath_EmptyFileIsAbsent (pkg/cmdguard/v5/cli_hardening_test.go:24)"
+~~newlines) explicitly (5m).~~
+38. ~~Coverage: bring `lint` walk.go dot/blank-import arms to green (H9/D23~~ done — "done — H9 closed with dot and blank-import fixtures (2026-11-08_12-25 report a14); the fixtures exposed the dot-import blind spot, pinned as a known limitation in lint/crossfile_test.go"
+~~fixture) (30m).~~
 39. ~~Flightrecorder: test that slow-capture survives Execute return explicitly (the WithoutCancel fix) (15m).~~ done at `e72651f` (`flightrecorder/capture_survives_test.go`: `TestMiddleware_ErrorCaptureSurvivesExecuteReturn` cancels the run context as `ExecuteWithArgs` returns and asserts the `.trace` snapshot still lands)
 40. ~~`describe` contract: fixture with `WithoutBatteries()` to pin the reduced tree (10m).~~ done at `e72651f` (`TestWithoutBatteries_DescribeTreeIsReduced`)
-41. Doctor: pin `0 passed, 0 failed` shape for a `WithoutBatteries` +
-no-services CLI (10m).
+41. ~~Doctor: pin `0 passed, 0 failed` shape for a `WithoutBatteries` +~~ done — "landed at `e72651f` — TestDoctor_NoServicesAndNoChecks_IsEmptyResult (pkg/cmdguard/v5/cli_hardening_test.go:90)"
+~~no-services CLI (10m).~~
 
 **Owner-gated / decisions**
-42. v4/v5 branch policy: does master stay v4-maintenance or fast-forward?
-(docs/ROADMAP note, 5m)
+42. ~~v4/v5 branch policy: does master stay v4-maintenance or fast-forward?~~ done — "done — resolved 2026-11-11: master fast-forwarded to v5-scaffold (359feb3), so master is the v5 line; v4 frozen on release/v4 with v4.3.1 final (AGENTS.md:9)"
+~~(docs/ROADMAP note, 5m)~~
 43. `go install …/cmdguard-lint@vX` impossibility: pick the fix path
 (strip replaces at release vs install-script) (decision, 15m).
 ~~44. Schema sub-module: re-confirm hold-until-v5.0.0 decision (5m).~~ done — overtaken: the schema/ sub-module shipped in the v5 era (AGENTS.md sub-module table); the hold decision is moot
