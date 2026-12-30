@@ -421,9 +421,9 @@ All 30 modules pass `go build ./...`:
 
 ## g) Questions I cannot answer myself
 
-1. **`cv` vs `CV`:** both are real GitHub repos with the same codebase; I
+1. **`cv` vs `CV`:** both are real GitHub repos with the same codebase; I **→ "→ ROADMAP Open questions — the cv vs CV reconcile stays an owner decision (same as section f item 32)"**
    migrated both. Which is canonical, and should the other be archived (or kept
-   as a staging clone)? **→ ROADMAP Open questions — the cv vs CV reconcile stays an owner decision (same as section f item 32)**
+   as a staging clone)?
 2. ~~**cmdguard v5.0.1:** may I cut and tag the patch release that removes the~~ done — "decided by action the same day: v5.1.0 was cut and tagged (ROADMAP Open questions Q1 struck DECIDED 2026-11-11) and the fleet bumped to it; the consumer replace pins stayed and the indirect cleanup never happened"
    ~~leaked indirect requires (templ et al.) and then bump all consumers, or do~~
    ~~you want to keep the consumer-side `replace` pins until a scheduled release?~~
