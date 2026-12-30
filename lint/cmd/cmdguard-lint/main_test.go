@@ -114,6 +114,24 @@ func TestRulesCommandListsAllRules(t *testing.T) {
 	}
 }
 
+func TestPositionalDirectoryIsRejectedInsteadOfIgnored(t *testing.T) {
+	t.Setenv("NO_COLOR", "1")
+
+	cli, err := newApp()
+	if err != nil {
+		t.Fatalf("newApp: %v", err)
+	}
+
+	for _, args := range [][]string{{"lint", "."}, {"lint", "/some/repo"}, {"rules", "extra"}} {
+		execErr := cli.ExecuteWithArgs(context.Background(), args)
+		if execErr == nil {
+			t.Errorf("%v: a positional argument must be rejected, got exit 0", args)
+		} else if !strings.Contains(execErr.Error(), "unknown command") {
+			t.Errorf("%v: error should name the unexpected argument, got: %v", args, execErr)
+		}
+	}
+}
+
 func TestLintCommandJSONOutput(t *testing.T) {
 	dir := writeStaleFixture(t)
 
