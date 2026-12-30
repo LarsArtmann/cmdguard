@@ -51,6 +51,10 @@ export default defineConfig({
 		starlight({
 			title: "cmdguard",
 			favicon: "/favicon.svg",
+			// Adds each page's Open Graph image to <head> (public/og/<slug>.png).
+			components: {
+				Head: "./src/components/Head.astro",
+			},
 			customCss: ["./src/styles/starlight.css"],
 			lastUpdated: true,
 			editLink: {
