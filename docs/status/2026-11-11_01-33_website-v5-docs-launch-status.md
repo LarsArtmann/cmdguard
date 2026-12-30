@@ -8,14 +8,14 @@
 
 | Check                                      | Result                                                                        |
 | ------------------------------------------ | ----------------------------------------------------------------------------- |
-| `pnpm build`                               | 28 pages, sitemap + pagefind index, CSP patch 28/28                           |
-| `pnpm exec astro check`                    | 0 errors, 0 warnings, 0 hints (30 files)                                      |
-| `pnpm exec html-validate "dist/**/*.html"` | clean                                                                         |
-| `python3 scripts/check-website-links.py`   | 28 pages, 0 broken internal targets                                           |
-| `bash scripts/check-guide-sync.sh`         | 0 stale majors, 0 unknown symbols, all full doc programs compile              |
-| `firebase deploy --only hosting:cmdguard`  | release complete                                                              |
-| `https://cmdguard.lars.software`           | 200 on every sampled route, cert `CN=cmdguard.lars.software`                  |
-| Domain record state                        | `HOST_ACTIVE`, `OWNERSHIP_ACTIVE`, `cert: CERT_PROPAGATING`, type `TEMPORARY` |
+| ~~`pnpm build`~~ done — superseded by CI: the Website workflow builds the site per push and PR with astro check and all validations green | ~~28 pages, sitemap + pagefind index, CSP patch 28/28~~ |
+| ~~`pnpm exec astro check`~~ done — superseded by CI: the Typecheck step runs pnpm dlx astro check on every push and PR | ~~0 errors, 0 warnings, 0 hints (30 files)~~ |
+| ~~`pnpm exec html-validate "dist/**/*.html"`~~ done — superseded by CI: the HTML Validation step runs html-validate over dist on every push and PR | ~~clean~~ |
+| ~~`python3 scripts/check-website-links.py`~~ done — still current: check-website-links.py runs in the Website workflow link-and-metadata step and stays green | ~~28 pages, 0 broken internal targets~~ |
+| ~~`bash scripts/check-guide-sync.sh`~~ done — still current: the truth gate runs check-docs-api.py in the Website workflow per push, with fragment wrapping wired at scripts/check-guide-sync.sh:13 | ~~0 stale majors, 0 unknown symbols, all full doc programs compile~~ |
+| ~~`firebase deploy --only hosting:cmdguard`~~ done — superseded by CI: the deploy job deploys via firebase-tools under Workload Identity Federation and asserts the served commit with check-website-smoke.py --expect-commit | ~~release complete~~ |
+| ~~`https://cmdguard.lars.software`~~ done — re-verified since: check-website-smoke.py reports 31 routes 200, 2 legacy redirects 301, 404 correct (CI deploy runs and local re-run 2026-12-30) | ~~200 on every sampled route, cert `CN=cmdguard.lars.software`~~ |
+| ~~Domain record state~~ done — external state: no repo doc records the cert swap; TLS stays green on every smoke run since, so the temporary-cert caveat is retired in practice | ~~`HOST_ACTIVE`, `OWNERSHIP_ACTIVE`, `cert: CERT_PROPAGATING`, type `TEMPORARY`~~ |
 
 Before this session: 14 of 16 doc pages used `v4.` (120 occurrences), the visible hero snippet was hand-written v4 while its Copy button served v5, every internal link and sitemap URL 301'd, the domain returned 404 "Site Not Found" with a `firebaseapp.com` certificate, and the docs guard passed green over all of it.
 
