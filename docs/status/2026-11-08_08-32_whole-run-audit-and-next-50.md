@@ -12,88 +12,88 @@
 
 ## a) FULLY DONE (verified this session)
 
-1. ~~**Scaffold reds closed** — ERROR_REFERENCE regenerated (v5/TypeCodec~~ done — "landed at `56fd69b` and held: the generated reference is byte-pinned today by the sentinel-count tripwire (CHANGELOG [5.2.0])"
+1. ~~**Scaffold reds closed** — ERROR_REFERENCE regenerated (v5/TypeCodec~~ done — landed at `56fd69b` and held: the generated reference is byte-pinned today by the sentinel-count tripwire (CHANGELOG [5.2.0])
    ~~drift), lint `walk_test` v5 expectations, `TestHuhPrompter_*` renames.~~
-2. ~~**Default flips ON with opt-outs (B1.4–B1.6)** — strict validation,~~ done — "landed at `56fd69b`; CHANGELOG [5.0.0] pins the flips and core/cli_defaults_matrix_test.go still pins the full matrix"
+2. ~~**Default flips ON with opt-outs (B1.4–B1.6)** — strict validation,~~ done — landed at `56fd69b`; CHANGELOG [5.0.0] pins the flips and core/cli_defaults_matrix_test.go still pins the full matrix
    ~~signal handling + graceful DI shutdown, strict config keys, batteries~~
    ~~bundle; `Without*` × 6 + `WithBatteries()` restore, all pinned by~~
    ~~`cli_defaults_matrix_test.go`.~~
-3. ~~**Two root-cause bugs fixed** — stale cobra subcommand ctx across~~ done — "landed at `56fd69b`; CHANGELOG [5.0.0] carries both fixes (graceful-shutdown semantics, repeated-Execute invariants) and AGENTS.md Key Gotchas documents both today"
+3. ~~**Two root-cause bugs fixed** — stale cobra subcommand ctx across~~ done — landed at `56fd69b`; CHANGELOG [5.0.0] carries both fixes (graceful-shutdown semantics, repeated-Execute invariants) and AGENTS.md Key Gotchas documents both today
    ~~executions (`CLI.execCtx` + per-Execute flowCtx rebuild) and per-execution~~
    ~~DI shutdown (now signal-path-only). Both have contract tests; AGENTS.md~~
    ~~documents both gotchas.~~
-4. ~~**Builder (B1.3/M12)** — `Builder[T]` + `Add`/`AddParent`/`Try`/`Check`/~~ done — "landed at `56fd69b` (CHANGELOG [5.0.0] Builder registration); examples/taskctl still builds on it"
+4. ~~**Builder (B1.3/M12)** — `Builder[T]` + `Add`/`AddParent`/`Try`/`Check`/~~ done — landed at `56fd69b` (CHANGELOG [5.0.0] Builder registration); examples/taskctl still builds on it
    ~~`Build`; taskctl migrated (error ladder gone), same suite green.~~
-5. ~~**B1.11 + C4** — dead `TODO(v5)` godox exclusion removed; all dead~~ done — "landed at `56fd69b`; the CHANGELOG [5.0.0] Fixed block records the exclusion cleanup and the lint CurrentMajor v5 flip"
+5. ~~**B1.11 + C4** — dead `TODO(v5)` godox exclusion removed; all dead~~ done — landed at `56fd69b`; the CHANGELOG [5.0.0] Fixed block records the exclusion cleanup and the lint CurrentMajor v5 flip
    ~~`pkg/cmdguard/v2/*` exclusions removed; v4 lint-config paths → v5;~~
    ~~ireturn allow-list `TypeCodec`.~~
-6. ~~**B2 codemod + migration guide** — `docs/migration_v4_v5/codemod.sh`~~ done — "codemod plus guide live in docs/migration_v4_v5/ (CHANGELOG [5.0.0] Migration kit), hardened by the round-trip harness at `c13c484`"
+6. ~~**B2 codemod + migration guide** — `docs/migration_v4_v5/codemod.sh`~~ done — codemod plus guide live in docs/migration_v4_v5/ (CHANGELOG [5.0.0] Migration kit), hardened by the round-trip harness at `c13c484`
    ~~(paths, aliases, renames, manual-follow-up flags) +~~
    ~~`docs/MIGRATION_v4_v5.md`; **erraudit dry-run: full suite green against~~
    ~~local v5**; timesheets committed-HEAD cmd packages green.~~
-7. ~~**Tier C complete** — C1 (via dry-runs), C2 (QUICKSTART + TUTORIAL → v5~~ done — "each strand landed in v5.0.0 (CHANGELOG [5.0.0]: QUICKSTART/TUTORIAL teach v5, the empty-config startup crash is fixed, samber baseline ratchet) and the guide guard is mechanized at `15b04be`"
+7. ~~**Tier C complete** — C1 (via dry-runs), C2 (QUICKSTART + TUTORIAL → v5~~ done — each strand landed in v5.0.0 (CHANGELOG [5.0.0]: QUICKSTART/TUTORIAL teach v5, the empty-config startup crash is fixed, samber baseline ratchet) and the guide guard is mechanized at `15b04be`
    ~~with batteries/describe/hints/runtime-tag sections), C3 (koanf edge tests:~~
    ~~TOML datetimes, YAML anchors/merge, int-vs-float64, empty files — found~~
    ~~and FIXED the empty-JSON startup crash), C4, C5/C6 (verified covered by~~
    ~~construction), C7 (samber-linter baseline committed + check-all ratchet),~~
    ~~C8 (CLI dedupe + Scope delegation), C9 (drift tests run in CI), C10~~
    ~~(cancellation tests + `do.HealthcheckerWithContext` guard for CLI).~~
-8. ~~**Tier D bounded slices** — D18 (README/doc.go healthcheck text), D19~~ done — "outcomes recorded and durable: 11 missing sub-module release pages plus the SECURITY.md v5 table (2026-11-08_12-25 report a15); the v4.0.0 and v4.0.1 pages still serve (gh release view, 2026-12-30)"
+8. ~~**Tier D bounded slices** — D18 (README/doc.go healthcheck text), D19~~ done — outcomes recorded and durable: 11 missing sub-module release pages plus the SECURITY.md v5 table (2026-11-08_12-25 report a15); the v4.0.0 and v4.0.1 pages still serve (gh release view, 2026-12-30)
    ~~(already real), D22 (GH release pages v4.0.0 + v4.0.1 created), D26~~
    ~~(nixpkgs go 1.27.3 — already satisfied), D33 (gopls verdict recorded),~~
    ~~D34 (git-town values recorded), D38 (svg fresh + examples/README loop),~~
    ~~D39 (00-11 HTML archived).~~
-9. ~~**Docs purge ritual** — 43 struck rows removed from TODO_LIST, substance~~ done — "the purge trail is preserved as the Housekeeping purge lines in CHANGELOG (CHANGELOG.md:535) and the TODO_LIST rows were re-annotated the same day"
+9. ~~**Docs purge ritual** — 43 struck rows removed from TODO_LIST, substance~~ done — the purge trail is preserved as the Housekeeping purge lines in CHANGELOG (CHANGELOG.md:535) and the TODO_LIST rows were re-annotated the same day
    ~~preserved in CHANGELOG `[Unreleased] → Housekeeping`; 8 TODO_LIST rows~~
    ~~annotated with fresh evidence.~~
-10. ~~**CG002 corpus re-verify (corrected run)** — erraudit 12×CG002,~~ done — "re-dogfooded on the final tree before tagging lint/v0.3.0 (v5 tree 0 findings, erraudit 12, timesheets 15 plus the known CG003; 2026-11-08_12-25 report a2)"
+10. ~~**CG002 corpus re-verify (corrected run)** — erraudit 12×CG002,~~ done — re-dogfooded on the final tree before tagging lint/v0.3.0 (v5 tree 0 findings, erraudit 12, timesheets 15 plus the known CG003; 2026-11-08_12-25 report a2)
     ~~timesheets 15×CG002 + 1×CG003 (known TP), gsl/bf clean, probe fires:~~
     ~~zero false positives with `CurrentMajor = "v5"`.~~
 
 ## b) PARTIALLY DONE
 
-1. ~~**AGENTS.md parity** — gotchas/nolints updated (3 surgical spots) but the~~ done — "landed at `0e424fd` that morning (21 v4 refs down to 5 legitimate historical ones; 2026-11-08_12-25 report a5) and owner decision D13 keeps the file load-bearing (AGENTS.md:287)"
+1. ~~**AGENTS.md parity** — gotchas/nolints updated (3 surgical spots) but the~~ done — landed at `0e424fd` that morning (21 v4 refs down to 5 legitimate historical ones; 2026-11-08_12-25 report a5) and owner decision D13 keeps the file load-bearing (AGENTS.md:287)
    ~~file still carries **21 `v4` references** (Quick Start, structure tree,~~
    ~~test counts, coverage %) — it describes the v4 tree while the branch is~~
    ~~v5. Future sessions get partial lies.~~
-2. ~~**Docs vs website split-brain** — `docs/QUICKSTART.md`/`TUTORIAL.md` now~~ done — "landed at `15b04be` (first website v5 rewrite) and completed by the 2026-11-11 launch: 16 pages teach v5, live at cmdguard.lars.software (2026-11-11_01-33 report); the guide-sync gate holds the pair"
+2. ~~**Docs vs website split-brain** — `docs/QUICKSTART.md`/`TUTORIAL.md` now~~ done — landed at `15b04be` (first website v5 rewrite) and completed by the 2026-11-11 launch: 16 pages teach v5, live at cmdguard.lars.software (2026-11-11_01-33 report); the guide-sync gate holds the pair
    ~~teach v5; the **website copies** (`website/src/content/.../quick-start.mdx`~~
    ~~etc.) still teach v4. Intentionally left (M16) but the disagreement is~~
    ~~now live inside one repo.~~
-3. ~~**samber-linter CI** — wired into flake `check-all` with the committed~~ **NOT-DO — "still open and deliberate: the CI legs carry plain build/test/race plus the flake check, none runs the samber step (checked 2026-12-30); needs a TODO row — proposal: a samber-linter leg in ci.yml off the flake dev shell".**
+3. ~~**samber-linter CI** — wired into flake `check-all` with the committed~~ **NOT-DO — still open and deliberate: the CI legs carry plain build/test/race plus the flake check, none runs the samber step (checked 2026-12-30); needs a TODO row — proposal: a samber-linter leg in ci.yml off the flake dev shell.**
    ~~baseline (33% floor), but with presence-detection: **GitHub Actions has no~~
    ~~samber-linter step** (not a flake input; CI doesn't run check-all).~~
-4. ~~**`-race` coverage of the newest tests** — the race battery ran BEFORE~~ done — "closed by the end-of-day rerun: check-all carries the full race suite across all 8 modules on the final tree (2026-11-08_12-00 report final gates; re-proven 2026-11-11 17:30 A01)"
+4. ~~**`-race` coverage of the newest tests** — the race battery ran BEFORE~~ done — closed by the end-of-day rerun: check-all carries the full race suite across all 8 modules on the final tree (2026-11-08_12-00 report final gates; re-proven 2026-11-11 17:30 A01)
    ~~Builder/koanf/shutdown-redesign landed; the final battery ran plain tests.~~
    ~~New code (Builder, execCtx change, shutdown redesign, koanf loader skip)~~
    ~~has never raced. (See d2.)~~
-5. ~~**`check-all` end-to-end** — I ran its components (build/test/lint/flake/~~ done — "ran for real the same day: check-all end-to-end green on the final tree before the v5.0.0 tag, workspace-aware tidy leg included (2026-11-08_12-00 report R1)"
+5. ~~**`check-all` end-to-end** — I ran its components (build/test/lint/flake/~~ done — ran for real the same day: check-all end-to-end green on the final tree before the v5.0.0 tag, workspace-aware tidy leg included (2026-11-08_12-00 report R1)
    ~~docs-gates) manually but never `nix run .#check-all` itself, which adds~~
    ~~the workspace-aware `go mod tidy` gate. go.sum drift from the daemon is~~
    ~~therefore unverified.~~
-6. ~~**lint module on the branch** — `CurrentMajor = "v5"` works and the~~ done — "done that day: lint/v0.3.0 tagged and proxy-served on release shape (2026-11-08_12-00 report R2); the loop repeated for lint/v0.4.0 on 2026-11-21"
+6. ~~**lint module on the branch** — `CurrentMajor = "v5"` works and the~~ done — done that day: lint/v0.3.0 tagged and proxy-served on release shape (2026-11-08_12-00 report R2); the loop repeated for lint/v0.4.0 on 2026-11-21
    ~~corpus re-verified, but the lint go.mod is in dev shape (unversioned~~
    ~~replace); the release-shape + re-release + BuildFlow bump loop for a~~
    ~~`lint/v0.3.0` (tracking v5) has not started.~~
-7. ~~**CG002 dogfood binary** — the fleet re-verify used a binary built early~~ done — "moot — the fresh build was re-dogfooded before the lint/v0.3.0 tag (2026-11-08_12-25 report a2) and every later lint release repeats the dogfood"
+7. ~~**CG002 dogfood binary** — the fleet re-verify used a binary built early~~ done — moot — the fresh build was re-dogfooded before the lint/v0.3.0 tag (2026-11-08_12-25 report a2) and every later lint release repeats the dogfood
    ~~in the session; later lint changes (none behavioral) mean the recorded~~
    ~~run is from a slightly stale build.~~
 
 ## c) NOT STARTED (open by design or deferral)
 
-1. ~~**v5.0.0 release itself** — tag, GH release, proxy verify, publish-shape~~ done — "shipped at `56fd69b` that afternoon: tag plus 6 coordinated sub-module tags proxy-served, GH release published, scratch consumer verified, real sibling pins, BuildFlow migrated, fleet migrations opened as PRs (2026-11-08_12-00 report R1/R2)"
+1. ~~**v5.0.0 release itself** — tag, GH release, proxy verify, publish-shape~~ done — shipped at `56fd69b` that afternoon: tag plus 6 coordinated sub-module tags proxy-served, GH release published, scratch consumer verified, real sibling pins, BuildFlow migrated, fleet migrations opened as PRs (2026-11-08_12-00 report R1/R2)
    ~~go.mods (real pin + version-scoped replaces per the 2026-11-02 playbook),~~
    ~~BuildFlow consumer bump, fleet migration (real repos, not /tmp dry-runs).~~
-2. ~~**Website v4 → v5 sweep (M16)** — ~100 non-Go v4 references in~~ done — "done — the full website port landed 2026-11-11 (14 guides plus 6 new pages, 120 v4 occurrences cleared, live at cmdguard.lars.software; 2026-11-11_01-33 report)"
+2. ~~**Website v4 → v5 sweep (M16)** — ~100 non-Go v4 references in~~ done — the full website port landed 2026-11-11 (14 guides plus 6 new pages, 120 v4 occurrences cleared, live at cmdguard.lars.software; 2026-11-11_01-33 report)
    ~~`website/`, plus README residuals I did not sweep (I only fixed two~~
    ~~healthcheck lines + flipped code samples in passing).~~
-3. ~~**Website guide ports, marketing bundle, doc-CI guards, FR enhancement~~ done — "landed in slices: guide ports and site launch 2026-11-11 (2026-11-11_01-33), site CI deploy 2026-11-11_20-43, marketing surface via the 41-review adoption overhaul in CHANGELOG [5.2.0]; the residue lives in the TODO_LIST Website Follow-ups rows"
+3. ~~**Website guide ports, marketing bundle, doc-CI guards, FR enhancement~~ done — landed in slices: guide ports and site launch 2026-11-11 (2026-11-11_01-33), site CI deploy 2026-11-11_20-43, marketing surface via the 41-review adoption overhaul in CHANGELOG [5.2.0]; the residue lives in the TODO_LIST Website Follow-ups rows
    ~~batch, misc harvest** — untouched (Tier D pull-based by plan).~~
-4. ~~**ROADMAP candidates never written down** — NewApp-on-Builder signature~~ done — "done — both candidates written into ROADMAP Raw Ideas (ROADMAP.md:172 NewApp-on-Builder; ROADMAP.md:178 strict positional-args, shipped riding v5.1.0)"
+4. ~~**ROADMAP candidates never written down** — NewApp-on-Builder signature~~ done — both candidates written into ROADMAP Raw Ideas (ROADMAP.md:172 NewApp-on-Builder; ROADMAP.md:178 strict positional-args, shipped riding v5.1.0)
    ~~question; strict-args default for subcommands (the silent-positional-arg~~
    ~~footgun I hit myself). Said "ROADMAP candidate" twice, added nothing.~~
-5. ~~**L6 Analyzer-bridge spike** — untouched (explicitly do-not-half-ship).~~ **NOT-DO — "deliberately unstarted (do-not-half-ship), still tracked in the living lint row".**
-6. ~~**S2 beyond the check** — toolchain is already 1.27.3; nothing to do, but~~ done — "verified current: no incident-era pin comment remains in flake.nix (the go_1_27 wrap comment at flake.nix:40-44 is current); the nixpkgs bump deferral is recorded in the 2026-11-11_17-30 report A26"
+5. ~~**L6 Analyzer-bridge spike** — untouched (explicitly do-not-half-ship).~~ **NOT-DO — deliberately unstarted (do-not-half-ship), still tracked in the living lint row.**
+6. ~~**S2 beyond the check** — toolchain is already 1.27.3; nothing to do, but~~ done — verified current: no incident-era pin comment remains in flake.nix (the go_1_27 wrap comment at flake.nix:40-44 is current); the nixpkgs bump deferral is recorded in the 2026-11-11_17-30 report A26
    ~~the nixpkgs pin comment in flake.nix still references the older incident~~
    ~~unchanged.~~
 
