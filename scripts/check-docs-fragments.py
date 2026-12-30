@@ -468,6 +468,17 @@ def _shown_imports(fragment: Fragment, lines: list[str]) -> set[str]:
     return shown
 
 
+def _comma(mapping: list[Line]) -> list[Line]:
+    """End a wrapped fragment line with ``,``: Go needs one when a call continues on the next line."""
+    for index in range(len(mapping) - 1, -1, -1):
+        text, doc = mapping[index]
+        if text.strip():
+            if not text.rstrip().endswith(","):
+                mapping[index] = (text.rstrip() + ",", doc)
+            break
+    return mapping
+
+
 def _render(fragment: Fragment, lines: list[str]) -> None:
     """Collect the fragment's own imports and build every wrapper variant."""
     doc = fragment.line + 1
@@ -507,7 +518,7 @@ def _render(fragment: Fragment, lines: list[str]) -> None:
         ):
             tail: list[Line] = [(call, None)]
             for item in body:
-                tail += mapped(item)
+                tail += _comma(mapped(item))
             fragment.variants[variant] = Variant(header + tail + [(")", None)])
     else:
         tail = [("func frag() any {", None)]
@@ -534,11 +545,13 @@ def _add_expr_variant(fragment: Fragment) -> None:
     head = next(i for i, (text, _) in enumerate(stmt) if text.startswith("func frag()"))
     item = fragment.body()[0]
     chunk = fragment.code.rstrip("\n").split("\n")[item.start : item.end + 1]
-    tail: list[Line] = [("var _ = (", None)] + [
-        (text, fragment.line + 1 + offset)
-        for offset, text in enumerate(chunk, start=item.start)
-    ]
-    fragment.variants["expr"] = Variant(stmt[:head] + tail + [(")", None)])
+    tail: list[Line] = _comma(
+        [
+            (text, fragment.line + 1 + offset)
+            for offset, text in enumerate(chunk, start=item.start)
+        ]
+    )
+    fragment.variants["expr"] = Variant(stmt[:head] + [("var _ = (", None)] + tail + [(")", None)])
 
 
 def _write(fragment: Fragment, work: str) -> dict[str, str]:
@@ -554,7 +567,7 @@ def _write(fragment: Fragment, work: str) -> dict[str, str]:
     return dirs
 
 
-def _run(args: list[str], cwd: str, env: dict[str, str]) -> str:
+def _run(args: list[str], cwd: str, env: dict[str, str], stdout: bool = True) -> str:
     try:
         run = subprocess.run(  # nosec B603
             args,
@@ -567,7 +580,7 @@ def _run(args: list[str], cwd: str, env: dict[str, str]) -> str:
         )
     except subprocess.TimeoutExpired:
         return f"{args[0]}: timed out after 900s"
-    return run.stdout + run.stderr
+    return (run.stdout if stdout else "") + run.stderr
 
 
 def _diagnostics(output: str) -> tuple[dict[str, list[Diagnostic]], list[str]]:
@@ -642,7 +655,10 @@ def _check_group(
         parse_errors: dict[str, list[Diagnostic]] = {}
         if gofmt:
             files = [f"{name}/main.go" for name in names]
-            parse_errors, rest = _diagnostics(_run([gofmt, "-e", *files], work, env))
+            # gofmt echoes formatted source on stdout; only its errors matter.
+            parse_errors, rest = _diagnostics(
+                _run([gofmt, "-e", *files], work, env, stdout=False)
+            )
             if rest:
                 fail("gofmt on the generated fragment files failed:\n" + "\n".join(rest))
                 return verdicts + [(fragment, fragment.shape) for fragment in todo]
