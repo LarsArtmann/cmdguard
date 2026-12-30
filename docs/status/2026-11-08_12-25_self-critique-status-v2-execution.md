@@ -186,77 +186,77 @@ the published tag. But three things deserve the harsh label:
 
 ## e) WHAT WE SHOULD IMPROVE
 
-1. **Verify-by-execution for my own claims** — run the exact command before
-   writing its result into any PR/report ("verified" means executed, not
-   inferred).
-2. **Post-push CI discipline** — every push/PR gets a `gh run watch`/status
-   check; local batteries are necessary, not sufficient.
-3. **Durable lessons land in AGENTS.md, not reports.** The lint invocation
-   gotcha, the codemod version-pairing gotcha, and the
-   `WithFlightRecorder[T]` type-param gotcha all cost me a wasted pass each
-   and none are in the project memory file yet.
-4. **Keep `[Unreleased]` fed continuously** — every added API/behavior
-   writes its CHANGELOG line at the moment of the change, not at the next
-   release cut.
-5. **Tag or hold: decide API-vs-tag sequencing upfront** — if work continues
-   past a tag, either cut a patch/minor promptly or keep new API behind an
-   internal branch.
-6. **Use the question tool for owner gates** instead of burying them in §g
-   sections of reports — the three open questions have now waited across
-   two reports.
-7. **Load the skill/fan-out checklist when touching SKILL.md** — repo edit +
-   fan-out verification + guard script is a 3-step dance I did 1 of 3 of.
-8. **Extend new gates when writing them** — check-guide-sync already covers
-   hero-code; the same treatment for website guides (D38 bundle) is now
-   cheap because the harness exists.
+1. ~~**Verify-by-execution for my own claims** — run the exact command before~~ done — applied: A05 executed evidence posted on both fleet PRs; assertion discipline recorded in the 2026-11-11 17:42 report
+   ~~writing its result into any PR/report ("verified" means executed, not~~
+   ~~inferred).~~
+2. ~~**Post-push CI discipline** — every push/PR gets a `gh run watch`/status~~ done — applied: CI sweep, reusable lint workflow and branch/tag rulesets landed 2026-11-11 (17:30 report)
+   ~~check; local batteries are necessary, not sufficient.~~
+3. ~~**Durable lessons land in AGENTS.md, not reports.** The lint invocation~~ done — landed: the lint --dir gotcha in the AGENTS.md lint section; codemod version-pairing and templ traps in MIGRATION_v4_v5 Known traps; the flightrecorder contract in the AGENTS.md flightrecorder section
+   ~~gotcha, the codemod version-pairing gotcha, and the~~
+   ~~`WithFlightRecorder[T]` type-param gotcha all cost me a wasted pass each~~
+   ~~and none are in the project memory file yet.~~
+4. ~~**Keep `[Unreleased]` fed continuously** — every added API/behavior~~ done — applied: Unreleased fed and cut at v5.1.0 and v5.2.0; the SU1 row drained
+   ~~writes its CHANGELOG line at the moment of the change, not at the next~~
+   ~~release cut.~~
+5. ~~**Tag or hold: decide API-vs-tag sequencing upfront** — if work continues~~ done — mechanized: scripts/pre-tag-check.sh (870bc1b) refuses unpushed HEAD and missing CHANGELOG sections; live-proven twice
+   ~~past a tag, either cut a patch/minor promptly or keep new API behind an~~
+   ~~internal branch.~~
+6. ~~**Use the question tool for owner gates** instead of burying them in §g~~ done — applied: owner decisions recorded as D1-D14 in AGENTS.md; later sessions ran explicit owner-decision batches (2026-11-21 23:10 report)
+   ~~sections of reports — the three open questions have now waited across~~
+   ~~two reports.~~
+7. ~~**Load the skill/fan-out checklist when touching SKILL.md** — repo edit +~~ done — applied: fan-out verified 2026-11-21 (check-skill-fanout green, 54 symlinks); the SU3 row drained
+   ~~fan-out verification + guard script is a 3-step dance I did 1 of 3 of.~~
+8. ~~**Extend new gates when writing them** — check-guide-sync already covers~~ done — applied: guide-sync grew to 6 legs including the hero single-source check (2026-11-21 13:10 report)
+   ~~hero-code; the same treatment for website guides (D38 bundle) is now~~
+   ~~cheap because the harness exists.~~
 
 ## f) NEXT — up to 50 things
 
 **Fleet / release follow-through (highest leverage)**
 
-1. Merge or iterate erraudit PR #15 (CI status check first).
-2. Merge or iterate timesheets PR #3 (same).
-3. Cut **v5.1.0** carrying the new options + Builder thread-safety + R3–R9
-   docs (publish-shape go.mods again, tag, proxy verify, release).
-4. Get owner answer: **flip the strict positional-args default** in v5.x —
-   mechanism + tests already shipped; flip is one line + one matrix row.
-5. Push BuildFlow's local v5-migration commits (§g2) and watch its CI.
-6. Check `gh run` status for cmdguard v5-scaffold pushes; fix any red legs.
-7. Verify the website deploy workflow picked up the v5 pages.
-8. Verify pkg.go.dev renders the v5 package page (fetch + sanity-read).
-9. Feed CHANGELOG `[Unreleased]` with the R3–R9 entries (item b2).
-10. Document `WithStrictPositionalArgs`/`WithArgsPassthrough` in SKILL.md,
-    README options table, AGENTS.md Args gotcha (item b3).
-11. Verify the SKILL.md fan-out link still resolves and serves the new
-    content (`check-skill-fanout.sh` + read through the link) (item b6).
-12. Run cmdguard-lint v0.3.0 on the erraudit and timesheets branches and
-    paste the real numbers into the PRs as follow-up comments (item b4).
-13. Run BuildFlow's full `nix run .#check-all` (golangci lane included) on
-    the migrated tree (item b11).
-14. Extend `toolchain go1.27.3` to the 7 sub-module go.mods (item b12).
-15. Add the cmdguard-lint `lint --dir` invocation gotcha to AGENTS.md lint
-    section (item e3, debt from the audit + this session).
-16. Record the codemod `v5 v4.2.1` pairing gotcha in AGENTS.md migration
-    section (it is in the runbook only today).
-17. Record the `WithFlightRecorder[T]` config-type-parameter gotcha in
-    AGENTS.md flightrecorder section.
-18. Add a BuildFlow note about its repo-local `.cache/go-mod` stale-
-    extraction hazard (audit-log v0.12.1 templ mismatch).
-19. Re-verify nixpkgs `go_1_27` is ≥ 1.27.3 and note it in AGENTS.md so the
-    govulncheck zero-vuln claim is reproducible with GOTOOLCHAIN=local.
-20. Compile-check the hero-code.ts snippet against the published tag
-    (scratch consumer) and assert it in a tiny test or the sync guard.
-21. Soak the fleet: after PR merges, run cmdguard-lint on erraudit +
-    timesheets at their new heads (the plan's fleet-soak gate).
-22. Check whether go-cqrs-lite / branching-flow / other Lars repos import
-    cmdguard (extend the fleet inventory beyond the 4 smoke targets).
+1. ~~Merge or iterate erraudit PR #15 (CI status check first).~~ done — iterated: executed evidence posted as follow-up (0 findings, exit 0; A05); branch pushed at 197c0ad1
+2. ~~Merge or iterate timesheets PR #3 (same).~~ done — iterated: A05 evidence posted (1 CG003 suppressed with reason directive, lint exit 0 at ce35390)
+3. ~~Cut **v5.1.0** carrying the new options + Builder thread-safety + R3–R9~~ done at `671c128`
+   ~~docs (publish-shape go.mods again, tag, proxy verify, release).~~
+4. ~~Get owner answer: **flip the strict positional-args default** in v5.x —~~ done — answered: the opt-in shipped and tagged in v5.1.0; the default flip stays owner-gated and unrequested
+   ~~mechanism + tests already shipped; flip is one line + one matrix row.~~
+5. ~~Push BuildFlow's local v5-migration commits (§g2) and watch its CI.~~ done — pushed with the 2026-11-11 v4-retirement session; BuildFlow gate cleared 2026-12-08 with full green runs
+6. ~~Check `gh run` status for cmdguard v5-scaffold pushes; fix any red legs.~~ done — CI legs green after each push; mid-session reds triaged and fixed (17:30 report)
+7. ~~Verify the website deploy workflow picked up the v5 pages.~~ done — website live with smoke 30/30 (17:30 report); the CI deploy was made self-sufficient in the 20:43 report
+8. ~~Verify pkg.go.dev renders the v5 package page (fetch + sanity-read).~~ done — pkg.go.dev renders v5.1.0 (17:30 report)
+9. ~~Feed CHANGELOG `[Unreleased]` with the R3–R9 entries (item b2).~~ done — Unreleased fed and cut as [5.1.0]; later as [5.2.0]
+10. ~~Document `WithStrictPositionalArgs`/`WithArgsPassthrough` in SKILL.md,~~ done — the README options table and AGENTS.md Args gotcha carry both options; shell-completion guide example added (A24)
+    ~~README options table, AGENTS.md Args gotcha (item b3).~~
+11. ~~Verify the SKILL.md fan-out link still resolves and serves the new~~ done — fan-out green 2026-11-21 (54 symlinks, no store pins); the SU3 row drained
+    ~~content (`check-skill-fanout.sh` + read through the link) (item b6).~~
+12. ~~Run cmdguard-lint v0.3.0 on the erraudit and timesheets branches and~~ done — real numbers posted as PR follow-ups (A05: 0 findings and 1 suppressed finding)
+    ~~paste the real numbers into the PRs as follow-up comments (item b4).~~
+13. ~~Run BuildFlow's full `nix run .#check-all` (golangci lane included) on~~ done — BuildFlow gate cleared 2026-12-08 with full buildflow runs green (12-08 report)
+    ~~the migrated tree (item b11).~~
+14. ~~Extend `toolchain go1.27.3` to the 7 sub-module go.mods (item b12).~~ **Won't implement — superseded at 4e17924 (2026-11-15): toolchain pins dropped repo-wide; flake go_1_27 satisfies the directive.**
+15. ~~Add the cmdguard-lint `lint --dir` invocation gotcha to AGENTS.md lint~~ done — the Invocation gotcha sits in the AGENTS.md lint section; strict positional rejection pinned by a test
+    ~~section (item e3, debt from the audit + this session).~~
+16. ~~Record the codemod `v5 v4.2.1` pairing gotcha in AGENTS.md migration~~ done — version-pairing and templ traps recorded in MIGRATION_v4_v5 Known traps (A27)
+    ~~section (it is in the runbook only today).~~
+17. ~~Record the `WithFlightRecorder[T]` config-type-parameter gotcha in~~ done — the AGENTS.md flightrecorder section carries the WithFlightRecorder[T] contract
+    ~~AGENTS.md flightrecorder section.~~
+18. ~~Add a BuildFlow note about its repo-local `.cache/go-mod` stale-~~ **NOT-DO — the adjacent templ stale-pin trap is documented in MIGRATION_v4_v5 Known traps; the .cache/go-mod note itself was never harvested and has no row.**
+    ~~extraction hazard (audit-log v0.12.1 templ mismatch).~~
+19. ~~Re-verify nixpkgs `go_1_27` is ≥ 1.27.3 and note it in AGENTS.md so the~~ done — flake pins go_1_27 on PATH so a local-toolchain scan reproduces; the GO-2026-6859 residual is tracked in the 2026-11-11 20:43 report
+    ~~govulncheck zero-vuln claim is reproducible with GOTOOLCHAIN=local.~~
+20. ~~Compile-check the hero-code.ts snippet against the published tag~~ done — the hero is single-sourced from hero-code.ts with a server-side highlighter; the copy button cannot drift (01-33 report)
+    ~~(scratch consumer) and assert it in a tiny test or the sync guard.~~
+21. ~~Soak the fleet: after PR merges, run cmdguard-lint on erraudit +~~ done — fleet sweep 26/26 vet and lint clean at the v5.1.0 heads (17:30 report; verdicts doc in docs/planning)
+    ~~timesheets at their new heads (the plan's fleet-soak gate).~~
+22. ~~Check whether go-cqrs-lite / branching-flow / other Lars repos import~~ done — fleet inventory extended — 27 repos bumped, 26 swept (17:30 report)
+    ~~cmdguard (extend the fleet inventory beyond the 4 smoke targets).~~
 
 **Docs truth (trust)**
-23. Website guide ports: type-safe-flags, dependency-injection, error-
-handling, lifecycle, sub-modules, custom-types, middleware,
-config-files, rich-output, flow-context, shell-completion, audit-log,
-plugins, migrating-from-cobra (14 pages, one slice each).
-24. Extend check-guide-sync mappings as pages are ported (per-page pairs).
+23. ~~Website guide ports: type-safe-flags, dependency-injection, error-~~ done — all 14 guides ported in the 2026-11-11 launch (01-33 report)
+~~handling, lifecycle, sub-modules, custom-types, middleware,~~
+~~config-files, rich-output, flow-context, shell-completion, audit-log,~~
+~~plugins, migrating-from-cobra (14 pages, one slice each).~~
+24. ~~Extend check-guide-sync mappings as pages are ported (per-page pairs).~~ done — guide-sync green at 6 legs including the hero check (2026-11-21 13:10 report)
 25. COMPARISON.md pass 2: re-verify the claims table (stars, feature rows)
 against current upstreams.
 26. COMPARISON.md pass 3: add v5-defaults column notes (batteries ON).
