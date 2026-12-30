@@ -423,13 +423,13 @@ All 30 modules pass `go build ./...`:
 
 1. **`cv` vs `CV`:** both are real GitHub repos with the same codebase; I
    migrated both. Which is canonical, and should the other be archived (or kept
-   as a staging clone)?
-2. **cmdguard v5.0.1:** may I cut and tag the patch release that removes the
-   leaked indirect requires (templ et al.) and then bump all consumers, or do
-   you want to keep the consumer-side `replace` pins until a scheduled release?
-3. **Nix lock updates:** may I run `nix flake lock --update-input cmdguard` +
-   `nix build` in the 9 Nix-tracked consumers (network + possibly other input
-   updates), or does your deployment process own the lock files?
+   as a staging clone)? **→ ROADMAP Open questions — the cv vs CV reconcile stays an owner decision (same as section f item 32)**
+2. ~~**cmdguard v5.0.1:** may I cut and tag the patch release that removes the~~ done — "decided by action the same day: v5.1.0 was cut and tagged (ROADMAP Open questions Q1 struck DECIDED 2026-11-11) and the fleet bumped to it; the consumer replace pins stayed and the indirect cleanup never happened"
+   ~~leaked indirect requires (templ et al.) and then bump all consumers, or do~~
+   ~~you want to keep the consumer-side `replace` pins until a scheduled release?~~
+3. ~~**Nix lock updates:** may I run `nix flake lock --update-input cmdguard` +~~ done — "exercised rather than left open: crm ran the full chain (nix build exit 0, nix flake check exit 0) on 2026-11-11 per its GATES.md and all 9 locks were refreshed by later sessions"
+   ~~`nix build` in the 9 Nix-tracked consumers (network + possibly other input~~
+   ~~updates), or does your deployment process own the lock files?~~
 
 ---
 
