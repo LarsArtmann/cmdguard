@@ -47,6 +47,10 @@ TWITTER_CARD = re.compile(
     re.IGNORECASE,
 )
 OG_DIMENSIONS = (1200, 630)
+CODE_BLOCK = re.compile(r"<pre\b")
+DOCS_COPY_BUTTON = re.compile(r'<button title="Copy to clipboard"')
+LANDING_COPY_BUTTON = re.compile(r'aria-label="Copy code to clipboard"')
+LANDING_COPY_SCRIPT = os.path.join("js", "copy-code.js")
 
 failures: list[str] = []
 
@@ -155,6 +159,36 @@ def check_social_image(page: str, text: str) -> bool:
     return True
 
 
+def check_copy_controls(page: str, text: str) -> int:
+    """Every code block ships a copy control: Expressive Code's button on docs
+    pages, the landing page's own button plus its script. Presence is all a
+    static check can see; the click itself needs a browser."""
+    relative = os.path.relpath(page, DIST)
+    blocks = len(CODE_BLOCK.findall(text))
+
+    if relative == "index.html":
+        controls = len(LANDING_COPY_BUTTON.findall(text))
+        expected = f"{LANDING_COPY_SCRIPT} referenced and shipped"
+    else:
+        controls = len(DOCS_COPY_BUTTON.findall(text))
+        expected = "a copy button"
+
+    if blocks != controls:
+        failures.append(
+            f"{relative}: {blocks} code block(s) but {controls} copy control(s); "
+            f"every block needs {expected}"
+        )
+    if relative == "index.html" and not (
+        f'src="/{LANDING_COPY_SCRIPT}"' in text
+        and os.path.isfile(os.path.join(DIST, LANDING_COPY_SCRIPT))
+    ):
+        failures.append(
+            f"{relative}: {LANDING_COPY_SCRIPT} is not referenced and shipped"
+        )
+
+    return blocks
+
+
 def check_frontmatter() -> int:
     """Every docs page declares title and description in its frontmatter."""
     checked = 0
@@ -187,6 +221,7 @@ def main() -> int:
         return 1
 
     social_images = 0
+    code_blocks = 0
     for page in pages:
         with open(page, encoding="utf-8") as handle:
             text = handle.read()
@@ -194,6 +229,7 @@ def main() -> int:
         check_page_metadata(page, text)
         if check_social_image(page, text):
             social_images += 1
+        code_blocks += check_copy_controls(page, text)
 
         for raw in LINK.findall(text):
             url = html.unescape(raw)
@@ -230,6 +266,7 @@ def main() -> int:
     print(
         f"check-website-links OK: {len(pages)} pages, {docs_pages} docs pages, "
         f"{social_images} social images (one 1200x630 og:image PNG per page), "
+        f"{code_blocks} code blocks with a copy control, "
         "no broken internal targets, every page titled and described"
     )
     return 0
