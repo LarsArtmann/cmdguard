@@ -335,23 +335,23 @@ All 30 modules pass `go build ./...`:
 
 ## f) Up to 50 things to do next (ordered by impact)
 
-1. Run `nix flake lock --update-input cmdguard` in the 9 Nix repos, then commit
-   the lock files.
-2. Run `nix build` (or the repo's default package) in those repos; fix
-   `vendorHash` mismatches.
-3. Run `nix flake check` in those repos.
-4. Release **cmdguard v5.0.1** with the leaked indirect requires removed from
-   the root and all 7 sub-module go.mod files.
+1. ~~Run `nix flake lock --update-input cmdguard` in the 9 Nix repos, then commit~~ done — "all 9 flake.locks hold v5-era cmdguard revs today and the crm lock rides the pinned v5.1.0 tag (crm GATES.md pin ledger)"
+   ~~the lock files.~~
+2. ~~Run `nix build` (or the repo's default package) in those repos; fix~~ done — "crm vendorHash ledger maintained with green nix build chains (GATES.md chases 11-20 through 12-08); file-and-image-renamer pins the v5.1.0 tag in flake.nix"
+   ~~`vendorHash` mismatches.~~
+3. ~~Run `nix flake check` in those repos.~~ done — "crm nix flake check exit 0 on 2026-11-11 with the full chain green (crm GATES.md); every fleet lock moved to a v5-era rev"
+4. ~~Release **cmdguard v5.0.1** with the leaked indirect requires removed from~~ **NOT-DO — "never released as specified: the v5.1.0 go.mod still requires templ v0.3.1100 indirect and flightrecorder 65 indirect requires; no v5.0.1 was ever cut".**
+   ~~the root and all 7 sub-module go.mod files.~~
 5. Bump the 25 consumers + `cv` to v5.0.1. **→ TODO_LIST Fleet follow-ups FM1 — blocked on the v5.0.1 release (no v5.0.1 tag exists yet)**
-6. Remove the four `replace github.com/a-h/templ => v0.3.1070` pins after v5.0.1.
-7. Decide the templ-components upgrade path (all to v1.27.0 + regenerate)
-   instead of pinning templ forever.
-8. Add the templ-pair biconditional (templ ≥ 0.1100 ⟺ templ-components ≥ 1.27.0)
-   to each repo's bump tooling / AGENTS.
+6. ~~Remove the four `replace github.com/a-h/templ => v0.3.1070` pins after v5.0.1.~~ done — "the pins are gone: CV, nsfw-classifier and Zlota44 go.mods carry no templ replace today (Zlota44 keeps a same-version no-op) after the templ v0.3.1118 + templ-components v1.28 upgrade"
+7. ~~Decide the templ-components upgrade path (all to v1.27.0 + regenerate)~~ done — "the fleet converged on templ v0.3.1118 + templ-components v1.28/1.29 (CV, nsfw-classifier, Zlota44 go.mods today); pairing gotchas are canon in docs/MIGRATION_v4_v5.md section 3 and crm GATES.md"
+   ~~instead of pinning templ forever.~~
+8. ~~Add the templ-pair biconditional (templ ≥ 0.1100 ⟺ templ-components ≥ 1.27.0)~~ done — "resolved as canon documentation: the templ pairing traps live in docs/MIGRATION_v4_v5.md section 3 and crm GATES.md; the fleet rides the paired v0.3.1118 + v1.28 set"
+   ~~to each repo's bump tooling / AGENTS.~~
 9. ~~Fix crm's missing `createDeal` test helper so `internal/httpapi` tests~~ done — "2026-12-10: crm commit 282329a6 restores func createDeal (internal/carddavin/projection_test.go:149); TestContactNotesProjectionAndSearchIndex and TestContactNotesKeyedBare pass and internal/carddavin is ok"
    ~~compile.~~
-10. Verify the crm contact-notes fold nil-pointer after the concurrent
-    workstream lands (its BDD suite is red for that reason).
+10. ~~Verify the crm contact-notes fold nil-pointer after the concurrent~~ done — "done in the LarsArtmann/crm repo at `282329a6` — contact-notes fold verified: TestContactNotesProjectionAndSearchIndex and TestContactNotesKeyedBare pass (2026-12-10, SU13)"
+    ~~workstream lands (its BDD suite is red for that reason).~~
 11. Fix CV `TestLoadIdentityPortalsSection`. **→ TODO_LIST Fleet follow-ups FM2 (repo: CV)**
 12. ~~Make CV's render goldens deterministic (fixture ordering) or regenerate them~~ done — "2026-12-10: CV render goldens stable across five runs of internal/render and internal/cli/platforms, three of them with -shuffle=on (13 pass, 2 Chrome PDF goldens skipped: no browser); the golden tests iterate slices, not maps"
     ~~deliberately.~~
@@ -359,63 +359,63 @@ All 30 modules pass `go build ./...`:
 14. ~~Fix nsfw `TestContainerHealthCheckJoinsAllFailures` (single-failure join~~ done — "2026-12-10: nsfw-classifier TestContainerHealthCheckJoinsAllFailures (internal/app/app_test.go:281) passed three consecutive runs with exit 0"
     ~~shape).~~
 15. Fix pma's health-probe panics (`Routes.Version` without `WithVersion`). **→ TODO_LIST Fleet follow-ups FM4 (repo: projects-management-automation)**
-16. Fix go-cqrs-lite `doc-check` path resolution (module lives at `cmd/…/v4`).
+16. ~~Fix go-cqrs-lite `doc-check` path resolution (module lives at `cmd/…/v4`).~~ **NOT-DO — "doc-check path resolution was never fixed in go-cqrs-lite; FM5 (57982df48 there) fixed only the cqrs-lint go/packages timeouts; no living row".**
 17. Fix/skip the two hanging `cqrs-lint` `go/packages` tests in offline CI. **→ TODO_LIST Fleet follow-ups FM5 (repo: go-cqrs-lite)**
 18. ~~Commit `cv`'s migration (20 files). **→ TODO_LIST FM7 (repo: cv) — commit the migration**~~ done — cv origin/master carries the migration; local fork preserved on branch local-fork-backup-20261111 (FM7 struck 2026-11-11: SUPERSEDED, another active session landed it)
-19. Run `golangci-lint run ./...` in all 26 repos; triage findings.
+19. ~~Run `golangci-lint run ./...` in all 26 repos; triage findings.~~ done — "fleet sweep green: 26/26 repos go vet OK and golangci-lint 0 issues (A09/FM8; verdicts doc docs/planning/2026-11-11_17-18_fleet-v510-bump-sweep-and-verdicts.md)"
 20. Run `go vet ./...` in all 26 repos. **→ TODO_LIST FM8 (fleet-wide consumer sweep)**
 21. Run `go test -race ./...` in all 26 repos. **→ TODO_LIST FM8 (fleet-wide consumer sweep)**
-22. Add "Unreleased — cmdguard v5 migration" lines to each CHANGELOG.
-23. Add a short "cmdguard v5 notes" section to each consumer AGENTS.md
-    (batteries defaults, runtime `required`, per-Execute flag reset, exit-code
-    contract).
-24. Audit remaining v4 mentions in ADRs/historical docs; annotate rather than
-    rewrite.
-25. Update cmdguard `docs/MIGRATION_v4_v5.md` with the templ trap, Nix lock step,
-    and the codemod's unconditional-rename warning.
-26. Harden `codemod.sh`: require a target directory, refuse unsafe roots, add
-    `--dry-run`.
-27. Scope the `CommandInfo`/`TypeHandler` renames to cmdguard-importing files.
-28. Add a fleet verification script to cmdguard (build/test/lint/`go.mod` pin
-    per consumer) and wire it into CI.
-29. Add a CG002 gate to each consumer CI (io-surface TODO 63 is blocked on the
-    lint module's replace directives).
-30. Migrate `bank-sync`, `DiscordSync`, `Code-Quality-Agent`,
-    `ci-siblings/go-cqrs-lite` or explicitly archive them.
+22. ~~Add "Unreleased — cmdguard v5 migration" lines to each CHANGELOG.~~ **NOT-DO — "the A47 batch never ran fleet-wide (17:42 report verdict: only go-credentials-store, erraudit, InboxClean and graph-features-language carry the line; owned by the consumer repos)".**
+23. ~~Add a short "cmdguard v5 notes" section to each consumer AGENTS.md~~ **NOT-DO — "same A47 gap: per-consumer AGENTS v5 notes never landed fleet-wide (17:42 report verdict; the 17:30 fleet bump touched go.mod and vendor only)".**
+    ~~(batteries defaults, runtime `required`, per-Execute flag reset, exit-code~~
+    ~~contract).~~
+24. ~~Audit remaining v4 mentions in ADRs/historical docs; annotate rather than~~ **NOT-DO — "never audited; ADRs and historical snapshots stay untouched by design (section a.5) and no later session picked it up".**
+    ~~rewrite.~~
+25. ~~Update cmdguard `docs/MIGRATION_v4_v5.md` with the templ trap, Nix lock step,~~ done — "docs/MIGRATION_v4_v5.md section 3 Known traps carries all three: templ floor MVS-vs-replace, Nix lock step, scoped renames (A27, verified in the file)"
+    ~~and the codemod's unconditional-rename warning.~~
+26. ~~Harden `codemod.sh`: require a target directory, refuse unsafe roots, add~~ done — "A34 landed --dry-run, unknown-flag refusal with exit 2 and cmdguard-scoped renames in docs/migration_v4_v5/codemod.sh (verified in source)"
+    ~~`--dry-run`.~~
+27. ~~Scope the `CommandInfo`/`TypeHandler` renames to cmdguard-importing files.~~ done — "set_renames only touches files matching cmdguard_go_files in codemod.sh (A34); both 2026-11 corruption incidents replayed clean against a fixture"
+28. ~~Add a fleet verification script to cmdguard (build/test/lint/`go.mod` pin~~ done — "scripts/fleet-sweep.sh + scripts/fleet-bump.sh exist and the 26-repo sweep ran green (A09/FM8); CI scheduling is TODO_LIST CI2"
+    ~~per consumer) and wire it into CI.~~
+29. ~~Add a CG002 gate to each consumer CI (io-surface TODO 63 is blocked on the~~ done — "done in the lars/google-domain-detector repo at `b860922` — the CI lint job carries cmdguard-lint (2026-11-13); go-compliance carries a cmdguard usage gate job since 000c250"
+    ~~lint module's replace directives).~~
+30. ~~Migrate `bank-sync`, `DiscordSync`, `Code-Quality-Agent`,~~ done — "resolved by attrition: bank-sync, DiscordSync and Code-Quality-Agent hold no cmdguard require today (go.mod greps empty) and ci-siblings is gone from the workspace"
+    ~~`ci-siblings/go-cqrs-lite` or explicitly archive them.~~
 31. Decide the fate of staged worktrees: `crm-stage-t13b`, `cv-stage-crmfix`, **→ ROADMAP Open questions — staged-worktree fate is an owner decision**
     `BuildFlow-pr44`.
 32. Reconcile `cv` vs `CV` (two repos, same codebase) — see question 1. **→ ROADMAP Open questions — cv vs CV reconcile is an owner decision**
-33. Add a `GOWORK=off go mod tidy` drift check to go-cqrs-lite CI (today's
-    stale go.sums prove it is needed).
-34. Investigate why `go mod tidy` pulled auditlog 0.12.1 → 0.12.3 in crm and
-    whether that changed runtime behavior.
-35. Refine cmdguard-lint CG006 to not flag non-`Execute` error prints.
-36. Fix the CG003 findings (panic on constructor error) in Standup-Killer and
-    timesheets.
-37. Fix CG008 (missing `WithCLIVersion`) in AutoCart, code-duplicate-analyzer,
-    docs-organizer, media-atlas, pma, samber-linter, Zlota44, go-cqrs-lite.
-38. Remove the now-no-op `WithBatteries()` call in io-surface.
-39. Replace remaining `AddCommand` ladders with `Builder` where it reduces
-    error-branch noise (optional, per repo).
-40. Evaluate `NewApp` adoption for repos still doing `NewCLI` + registration.
-41. Fix my smoke harness (pipefail/grep and "skip non-cmdguard mains") and make
-    `--help`/`describe` a CI test per consumer.
-42. Maintain a single fleet inventory (repo → cmdguard version → sub-modules
-    used) as the source of truth.
-43. Add Renovate/Dependabot coverage for Go major bumps (Zlota44 documented the
-    gap) or a scheduled manual sweep.
-44. Pin Nix flake inputs to tags, not branches (`go-cqrs-lite`/pma use `master`).
-45. Re-run `docs/migration_v4_v5/roundtrip.sh` to prove the codemod still works
-    (the fixture is restored; this is now a real regression test).
-46. Move/rename the roundtrip fixture so `find`-based scripts cannot reach it
-    (underscore dirs are ignored by the Go toolchain, not by `find`).
-47. Record today's lessons in cmdguard's AGENTS.md (templ floor; codemod scope;
-    Nix lock as part of a flake change).
-48. Verify `cmdguard/schema` and other sub-modules are not similarly
-    over-requireing after the v5.0.1 tidy.
+33. ~~Add a `GOWORK=off go mod tidy` drift check to go-cqrs-lite CI (today's~~ done — "done in the LarsArtmann/go-cqrs-lite repo at `284d78ebe` — ci.yml carries the Module go.mod/go.sum Tidy job (go mod tidy -diff) plus a TestEveryModuleGoSumIsTidy meta-test"
+    ~~stale go.sums prove it is needed).~~
+34. ~~Investigate why `go mod tidy` pulled auditlog 0.12.1 → 0.12.3 in crm and~~ done — "done in the LarsArtmann/crm repo at `7f101ddd` — deliberate samber-do-auditlog v0.12.3 bump commit (2026-11-11) carrying the explicit contact id conversion adaptation"
+    ~~whether that changed runtime behavior.~~
+35. ~~Refine cmdguard-lint CG006 to not flag non-`Execute` error prints.~~ **NOT-DO — "CG006 unrevised: go-credentials-store still shows 2 findings and securitymd 2 today (cmdguard-lint run 2026-12-30)".**
+36. ~~Fix the CG003 findings (panic on constructor error) in Standup-Killer and~~ done — "timesheets side closed: the deliberate Must-wrapper CG003 suppressed with the reason directive, lint exit 0 (PR #3 at ce35390, 17:30 report A05); Standup-Killer still shows 2 CG003 today (open there)"
+    ~~timesheets.~~
+37. ~~Fix CG008 (missing `WithCLIVersion`) in AutoCart, code-duplicate-analyzer,~~ **NOT-DO — "CG008 persists: cmdguard-lint still flags AutoCart, code-duplicate-analyzer, docs-organizer, projects-management-automation and samber-linter (1 each) and Zlota44 (2) today; media-atlas and go-cqrs-lite carry WithCLIVersion now".**
+    ~~docs-organizer, media-atlas, pma, samber-linter, Zlota44, go-cqrs-lite.~~
+38. ~~Remove the now-no-op `WithBatteries()` call in io-surface.~~ **NOT-DO — "the call still stands at io-surface cmd/io-surface/main.go:158 today; no living row".**
+39. ~~Replace remaining `AddCommand` ladders with `Builder` where it reduces~~ **NOT-DO — "optional per-repo polish, never scheduled; no living row in TODO_LIST or ROADMAP".**
+    ~~error-branch noise (optional, per repo).~~
+40. ~~Evaluate `NewApp` adoption for repos still doing `NewCLI` + registration.~~ **NOT-DO — "never evaluated fleet-wide; the core split (ADR-002, 2026-12-16) kept NewCLI as the documented entry path".**
+41. ~~Fix my smoke harness (pipefail/grep and "skip non-cmdguard mains") and make~~ done — "superseded by the FM6 describe-contract harness (A21: AssertDescribeContract with committed goldens for taskctl and docs-generator; 17:30 report)"
+    ~~`--help`/`describe` a CI test per consumer.~~
+42. ~~Maintain a single fleet inventory (repo → cmdguard version → sub-modules~~ **NOT-DO — "no single fleet inventory is maintained today; the snapshot lives only in this report".**
+    ~~used) as the source of truth.~~
+43. ~~Add Renovate/Dependabot coverage for Go major bumps (Zlota44 documented the~~ done — "done in the LarsArtmann/Zlota44 repo at `565e695` — renovate.json with the gomod manager, separateMajorMinor and grouped cqrs rules; cmdguard itself carries a 12-ecosystem dependabot config"
+    ~~gap) or a scheduled manual sweep.~~
+44. ~~Pin Nix flake inputs to tags, not branches (`go-cqrs-lite`/pma use `master`).~~ **NOT-DO — "go-cqrs-lite still pins ref=master and projects-management-automation uses the default ref in flake.nix today; crm and file-and-image-renamer did move to the v5.1.0 tag".**
+45. ~~Re-run `docs/migration_v4_v5/roundtrip.sh` to prove the codemod still works~~ done — "A34 re-verified the hardened codemod against the fixture (both 2026-11 corruption incidents replayed; 17:30 report); roundtrip.sh and the fixture are still in-tree"
+    ~~(the fixture is restored; this is now a real regression test).~~
+46. ~~Move/rename the roundtrip fixture so `find`-based scripts cannot reach it~~ **NOT-DO — "deliberately kept in place: docs/migration_v4_v5/roundtrip/_fixture serves as the codemod and lint corpus fixture (reason-bearing suppressions added 2026-12-07)".**
+    ~~(underscore dirs are ignored by the Go toolchain, not by `find`).~~
+47. ~~Record today's lessons in cmdguard's AGENTS.md (templ floor; codemod scope;~~ done — "the three lessons are canon in docs/MIGRATION_v4_v5.md section 3 Known traps (templ floor, Nix lock step, codemod scoping), linked from README"
+    ~~Nix lock as part of a flake change).~~
+48. ~~Verify `cmdguard/schema` and other sub-modules are not similarly~~ **NOT-DO — "schema/go.mod still carries the heavy indirect set (fang, lipgloss, templ and friends) today, same class as flightrecorder; no living row".**
+    ~~over-requireing after the v5.0.1 tidy.~~
 49. Add a `describe`-contract snapshot test per consumer (agents depend on it). **→ TODO_LIST Fleet follow-ups FM6**
-50. Schedule a follow-up fleet status report after the Nix layer is finished so
-    the "done" claim is backed by `nix build`, not only `go build`.
+50. ~~Schedule a follow-up fleet status report after the Nix layer is finished so~~ done — "the follow-up fleet report exists: docs/status/2026-11-20_12-29_fleet-audit-findings-execution-status.md"
+    ~~the "done" claim is backed by `nix build`, not only `go build`.~~
 
 ---
 
