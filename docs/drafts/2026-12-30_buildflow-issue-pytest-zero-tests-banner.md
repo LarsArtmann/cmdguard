@@ -102,6 +102,8 @@ the step reported not applicable / skipped with the reason `no tests collected`
 ## Proposed fix
 
 - **Exit code 5 → no findings + a skip reason.** Never line-parse that output.
+  The exit code is already reachable in a provider: `exitCodeFromErr`
+  (`tools/providers/formatter_args.go:79-81`, `abdaa3270`).
 - Then, as #113 did for bandit: parse a structured report (`--junitxml`, or a
   strict `-rf`/`--tb=line` grammar) — one finding per failed test at error
   severity, exit 0 → no findings, anything unparsed → reject the scan.
