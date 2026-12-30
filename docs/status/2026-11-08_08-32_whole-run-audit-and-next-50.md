@@ -240,32 +240,32 @@
 ~~43. `go install …/cmdguard-lint@vX` impossibility: pick the fix path~~ done — shape resolved keep-the-pattern: consumers run go run …/lint/cmd/cmdguard-lint@vX (docs/MIGRATION_RUNBOOK.md:79; the 2026-11-08_03-56 report g2 verdict)
 (strip replaces at release vs install-script) (decision, 15m).
 ~~44. Schema sub-module: re-confirm hold-until-v5.0.0 decision (5m).~~ done — overtaken: the schema/ sub-module shipped in the v5 era (AGENTS.md sub-module table); the hold decision is moot
-45. Purge cadence: archive the 2026-10-02 batch (37 days old, threshold 45)
-proactively (20m).
+45. ~~Purge cadence: archive the 2026-10-02 batch (37 days old, threshold 45)~~ done — "done — the 2026-10-02 batch sits in docs/status/archived/ with its v5-resolution annotations (2026-11-08_12-25 report a14)"
+~~proactively (20m).~~
 46. ~~ROADMAP quarterly trim calendar note (D40) (5m).~~ done — AGENTS.md carries the "ROADMAP gets a quarterly trim (D40)" bullet in its docs-gates adoption section (2026-12-08)
 47. ~~CT3: link config-explain demo from README + website (20m).~~ done at `ba6a7a8` (README.md links examples/config-explain/ since 2026-11-11 and website/src/content/docs/guides/config-files.mdx carries the Config Explain section)
 48. ~~H4: website hero-code sync guard (30m).~~ done — implemented as check_hero_single_source in scripts/check-docs-api.py (hero renders heroCode from src/data/hero-code.ts; guide-sync gate leg)
-49. H6: COMPARISON.md header date + prose pass 1 of 3 (20m).
-50. Write the Fleet Migration runbook (consumers × codemod × lint ratchet)
-as a single doc (30m).
+49. ~~H6: COMPARISON.md header date + prose pass 1 of 3 (20m).~~ done — "landed at `6e2bd5d` — pass 1 of 3: header re-dated, v5-era sample fixed, no v4 string left in docs/COMPARISON.md"
+50. ~~Write the Fleet Migration runbook (consumers × codemod × lint ratchet)~~ done — "landed at `6e2bd5d` — docs/MIGRATION_RUNBOOK.md written from the day’s three real migrations"
+~~as a single doc (30m).~~
 
 ## g) THREE QUESTIONS I CANNOT ANSWER MYSELF
 
-1. **Branch & release policy for v5.0.0:** do I tag v5.0.0 directly from the
-   `v5-scaffold` branch (master stays v4-maintenance), or land
-   `v5-scaffold` → master first and tag from master? This determines the
-   publish-shape go.mod targets, the GH release "latest" flag, and whether
-   BuildFlow's cmdguard input should track master or the branch.
-2. **BuildFlow push + fleet timing:** may I push the two local BuildFlow
-   commits (`b6ef3f608`, `136e53a49` — lint/v0.2.1 bump, verified green)?
-   And do you want the fleet (erraudit/timesheets) migrated to v5 as soon
-   as v5.0.0 is proxy-verified, or held until a soak period passes?
-3. **AGENTS.md / website v4→v5 rewrite timing:** should I do the full
-   AGENTS.md + website v4 sweep NOW (docs briefly "ahead" of the released
-   tag, since v5.0.0 isn't tagged yet), or keep docs in lockstep with the
-   release (sweep lands in the same change as the v5.0.0 tag)? The repo
-   currently sits in the inconsistent middle (QUICKSTART/TUTORIAL done,
-   AGENTS/website not).
+1. ~~**Branch & release policy for v5.0.0:** do I tag v5.0.0 directly from the~~ done — "answered and executed 2026-11-11 — master fast-forwarded to v5-scaffold (359feb3), v5.0.0 is GitHub Latest from master, and v4 retired as the frozen release/v4 line at v4.3.1 (AGENTS.md:9; the 2026-11-11_09-14 report)"
+   ~~`v5-scaffold` branch (master stays v4-maintenance), or land~~
+   ~~`v5-scaffold` → master first and tag from master? This determines the~~
+   ~~publish-shape go.mod targets, the GH release "latest" flag, and whether~~
+   ~~BuildFlow's cmdguard input should track master or the branch.~~
+2. ~~**BuildFlow push + fleet timing:** may I push the two local BuildFlow~~ done — "answered by the execute-the-whole-list directive and executed 2026-11-11 — the local BuildFlow commits pushed with the fast-forward, the fleet migrated immediately (PRs #15/#3, then the 27-repo v5.1.0 bump); encoded in the AGENTS.md Owner decisions section"
+   ~~commits (`b6ef3f608`, `136e53a49` — lint/v0.2.1 bump, verified green)?~~
+   ~~And do you want the fleet (erraudit/timesheets) migrated to v5 as soon~~
+   ~~as v5.0.0 is proxy-verified, or held until a soak period passes?~~
+3. ~~**AGENTS.md / website v4→v5 rewrite timing:** should I do the full~~ done — "executed rather than lockstep — AGENTS.md parity landed 2026-11-08 (0e424fd) and the website port 2026-11-11 (live site); the mid-state the question worried about no longer exists"
+   ~~AGENTS.md + website v4 sweep NOW (docs briefly "ahead" of the released~~
+   ~~tag, since v5.0.0 isn't tagged yet), or keep docs in lockstep with the~~
+   ~~release (sweep lands in the same change as the v5.0.0 tag)? The repo~~
+   ~~currently sits in the inconsistent middle (QUICKSTART/TUTORIAL done,~~
+   ~~AGENTS/website not).~~
 
 ---
 
