@@ -1,0 +1,21 @@
+---
+/**
+ * Starlight's `<head>` (registered as `components.Head` in astro.config.mjs):
+ * renders the tags Starlight computed for this page, then the page's own Open
+ * Graph image so link previews show its title instead of nothing.
+*/
+import OgImageMeta from './OgImageMeta.astro';
+
+const { head, id, entry, siteTitle } = Astro.locals.starlightRoute;
+// The 404 page has no card of its own and shares the landing page's.
+const isNotFound = id === '404';
+const slug = isNotFound ? 'home' : id;
+const alt = isNotFound
+	? `${siteTitle} — Type-safe CLI framework for Go`
+	: `${entry.data.title} — ${siteTitle} documentation`;
+---
+
+{head.map(({ tag: Tag, attrs, content }) => (
+	<Tag {...attrs} set:html={content} />
+))}
+<OgImageMeta {slug} {alt} />
