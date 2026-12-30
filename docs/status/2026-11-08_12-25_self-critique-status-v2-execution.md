@@ -56,9 +56,9 @@ flake check green, website build green.
     ~~`ExecuteWithArgs` × cancelled runs race-clean. All `-race` green, lint 0.~~
 12. ~~**Hardening batch (R5)**: koanf empty/missing → `ErrConfigFileNotFound`~~ done — ErrConfigFileNotFound contract pinned in core tests (empty LoadedPath named); WithoutBatteries describe tree, doctor shape and flightrecorder snapshot per the 12:00 report
     ~~- empty `LoadedPath` contract named; `WithoutBatteries` describe tree~~
-      ~~pinned reduced vs batteries-ON; doctor zero-services all-green shape;~~
-      ~~flightrecorder error-snapshot survives Execute's context teardown~~
-      ~~(real `.trace` asserted, `Stop()` awaited, singleton-clean).~~
+    ~~pinned reduced vs batteries-ON; doctor zero-services all-green shape;~~
+    ~~flightrecorder error-snapshot survives Execute's context teardown~~
+    ~~(real `.trace` asserted, `Stop()` awaited, singleton-clean).~~
 13. ~~**Security (R7)**: `toolchain go1.27.3` pinned in root go.mod;~~ done at `593f95e`
     ~~**govulncheck under 1.27.3 = ZERO vulnerabilities** (was 6 stdlib).~~
 14. ~~**Truth pass (R8)**: P6/P10/P11 struck with shipped-where evidence; H9~~ done — H9 closed with dot/blank-import fixtures (lint/crossfile_imports_test.go); gap pinned as H9b; the stale 2026-10-02 report annotated
