@@ -140,49 +140,49 @@ flake check green, website build green.
 
 ## c) NOT STARTED (deliberate pulls not taken)
 
-1. Website guide ports ×14 (D36 cluster).
-2. Launch marketing & infra bundle body (D37): logo, OG image, Lighthouse
-   pass, FUNDING, CITATION, lastmod, blog/Awesome/wiki, badges sweep —
-   only SECURITY.md's version table was touched.
-3. Doc-CI guards bundle (D38): check-dep-versions, semver check, godoclint
-   CI leg, markdownlint, lychee, STATUS index (my two guards were extra,
-   not this bundle).
-4. L6 golangci module-plugin (gated on the Analyzer-bridge spike).
-5. FR enhancement batch (30 ROADMAP bullets) and misc harvest — pull-based,
+1. ~~Website guide ports ×14 (D36 cluster).~~ done — all 14 guides ported in the 2026-11-11 launch (guides/ carries type-safe-flags through migrating-from-cobra)
+2. ~~Launch marketing & infra bundle body (D37): logo, OG image, Lighthouse~~ done — OG images per route and favicon landed in website/public/og; SECURITY.md table done release day; logo/FUNDING/CITATION/Lighthouse remainder lives in ROADMAP and TODO_LIST W12
+   ~~pass, FUNDING, CITATION, lastmod, blog/Awesome/wiki, badges sweep —~~
+   ~~only SECURITY.md's version table was touched.~~
+3. ~~Doc-CI guards bundle (D38): check-dep-versions, semver check, godoclint~~ done — landed in pieces: dep-tables guard, pre-tag semver coherence check, markdownlint and lychee CI legs, per-push docs battery; the STATUS index is routed to its ROADMAP bullet; godoclint remains an idea
+   ~~CI leg, markdownlint, lychee, STATUS index (my two guards were extra,~~
+   ~~not this bundle).~~
+4. L6 golangci module-plugin (gated on the Analyzer-bridge spike). **→ routed to TODO_LIST Lint Sub-Module section, the golangci-lint module-plugin distribution layer row**
+5. FR enhancement batch (30 ROADMAP bullets) and misc harvest — pull-based, **→ routed to ROADMAP Flight Recorder Enhancements section, the enhancement-batch bullets**
    no consumer demand signal yet.
-6. D44 owner-gated items: branch policy execution, BuildFlow push, fleet
-   soak. Blocked on answers, correctly not started.
-7. pkg.go.dev page verification for v5 (proxy .info was checked; the
-   rendered godoc page was not).
-8. Any fuzz-target execution or benchmark run around the release (counts
-   verified, runtimes not).
-9. H9b fix (dot-import constructor tracing) — found, pinned, filed, not
-   fixed (Low, non-idiomatic pattern).
+6. ~~D44 owner-gated items: branch policy execution, BuildFlow push, fleet~~ done — all three resolved 2026-11-11: master fast-forward at 359feb3, BuildFlow push completed, fleet soak via the 26/26 fleet sweep
+   ~~soak. Blocked on answers, correctly not started.~~
+7. ~~pkg.go.dev page verification for v5 (proxy .info was checked; the~~ done — pkg.go.dev renders v5.1.0 (and v4.3.1 with Deprecated banner) per the 17:30 report
+   ~~rendered godoc page was not).~~
+8. ~~Any fuzz-target execution or benchmark run around the release (counts~~ done — benchmarks now run per push in CI (ci.yml benchmark job); fuzz stays manual-only per the ROADMAP CI-fuzzing idea
+   ~~verified, runtimes not).~~
+9. ~~H9b fix (dot-import constructor tracing) — found, pinned, filed, not~~ done — H9b closed 2026-11-11: dot-imported bare constructors traced, gap test flipped to expect CG003 (17:30 report; shipped in lint v0.4.0)
+   ~~fixed (Low, non-idiomatic pattern).~~
 
 ## d) TOTALLY FUCKED UP
 
 Nothing shipped is broken — the release itself is solid and verified from
 the published tag. But three things deserve the harsh label:
 
-1. **I repeated a confessed mistake.** The 08:32 audit explicitly confessed
-   "wasted fleet pass on bad CLI invocation" for cmdguard-lint — and in R2.3
-   I AGAIN ran `cmdguard-lint .` / `cmdguard-lint <path>` before discovering
-   (again) that the directory is the `--dir` FLAG of the `lint` subcommand.
-   The fix only became durable because the runbook now documents it; it
-   should have been in AGENTS.md's lint section since the audit. Memory
-   discipline failure: the lesson existed in a report, not in the context
-   that gets loaded.
-2. **Unverified claims written into two PR bodies** ("0 findings on this
-   branch"). The statements are almost certainly true (the codemod rewrote
-   every import), but I did not run the linter on the branches before
-   asserting results. Evidence-block discipline collapses if the evidence
-   is inferred rather than executed.
-3. **Sequencing debt from the release cut.** Tagging at R1 was right (the
-   1% ships first), but I then built R4–R9 on top without (a) a follow-up
-   tag plan for the new public API, (b) feeding `[Unreleased]`, or (c)
-   updating the three consumer-facing docs for the new options. The result:
-   the tree's best work is invisible to consumers until someone remembers
-   to cut v5.1.0.
+1. ~~**I repeated a confessed mistake.** The 08:32 audit explicitly confessed~~ done — lesson landed: the AGENTS.md lint section carries the Invocation gotcha and D13 keeps it load-bearing; a positional invocation now hard-fails (TestPositionalDirectoryIsRejectedInsteadOfIgnored)
+   ~~"wasted fleet pass on bad CLI invocation" for cmdguard-lint — and in R2.3~~
+   ~~I AGAIN ran `cmdguard-lint .` / `cmdguard-lint <path>` before discovering~~
+   ~~(again) that the directory is the `--dir` FLAG of the `lint` subcommand.~~
+   ~~The fix only became durable because the runbook now documents it; it~~
+   ~~should have been in AGENTS.md's lint section since the audit. Memory~~
+   ~~discipline failure: the lesson existed in a report, not in the context~~
+   ~~that gets loaded.~~
+2. ~~**Unverified claims written into two PR bodies** ("0 findings on this~~ done — closed by A05: executed evidence posted on both PRs 2026-11-11 (erraudit 0 findings; timesheets 1 suppressed finding, exit 0)
+   ~~branch"). The statements are almost certainly true (the codemod rewrote~~
+   ~~every import), but I did not run the linter on the branches before~~
+   ~~asserting results. Evidence-block discipline collapses if the evidence~~
+   ~~is inferred rather than executed.~~
+3. ~~**Sequencing debt from the release cut.** Tagging at R1 was right (the~~ done — closed by the v5.1.0 cut (671c128) carrying options and docs, and the Unreleased discipline held through [5.2.0]
+   ~~1% ships first), but I then built R4–R9 on top without (a) a follow-up~~
+   ~~tag plan for the new public API, (b) feeding `[Unreleased]`, or (c)~~
+   ~~updating the three consumer-facing docs for the new options. The result:~~
+   ~~the tree's best work is invisible to consumers until someone remembers~~
+   ~~to cut v5.1.0.~~
 
 ## e) WHAT WE SHOULD IMPROVE
 
