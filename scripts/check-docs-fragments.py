@@ -715,9 +715,11 @@ def _report(
         if len(fragment.variants) > 1:
             lines.append(f"    wrapped as {variant}:")
         rendered = fragment.variants.get(variant)
-        for number, message in errors[variant]:
+        for number, message in errors[variant][:MAX_MESSAGES]:
             where = (_doc_line(rendered, number) if rendered else None) or fragment.line
             lines.append(f"    {rel(fragment.path)}:{where}: {message}")
+        if len(errors[variant]) > MAX_MESSAGES:
+            lines.append(f"    ... and {len(errors[variant]) - MAX_MESSAGES} more")
     fail(
         f"{rel(fragment.path)}:{fragment.line} Go fragment ({fragment.shape}) {what}:\n"
         + "\n".join(lines)
