@@ -164,7 +164,7 @@ Before this session: 14 of 16 doc pages used `v4.` (120 occurrences), the visibl
 
 1. ~~**Merge and release intent:** should this work stay on `v5-scaffold`, or should it be merged to `master` and tied to a release (v5.0.1 / v5.1.0) with a tag and changelog entry?~~ done — "done — answered by events: the branch merged to master (docs/status/2026-11-11_09-14_v4-retirement-and-v5-master-merge-status.md) and v5.0.0 plus v5.1.0 shipped with tags and changelog entries the same day"
 2. ~~**CI and credentials:** do you want a GitHub Actions deploy pipeline for the website, which requires creating a Firebase service-account key and storing it as a repository secret?~~ done — "done — answered yes and executed the same evening: secret set, SA provisioned, deploy green on run 43086278951 (docs/status/2026-11-11_20-43_g1-firebase-ci-deploy-self-sufficient.md), later upgraded to keyless WIF"
-3. **Launch assets:** do you want the HyperFrames demo video produced now as the landing-page centerpiece, and if so, should it be narrated or a silent motion piece, and roughly how long?
+3. **Launch assets:** do you want the HyperFrames demo video produced now as the landing-page centerpiece, and if so, should it be narrated or a silent motion piece, and roughly how long? **→ routed to TODO_LIST Website Follow-ups section, the "Produce the HyperFrames launch video and embed it above the fold" row**
 
 ## Session-level self-assessment
 
