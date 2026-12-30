@@ -427,21 +427,30 @@ def _collect_prelude(fragment: Fragment, lines: list[str]) -> None:
         if _referenced(fragment, name):
             take(name)
 
+    # The config struct the page builds its CLI from (``NewCLI[Config]``).
+    config = "AppConfig"
+    built = CONFIG_TYPE.search(fragment.blank)
+    if built:
+        config = built.group(1)
+
     # xHandler: the handler signature implied by the flags struct next to it.
-    flags: set[str] = set()
     for name in _free_names(fragment, HANDLER_NAME, declared):
         match = re.search(r"([\w.]+)\{\s*\},\s*" + re.escape(name) + r"\b", fragment.blank)
         flag = match.group(1).split(".")[-1] if match else "NoFlags"
         flags.add(flag)
-        take("AppConfig")
+        take(config)
         flag_type = "v5.NoFlags" if flag == "NoFlags" else flag
         extra.append(
-            f"var {name} = func(context.Context, *AppConfig, {flag_type}) error {{ return nil }}"
+            f"var {name} = func(context.Context, *{config}, {flag_type}) error {{ return nil }}"
         )
-    # xCmd: a command with no flags of its own.
+    # xCmd: a command of the page's config with no flags of its own.
     for name in _free_names(fragment, COMMAND_NAME, declared):
-        take("AppConfig")
-        extra.append(f'var {name}, _ = v5.NewCommand[AppConfig]("{name[:-3]}", v5.NoFlags{{}}, nil)')
+        take(config)
+        extra.append(f'var {name}, _ = v5.NewCommand[{config}]("{name[:-3]}", v5.NoFlags{{}}, nil)')
+    # XFlags / xErr: a flags struct or an error value the prose owns.
+    flags |= set(_free_names(fragment, FLAGS_TYPE, declared))
+    for name in _free_names(fragment, ERROR_NAME, declared):
+        extra.append(f"var {name} error")
     for flag in sorted(flags):
         if flag != "NoFlags" and flag not in declared and flag not in PRELUDE:
             extra.append(f"type {flag} struct{{}}")
