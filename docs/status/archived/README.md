@@ -122,8 +122,9 @@ was gate-clean before the move (`check-rows --strict`, `bare-rows`,
 `prose-items` = 0 findings, 0 unharvested) and carries a
 `> **Live remainder:**` banner.
 
-| File                                                | Classification | Reason                                                                                                                                                                   |
-| --------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 2026-11-02_15-19_config-truth-plan-completion.md    | ARCHIVE        | config-truth plan report; every item carries an inline verdict, six routed to living rows (annotation pass 2026-12-20)                                                   |
-| 2026-11-08_03-56_tier-a-releases-and-v5-scaffold.md | ARCHIVE        | Tier A releases and v5 scaffold report; 57 items done with landing commits, six closed with a reason, one routed to the Lint Sub-Module row (annotation pass 2026-12-29) |
-| 2026-11-08_08-32_whole-run-audit-and-next-50.md     | ARCHIVE        | Whole-run audit and next-50 report; 69 items done with landing commits, six closed with a reason, two routed to the L6 and DC1 rows (annotation pass 2026-12-30)         |
+| File                                                  | Classification | Reason                                                                                                                                                                                |
+| ----------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-02_15-19_config-truth-plan-completion.md      | ARCHIVE        | config-truth plan report; every item carries an inline verdict, six routed to living rows (annotation pass 2026-12-20)                                                                |
+| 2026-11-08_03-56_tier-a-releases-and-v5-scaffold.md   | ARCHIVE        | Tier A releases and v5 scaffold report; 57 items done with landing commits, six closed with a reason, one routed to the Lint Sub-Module row (annotation pass 2026-12-29)              |
+| 2026-11-08_08-32_whole-run-audit-and-next-50.md       | ARCHIVE        | Whole-run audit and next-50 report; 69 items done with landing commits, six closed with a reason, two routed to the L6 and DC1 rows (annotation pass 2026-12-30)                      |
+| 2026-11-08_12-25_self-critique-status-v2-execution.md | ARCHIVE        | Self-critique of the 2026-11-08 execution session; 84 items done with landing commits, four won't-implement, five NOT-DO with reasons, eleven routed to living TODO_LIST/ROADMAP rows |
