@@ -21,18 +21,18 @@ a concurrent workstream in `crm`.
 
 Two things keep this from being a clean "done":
 
-1. **The Nix layer is only half-migrated.** I updated `flake.nix` inputs/keys to
-   `/v5` in 9 repositories but did **not** run
-   `nix flake lock --update-input cmdguard`, so every `flake.lock` still pins the
-   old v4 revision. A `nix build` would now see a `/v5` module key mapped to a
-   v4 source tree — the opposite of the Go layer, which is consistent.
-2. **`cmdguard v5.0.0`'s own go.mod is poisoned** with a leaked
-   `github.com/a-h/templ v0.3.1100 // indirect` requirement (and every sub-module
-   go.mod carries the same class of leaked indirects, including `flightrecorder`,
-   which is supposed to have zero dependencies). That floor forces templ
-   `0.3.1100` on every consumer, which breaks `templ-components` ≤ v1.26
-   (`ResolveAttributeValue`/`JoinURLErrs` were removed). I worked around it with
-   per-consumer pins in 4 repos; the root fix requires a `v5.0.1` release.
+1. ~~**The Nix layer is only half-migrated.** I updated `flake.nix` inputs/keys to~~ done — "done — superseded: the Nix layer caught up after this report: all 9 flake.locks pin v5-era cmdguard revs today and crm ran nix build + nix flake check green on 2026-11-11 (crm docs/agent/GATES.md)"
+   ~~`/v5` in 9 repositories but did **not** run~~
+   ~~`nix flake lock --update-input cmdguard`, so every `flake.lock` still pins the~~
+   ~~old v4 revision. A `nix build` would now see a `/v5` module key mapped to a~~
+   ~~v4 source tree — the opposite of the Go layer, which is consistent.~~
+2. ~~**`cmdguard v5.0.0`'s own go.mod is poisoned** with a leaked~~ done — "done — superseded the same day by the v5.1.0 release and the 27-repo fleet bump (17:30 report); the leaked templ indirect itself was never removed and still sits in the v5.1.0 go.mod"
+   ~~`github.com/a-h/templ v0.3.1100 // indirect` requirement (and every sub-module~~
+   ~~go.mod carries the same class of leaked indirects, including `flightrecorder`,~~
+   ~~which is supposed to have zero dependencies). That floor forces templ~~
+   ~~`0.3.1100` on every consumer, which breaks `templ-components` ≤ v1.26~~
+   ~~(`ResolveAttributeValue`/`JoinURLErrs` were removed). I worked around it with~~
+   ~~per-consumer pins in 4 repos; the root fix requires a `v5.0.1` release.~~
 
 A mis-scoped codemod run also happened mid-session (details in §d). It was
 detected, contained, and reverted; the last artifact of it (cmdguard's own v4
