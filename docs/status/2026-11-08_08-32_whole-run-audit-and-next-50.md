@@ -209,7 +209,7 @@
 27. ~~Stale-ref guard: docs/ vs website/ same-name-guide sync check (30m).~~ done at `15b04be` (`scripts/check-guide-sync.sh`, the docs-vs-website guide guard of plan R3.4; since rebuilt on the 6-leg `scripts/check-docs-api.py` truth gate, wired at flake.nix:186)
 28. ~~README full v5 sweep (I only touched 2 lines + samples in passing) (30m).~~ done at `900fbf6` (README.md: stability note moved to v5.0.0, features-table rows flipped to default-ON, `RegisterTypeCodec`, CLI-options table, Builder example; only two historical `v4` mentions remain)
 29. ~~COMPARISON.md v4-claims audit (H6/D21) (30m).~~ done at `6e2bd5d` (docs/COMPARISON.md: header re-dated 2026-11-08 with the v5 default-ON note and the `v4.NewCommand` sample fixed to v5 — pass 1 of 3; no `v4` string left in the file)
-30. ~~PERFORMANCE.md freshness check post-v5 (12m).~~ **NOT-DO — "open work, tracked in the living drain row".**
+30. ~~PERFORMANCE.md freshness check post-v5 (12m).~~ **NOT-DO — open work, tracked in the living drain row.** **→ routed to TODO_LIST.md Drain backlog (2026-12-08) section, the "PERFORMANCE.md freshness pass post-v5: re-run the benchmarks on a quiet machine" row**
 31. ~~`docs/QUICKSTART.md`: Builder section (the ladder-free shape) (15m).~~ done — "landed at `6212376` — the QUICKSTART Builder section landed with the truth-in-docs parity pass (CHANGELOG [5.0.0] teach-v5 note)"
 32. ~~Annotate the 08-04 closing report §d residue into TODO_LIST rows~~ done — "done — the 08-04 closing report is fully annotated (23 struck markers, zero unharvested findings for it in the freshness replay); residue resolved in-report with shipped-where evidence"
 ~~(10m).~~
