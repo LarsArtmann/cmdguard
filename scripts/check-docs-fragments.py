@@ -202,6 +202,7 @@ KEYWORDS = frozenset(
 )
 DIAGNOSTIC = re.compile(r"^frag/(\d{4})(?:-([a-z]+))?/main\.go:(\d+):\d+: (.*)$")
 NOT_USED = re.compile(r"\bis not used$")
+MAX_MESSAGES = 5  # compiler messages printed per fragment variant
 
 
 @dataclasses.dataclass
