@@ -232,48 +232,48 @@ All 30 modules pass `go build ./...`:
 
 ## d) TOTALLY FUCKED UP (honest list)
 
-1. **Mis-scoped codemod run.** My per-repo script took a repository _name_ and
-   did `cd /home/lars/projects/$repo`. When I invoked it with an empty argument
-   for the cqrs sub-modules, it `cd`'d to `/home/lars/projects` and ran the
-   codemod across the **entire projects tree** for ~20–25 seconds before I
-   killed it. Detection and containment:
-   - Signature scan (`cmdguard/v5 v<4.x>` in go.mod) found exactly one
-     half-migrated repo: **BuildFlow-pr44**. Its 8 touched files were reverted
-     with a reverse patch of exactly that diff (the other 22 dirty files there
-     were pre-existing and untouched).
-   - **`cv`** was the only other repo the run partially rewrote; I completed
-     its migration properly rather than reverting.
-   - **`cmdguard`'s own `docs/migration_v4_v5/roundtrip/_fixture/main.go`** was
-     also rewritten (it must stay a v4 fixture). I found it only while writing
-     this report and restored it.
-   - No other repository showed migrated paths or collateral identifier
-     renames (`CommandMetadata`/`TypeCodec`/`HuhPrompter` scans were clean
-     outside cmdguard consumers; the only `CommandMetadata` hits were CV's own
-     pre-existing domain type and media-atlas's regenerated vendor).
-   - Not assessed: `BuildFlow.vendor.bak` (a non-git dead backup directory).
-     Root cause: no argument validation in my wrapper script. This was avoidable
-     and is the single worst thing in the session.
-2. **Codemod false positive inside a migrated repo.** Running the codemod over
-   `go-cqrs-lite/cmd/cqrs-lint/v4` renamed that tool's **own**
-   `analyzer.CommandInfo` type to `CommandMetadata`, which broke its API-surface
-   golden. Found by `api-stability`, reverted (12 references), then re-verified.
-   The shipped codemod should scope identifier renames to files that import
-   cmdguard.
-3. **No Nix verification at all.** I edited functional Nix pins without locking
-   or building. That is a "claims not verified by the delivering layer" mistake.
-4. **Trusting a bad smoke harness.** The `describe` false negatives (§b.8) meant
-   I briefly believed several CLIs lacked `describe`; manual checks disproved it.
-5. **Baseline truncation.** My first baseline script piped each test run through
-   `tail -60`, so package results above the cut were lost. That cost time when
-   classifying nsfw/crm/CV failures and is why I later re-verified with
-   worktrees.
-6. **Let parallel test runs muddy A/B conclusions.** Running heavy suites across
-   7 repos at once produced contention-shaped failures (`crm` app BDD, CV
-   chatstore) that I initially could not classify. Serial reruns resolved it.
-7. **Almost mis-attributed `crm`'s failures.** The `internal/app` BDD suite is
-   currently being edited by a concurrent workstream (contact-notes projection,
-   `internal/app/projections.go` +67 lines, new `contact_notes_test.go`). Its 2
-   failing specs reference that new code; they are not migration fallout.
+1. ~~**Mis-scoped codemod run.** My per-repo script took a repository _name_ and~~ done — "root cause fixed in the shipped codemod: unknown-argument refusal with exit 2, --dry-run and cmdguard-scoped renames (A34, docs/migration_v4_v5/codemod.sh)"
+   ~~did `cd /home/lars/projects/$repo`. When I invoked it with an empty argument~~
+   ~~for the cqrs sub-modules, it `cd`'d to `/home/lars/projects` and ran the~~
+   ~~codemod across the **entire projects tree** for ~20–25 seconds before I~~
+   ~~killed it. Detection and containment:~~
+   ~~- Signature scan (`cmdguard/v5 v<4.x>` in go.mod) found exactly one~~
+     ~~half-migrated repo: **BuildFlow-pr44**. Its 8 touched files were reverted~~
+     ~~with a reverse patch of exactly that diff (the other 22 dirty files there~~
+     ~~were pre-existing and untouched).~~
+   ~~- **`cv`** was the only other repo the run partially rewrote; I completed~~
+     ~~its migration properly rather than reverting.~~
+   ~~- **`cmdguard`'s own `docs/migration_v4_v5/roundtrip/_fixture/main.go`** was~~
+     ~~also rewritten (it must stay a v4 fixture). I found it only while writing~~
+     ~~this report and restored it.~~
+   ~~- No other repository showed migrated paths or collateral identifier~~
+     ~~renames (`CommandMetadata`/`TypeCodec`/`HuhPrompter` scans were clean~~
+     ~~outside cmdguard consumers; the only `CommandMetadata` hits were CV's own~~
+     ~~pre-existing domain type and media-atlas's regenerated vendor).~~
+   ~~- Not assessed: `BuildFlow.vendor.bak` (a non-git dead backup directory).~~
+     ~~Root cause: no argument validation in my wrapper script. This was avoidable~~
+     ~~and is the single worst thing in the session.~~
+2. ~~**Codemod false positive inside a migrated repo.** Running the codemod over~~ done — "renames now apply only to cmdguard-importing files (set_renames over cmdguard_go_files in codemod.sh, A34); the cqrs-lint golden was reverted the same day"
+   ~~`go-cqrs-lite/cmd/cqrs-lint/v4` renamed that tool's **own**~~
+   ~~`analyzer.CommandInfo` type to `CommandMetadata`, which broke its API-surface~~
+   ~~golden. Found by `api-stability`, reverted (12 references), then re-verified.~~
+   ~~The shipped codemod should scope identifier renames to files that import~~
+   ~~cmdguard.~~
+3. ~~**No Nix verification at all.** I edited functional Nix pins without locking~~ done — "the delivering layer was verified afterwards: crm nix build + nix flake check green on 2026-11-11 (crm GATES.md) and all 9 fleet locks moved to v5-era revs"
+   ~~or building. That is a "claims not verified by the delivering layer" mistake.~~
+4. ~~**Trusting a bad smoke harness.** The `describe` false negatives (§b.8) meant~~ done — "replaced by the FM6 describe-contract harness with committed goldens (A21, 17:30 report)"
+   ~~I briefly believed several CLIs lacked `describe`; manual checks disproved it.~~
+5. ~~**Baseline truncation.** My first baseline script piped each test run through~~ **NOT-DO — "no lossless baseline tool landed; scripts/fleet-sweep.sh captures vet + lint verdicts only and the A/B practice stayed manual".**
+   ~~`tail -60`, so package results above the cut were lost. That cost time when~~
+   ~~classifying nsfw/crm/CV failures and is why I later re-verified with~~
+   ~~worktrees.~~
+6. ~~**Let parallel test runs muddy A/B conclusions.** Running heavy suites across~~ done — "the serial discipline is canon in crm GATES.md (suite lock held so test-race never overlaps a peer gate)"
+   ~~7 repos at once produced contention-shaped failures (`crm` app BDD, CV~~
+   ~~chatstore) that I initially could not classify. Serial reruns resolved it.~~
+7. ~~**Almost mis-attributed `crm`'s failures.** The `internal/app` BDD suite is~~ done — "done in the LarsArtmann/crm repo at 282329a6 — createDeal restored in carddavin/projection_test.go and the contact-notes specs pass (2026-12-10, SU13)"
+   ~~currently being edited by a concurrent workstream (contact-notes projection,~~
+   ~~`internal/app/projections.go` +67 lines, new `contact_notes_test.go`). Its 2~~
+   ~~failing specs reference that new code; they are not migration fallout.~~
 
 **Pre-existing breakage confirmed by A/B (not mine, left or fixed as noted):**
 
@@ -299,37 +299,37 @@ All 30 modules pass `go build ./...`:
 
 ### Process
 
-1. **Every fan-out script must validate its arguments** (`[ -d "$dir" ]`,
-   refuse empty/`/`/`$HOME`) and print the resolved absolute directory before
-   mutating anything. A dry-run mode (`--print`) should be mandatory.
-2. **Never run a tree-wide codemod from a parent directory.** Operate on an
-   explicit list of repo roots; assert `go.mod` exists at each root and that
-   the module path matches the target repo.
-3. **Scope semantic renames by import.** `CommandInfo`/`TypeHandler` renames are
-   only safe in files that import cmdguard. Make those rewrites conditional (or
-   emit them as suggestions).
-4. **Baseline capture must be lossless** — write full logs to files, only tail
-   for the human summary; record build/test/lint/`go.mod` hash per repo.
-5. **A/B every failure** with a worktree at the pre-migration commit before
-   classifying it as pre-existing (this session proved its value 4×).
-6. **Serial verification for stateful suites**, parallel only for independent
-   builds.
-7. **Verify the delivering layer**: after touching `flake.nix`, the lock file
-   and a `nix build` are part of the change, not a follow-up.
-8. **Check concurrency**: several repos (`crm`, CV) have other active
-   workstreams; check `git status`/recent mtimes for edits that are not yours
-   before blaming the migration.
+1. ~~**Every fan-out script must validate its arguments** (`[ -d "$dir" ]`,~~ done — "scripts/fleet-sweep.sh validates each repo dir (prints MISSING) and the codemod refuses unknown flags with exit 2 (A34)"
+   ~~refuse empty/`/`/`$HOME`) and print the resolved absolute directory before~~
+   ~~mutating anything. A dry-run mode (`--print`) should be mandatory.~~
+2. ~~**Never run a tree-wide codemod from a parent directory.** Operate on an~~ done — "docs/MIGRATION_v4_v5.md section 3 mandates consumer-root runs on a clean branch with a --dry-run preview"
+   ~~explicit list of repo roots; assert `go.mod` exists at each root and that~~
+   ~~the module path matches the target repo.~~
+3. ~~**Scope semantic renames by import.** `CommandInfo`/`TypeHandler` renames are~~ done — "identifier renames apply only to files referencing cmdguard (cmdguard_go_files in codemod.sh, A34; the two 2026-11 corruption incidents replayed against a fixture)"
+   ~~only safe in files that import cmdguard. Make those rewrites conditional (or~~
+   ~~emit them as suggestions).~~
+4. ~~**Baseline capture must be lossless** — write full logs to files, only tail~~ **NOT-DO — "no lossless baseline capture tool landed; the 17:30 session recorded per-repo verdicts in docs/planning/2026-11-11_17-18_fleet-v510-bump-sweep-and-verdicts.md instead".**
+   ~~for the human summary; record build/test/lint/`go.mod` hash per repo.~~
+5. ~~**A/B every failure** with a worktree at the pre-migration commit before~~ done — "A/B at the pre-migration state stayed the standing practice: 4 classifications in section d, FM2 re-verified at CV HEAD, SU13 re-verified in crm"
+   ~~classifying it as pre-existing (this session proved its value 4×).~~
+6. ~~**Serial verification for stateful suites**, parallel only for independent~~ done — "serial execution with locks is canon in crm GATES.md (suite lock held so test-race never overlaps a peer gate)"
+   ~~builds.~~
+7. ~~**Verify the delivering layer**: after touching `flake.nix`, the lock file~~ done — "lock-plus-build is a recorded trap (docs/MIGRATION_v4_v5.md section 3 Nix lock step) and the crm GATES.md vendorHash duality makes it standing canon"
+   ~~and a `nix build` are part of the change, not a follow-up.~~
+8. ~~**Check concurrency**: several repos (`crm`, CV) have other active~~ done — "mid-wave peer checks are canon in crm GATES.md (never chase dirty siblings, never bump a pin mid-wave, pause the daemon for gate runs)"
+   ~~workstreams; check `git status`/recent mtimes for edits that are not yours~~
+   ~~before blaming the migration.~~
 
 ### Library/ecosystem
 
-9. `cmdguard v5.0.0`'s go.mod must not carry indirect requires its packages do
-   not import. The leaked templ floor (and the dozens of leaked indirects in
-   `flightrecorder`, a zero-dependency module) is an ecosystem-wide footgun.
-10. The codemod should learn the two traps found today: Nix lock/vendorHash
-    steps and templ/compatible-dependency pinning.
-11. `cmdguard-lint` CG006 has false positives on `fmt.Fprintf(os.Stderr, "…: %v",
-    err)` for a `newApp()` error (credentials-store lines 53/65). Worth an
-    upstream rule refinement.
+9. ~~`cmdguard v5.0.0`'s go.mod must not carry indirect requires its packages do~~ **NOT-DO — "the leaked indirects persist: the v5.1.0 and master go.mod both require templ v0.3.1100 indirect and flightrecorder still lists 65 indirect requires; no living row".**
+   ~~not import. The leaked templ floor (and the dozens of leaked indirects in~~
+   ~~`flightrecorder`, a zero-dependency module) is an ecosystem-wide footgun.~~
+10. ~~The codemod should learn the two traps found today: Nix lock/vendorHash~~ **NOT-DO — "the codemod stays mechanical (no nix or templ logic in codemod.sh); both traps are recorded as documentation in docs/MIGRATION_v4_v5.md section 3 instead".**
+    ~~steps and templ/compatible-dependency pinning.~~
+11. ~~`cmdguard-lint` CG006 has false positives on `fmt.Fprintf(os.Stderr, "…: %v",~~ **NOT-DO — "CG006 is unrevised: go-credentials-store still shows 2 findings and securitymd 2 today (cmdguard-lint run 2026-12-30)".**
+    ~~err)` for a `newApp()` error (credentials-store lines 53/65). Worth an~~
+    ~~upstream rule refinement.~~
 
 ---
 
