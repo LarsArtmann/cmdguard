@@ -101,7 +101,7 @@ Before this session: 14 of 16 doc pages used `v4.` (120 occurrences), the visibl
 2. ~~Add a GitHub Actions workflow for PR checks (build, astro check, html-validate, link check, docs gate).~~ done — "done at `eb3b7bc` — the Website workflow carries the PR suite: install, astro check, markdown lint, build, JSON-LD, html-validate, link and metadata check, docs truth gate"
 3. ~~Add a deploy job on `master` using a Firebase service account secret.~~ done — "done — the deploy job runs on master pushes via Workload Identity Federation (WIF_PROVIDER secret, cmdguard-website-deploy SA, no static key); first green deploy run 43086278951, hardened by the WIF batch"
 4. ~~Record the current hosting release ID and drill `firebase hosting:rollback`.~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: record the current hosting release ID and drill firebase hosting:rollback once".**
-5. Smoke-test script: assert 200 for `/`, all sidebar routes, `/sitemap-index.xml`, `/robots.txt`, `/404.html`. **→ TODO_LIST Website follow-ups — live-domain smoke-test script**
+5. ~~Smoke-test script: assert 200 for `/`, all sidebar routes, `/sitemap-index.xml`, `/robots.txt`, `/404.html`.~~ done — "the route died and the work landed: scripts/check-website-smoke.py asserts 200 for the landing page, all guides, sitemap, robots, llms.txt and a real 404, in CI and live (re-run 2026-12-30: 31 routes 200); no smoke-script row remains in TODO_LIST"
 6. ~~Confirm `cert` reaches `CERT_ACTIVE`; then remove the temporary-cert caveat from reports.~~ NOT-DO — external state, not verifiable from this repo (a Firebase Hosting domain record for cmdguard.lars.software showing cert CERT_ACTIVE with a non-TEMPORARY cert type would prove it; no doc or script here records the swap — scripts/check-website-smoke.py only asserts HTTPS 200, which a temporary cert also passes)
 7. ~~Run a full `terraform plan` on `~/projects/domains` and confirm the provider merge changed nothing else.~~ NOT-DO — external state, not verifiable from this repo (a terraform plan run in ~/projects/domains printing "No changes." after the provider merge would prove it; that repo state is recorded in no cmdguard doc)
 8. ~~Add an uptime check (or a scheduled smoke test) for `cmdguard.lars.software`.~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: schedule the smoke outside deploy moments (a cron trigger or an external uptime monitor), since today it only proves freshness at deploy time".**
@@ -114,7 +114,7 @@ Before this session: 14 of 16 doc pages used `v4.` (120 occurrences), the visibl
 12. ~~Convert the most important fragments into full programs marked for compilation.~~ done — "done — mooted by the harness: check-docs-fragments.py type-checks fragments in place (`d0d484a`), so converting pages to full programs is no longer the only path to type-checking"
 13. ~~Generate the error-reference page on the site from `sentinelFacts()`.~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: generate the site error-reference page from sentinelFacts() instead of linking GitHub (guides/error-handling.mdx:121)".**
 14. ~~Generate the flag-tag table and the option tables from source.~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: generate the flag-tag and option tables on the site from source constants (describe JSON and ConfigKeys exist today)".**
-15. Add a docs test that every internal link target has a title and description.
+15. Add a docs test that every internal link target has a title and description. **→ routed to TODO_LIST Website Follow-ups section, the "Assert that every internal link target has a title and description" row**
 16. ~~Add a test that every guide has a "Where to go next" section.~~ done — check-docs-api.py check #5 (wired via scripts/check-guide-sync.sh into CI + nix run .#check-all) fails any guide missing a '## Where to go next' section; all 20 guides comply, negative probe verified
 17. ~~Verify the claim "62 sentinels" against `GenerateErrorReference()` in CI.~~ done — "done at `e7d6499` — core/errors_reference_test.go guards the stated sentinel count against GenerateErrorReference() output, and core tests run in CI on every push"
 18. ~~Add a "docs build" check that fails on duplicate headings or empty pages.~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: extend the docs build gate to reject duplicate headings and empty pages (markdownlint covers heading order only)".**
@@ -124,23 +124,23 @@ Before this session: 14 of 16 doc pages used `v4.` (120 occurrences), the visibl
 **Content and UX**
 
 21. ~~Add "Who is this for?" and "When NOT to use cmdguard" to the landing page or quick start.~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: add Who-is-this-for and When-NOT-to-use copy to the landing page or quick start".**
-22. Produce the HyperFrames demo video and embed it above the fold.
+22. Produce the HyperFrames demo video and embed it above the fold. **→ routed to TODO_LIST Website Follow-ups section, the "Produce the HyperFrames launch video and embed it above the fold" row**
 23. ~~Add a "Show me the machine contract" live example with real `describe` output.~~ done — the machine-contract guide carries a REAL taskctl describe excerpt (86-test/14-command tree, verified bytes against live output 2026-11-20; website/guides/machine-contract.mdx) plus the MCP recipe
 24. ~~Add a cookbook page: config + env + flags precedence in one runnable program.~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: cookbook page showing config, env and flags precedence in one runnable program".**
 25. ~~Add a "production checklist" page (version, doctor, signals, hints, lint).~~ done — "done at `872ace1` — guides/production-batteries.mdx is that checklist: strict validation, signals with graceful shutdown, strict config keys, hints, auto doctor and auto version, with lint as its own guide"
 26. ~~Add an FAQ (module path, v4 vs v5, Cobra compatibility, DI scope lifetime).~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: FAQ page covering module path, v4 vs v5, Cobra compatibility and DI scope lifetime".**
 27. ~~Add a comparison page with dated, sourced claims instead of only the table.~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: comparison page with dated, sourced claims (website/src/data/comparisons.ts carries undated notes today)".**
-28. Add per-page OG images (title + one-line summary).
+28. Add per-page OG images (title + one-line summary). **→ routed to TODO_LIST Website Follow-ups section, the "Add OG images per route (title + one-line summary)" row**
 29. ~~Add a site version badge and a link to the migration guide in the header for v4 visitors.~~ done at `ba6a7a8` (website/src/components/RetirementBanner.astro: the v4 retirement notice above the fold links the v5 migration guide; the site documents v5 only)
 30. ~~Add a "docs feedback" link per page (GitHub issue prefilled).~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: per-page docs feedback link prefilled as a GitHub issue".**
 31. ~~Add a changelog feed (RSS or Atom) for releases.~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: RSS or Atom changelog feed for releases".**
-32. Add copy-to-clipboard verification for every code block (the hero now works).
+32. Add copy-to-clipboard verification for every code block (the hero now works). **→ routed to TODO_LIST Website Follow-ups section, the "Add copy-to-clipboard verification for every code block" row**
 
 **SEO and discovery**
 
 33. ~~Submit the sitemap to Google Search Console and Bing.~~ NOT-DO — external state, not verifiable from this repo (a Google Search Console or Bing Webmaster property with https://cmdguard.lars.software/sitemap-index.xml in submitted state would prove it; the repo only advertises the sitemap in website/public/robots.txt:4)
-34. Add `llms.txt` with links and a one-paragraph product summary. **→ TODO_LIST Website follow-ups — llms.txt**
-35. Validate JSON-LD (SoftwareApplication) with a structured-data test. **→ TODO_LIST Website follow-ups — JSON-LD SoftwareApplication validation test (markup exists at LandingLayout.astro:41)**
+34. ~~Add `llms.txt` with links and a one-paragraph product summary.~~ done — "the route died and the work landed: website/public/llms.txt ships links and a summary, the smoke asserts it live (31 routes 200 incl. /llms.txt, re-run 2026-12-30), and no llms.txt row remains in TODO_LIST"
+35. ~~Validate JSON-LD (SoftwareApplication) with a structured-data test.~~ done — "the route died and the work landed: scripts/check-jsonld.py validates the SoftwareApplication markup in the Website workflow (JSON-LD Validation step), and no such row remains in TODO_LIST"
 36. ~~Add canonical checks to the link gate (every page's canonical must be the live domain).~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: canonical check in the link gate (check-website-links.py verifies targets and fragments but not canonical URLs)".**
 37. Add `hreflang`/locale only if a second language is planned; otherwise document English-only. **→ TODO_LIST Website follow-ups — hreflang/locale or English-only note**
 38. ~~Add a `humans.txt` or security.txt only if there is an actual reporting address.~~ done — "2026-12-10: done; https://cmdguard.lars.software/.well-known/security.txt answers 200 with Contact and Expires 2027-06-10 (live fetch; scripts/check-website-smoke.py green locally and in Website run 48628885658); the dropper was upload-artifact omitting dot paths (include-hidden-files false by default), fixed in 5597a6f with a pre-deploy guard, and website/firebase.json names its ignores explicitly; no humans.txt was added, the reporting address is the one case the item allowed"
@@ -153,7 +153,7 @@ Before this session: 14 of 16 doc pages used `v4.` (120 occurrences), the visibl
 42. ~~Add `pnpm install --frozen-lockfile` to CI to prevent lockfile drift.~~ done — "done — pnpm freezes the lockfile in CI by default and the Website build job installs from website/pnpm-lock.yaml with the pnpm cache keyed on it"
 43. Add a markdown/MDX linter (frontmatter required, heading order, code fence language). **→ TODO_LIST Website follow-ups — markdown/MDX linter**
 44. ~~Add an accessibility gate (axe or pa11y) for the landing page and one guide.~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: accessibility gate (axe or pa11y) over the landing page and one guide; the Lighthouse budgets cover LCP and CLS only".**
-45. Add a Lighthouse budget for LCP/CLS on the landing page.
+45. Add a Lighthouse budget for LCP/CLS on the landing page. **→ routed to TODO_LIST Website Follow-ups section, the "Add a Lighthouse budget for LCP/CLS on `/`" row**
 46. ~~Add a test for the hero highlighter (keywords, strings, comments, HTML escaping).~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: unit test for the hero Go highlighter (keywords, strings, comments, HTML escaping); no website test files exist today".**
 47. ~~Add unit tests for `check-docs-api.py` and `check-website-links.py`.~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: unit tests for check-docs-api.py and check-website-links.py".**
 48. ~~Add a visual regression snapshot once a headless browser is in the flake.~~ **NOT-DO — "open bounded work, no living row — needs a TODO row: visual regression snapshots (headless Chrome is already available via the Lighthouse CI step)".**
@@ -162,8 +162,8 @@ Before this session: 14 of 16 doc pages used `v4.` (120 occurrences), the visibl
 
 ## g) Three questions I cannot answer myself
 
-1. **Merge and release intent:** should this work stay on `v5-scaffold`, or should it be merged to `master` and tied to a release (v5.0.1 / v5.1.0) with a tag and changelog entry?
-2. **CI and credentials:** do you want a GitHub Actions deploy pipeline for the website, which requires creating a Firebase service-account key and storing it as a repository secret?
+1. ~~**Merge and release intent:** should this work stay on `v5-scaffold`, or should it be merged to `master` and tied to a release (v5.0.1 / v5.1.0) with a tag and changelog entry?~~ done — "done — answered by events: the branch merged to master (docs/status/2026-11-11_09-14_v4-retirement-and-v5-master-merge-status.md) and v5.0.0 plus v5.1.0 shipped with tags and changelog entries the same day"
+2. ~~**CI and credentials:** do you want a GitHub Actions deploy pipeline for the website, which requires creating a Firebase service-account key and storing it as a repository secret?~~ done — "done — answered yes and executed the same evening: secret set, SA provisioned, deploy green on run 43086278951 (docs/status/2026-11-11_20-43_g1-firebase-ci-deploy-self-sufficient.md), later upgraded to keyless WIF"
 3. **Launch assets:** do you want the HyperFrames demo video produced now as the landing-page centerpiece, and if so, should it be narrated or a silent motion piece, and roughly how long?
 
 ## Session-level self-assessment
