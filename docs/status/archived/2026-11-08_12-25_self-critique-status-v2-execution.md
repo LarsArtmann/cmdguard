@@ -268,7 +268,7 @@ against current upstreams.
 27. ~~api-reference.mdx: sample-code audit (it was only link-fixed).~~ done — verified 2026-11-11: zero v4-era idioms in api-reference.mdx (254 lines; grep clean for v4/SetConfig/CommandInfo/TypeHandler)
 28. ~~Website changelog.mdx: add the v5.0.0 section (currently ends at v4).~~ done — website changelog.mdx carries v5.0.0 and v5.1.0 sections (changelog.mdx:9,31); the next cut is tracked by the R14 row
 29. ~~Feed FEATURES.md: new v5 facts (Builder, flips, new options, guards).~~ done — FEATURES.md carries the v5 surface (rebuilt 2026-11-11; SU2-class refresh continued)
-30. ~~Docs: mark MIGRATION_v4_v5.md as also covered by MIGRATION_RUNBOOK.md~~ **NOT-DO — never added: the RUNBOOK links the codemod paths but MIGRATION_v4_v5 has no runbook back-pointer; needs a row.**
+30. ~~Docs: mark MIGRATION_v4_v5.md as also covered by MIGRATION_RUNBOOK.md~~ **done 2026-12-30 — the guide now opens with a pointer to docs/MIGRATION_RUNBOOK.md (cross-link added, both directions covered).**
 ~~(link both directions).~~
 31. ~~Add SECURITY.md to the website (rendered page + related-tools link).~~ **NOT-DO — never rendered as a website page; the contact surface shipped as .well-known/security.txt instead (2026-12-10).**
 32. ~~pkg/version: consider stamping `Version` from the tag in release builds~~ **Won't implement — considered and declined: the VCS-stamp design stands (pkg/version precedence chain); nothing injects a tag string today.**
