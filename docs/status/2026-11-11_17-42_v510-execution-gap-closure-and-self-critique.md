@@ -162,21 +162,21 @@ FM8's stale path repaired.
 
 ## f) Next 50 (consolidated; SU rows are the new tail)
 
-1. SU1 re-feed CHANGELOG `[Unreleased]` (post-5.1.0 work).
-2. SU2 FEATURES.md tooling rows.
-3. SU3 SKILL.md updates + B148 fan-out re-verification.
-4. SU4 lint module release carrying dot-import tracing + BuildFlow pin bump.
+1. ~~SU1 re-feed CHANGELOG `[Unreleased]` (post-5.1.0 work).~~ done — "done at `fbacf76`"
+2. ~~SU2 FEATURES.md tooling rows.~~ done — "done at `fbacf76`"
+3. ~~SU3 SKILL.md updates + B148 fan-out re-verification.~~ done — "done at `39a0cce`"
+4. ~~SU4 lint module release carrying dot-import tracing + BuildFlow pin bump.~~ done — "done at `ff6913d` — lint v0.4.0 on the proxy carries the tracing; the BuildFlow pin bump stays living TODO_LIST SU50"
 5. ~~SU5 AGENTS.md Quick Start: pre-tag + smoke script entries.~~ done — at f5602ee (Quick Start carries both standing gates now)
-6. SU6 full check-all with the new legs.
-7. SU7 `DescribeContractFromBinary` unit test.
-8. SU8 gitignore audit (`.crush/shell-output/`, `global.out.css`).
+6. ~~SU6 full check-all with the new legs.~~ done — "done at `37d01a2` — full check-all exit 0 with the new legs (SU6 and SU39 purge entries)"
+7. ~~SU7 `DescribeContractFromBinary` unit test.~~ done — "done at `bee6a57`"
+8. ~~SU8 gitignore audit (`.crush/shell-output/`, `global.out.css`).~~ done — "done at `f5602ee` — shell-output ignored and global.out.css untracked (SU8 purge entry)"
 9. SU9 pingen-spike docs-gates fix, then land the staged bump.
-10. SU10 merge Dependabot #21.
-11. Set `FIREBASE_SERVICE_ACCOUNT` (owner) → CI deploy stops skipping.
+10. ~~SU10 merge Dependabot #21.~~ done — "done — Dependabot PR #21 reached CLOSED with its content on master (SU10 purge entry, 2026-11-21)"
+11. ~~Set `FIREBASE_SERVICE_ACCOUNT` (owner) → CI deploy stops skipping.~~ done — "done — the secret was set the same evening (run 43086278951 green, 20-43 report) and retired by WIF on 2026-11-21 with the secret removed (SU16 purge entry)"
 12. cv bump once the concurrent session greens `internal/ui`.
     ~~13. journal/pim-sync push decision (§g3).~~ **Won't implement — owner decision on external repos (journal/pim-sync); not actionable in cmdguard; question aged.**
-13. A29 fragment compile mode in check-docs-api.py.
-14. A30 JSON-LD validation test.
+13. ~~A29 fragment compile mode in check-docs-api.py.~~ done — "done at `c033074`"
+14. ~~A30 JSON-LD validation test.~~ done — "done at `04c7679`"
 15. ~~A31 MDX linter on website/src.~~ → routed to TODO_LIST Website Follow-ups W6 row
 16. A43 CV render-goldens determinism. **→ tracked in TODO_LIST SU11**
 17. A44 nsfw `oops.Join` single-cause fix. **→ tracked in TODO_LIST SU12**
@@ -184,17 +184,17 @@ FM8's stale path repaired.
 19. A46 crm `createDeal` helper + contact-notes re-verify. **→ tracked in TODO_LIST SU13**
 20. ~~A47 consumer CHANGELOG/AGENTS batch (26 repos).~~ **NOT-DO — out of this repo: owned by the 26 consumer repos (partial: the go-credentials-store, erraudit, InboxClean and graph-features-language CHANGELOGs carry a cmdguard v5 line, AutoCart, Zlota44 and Standup-Killer do not; the cmdguard half never grew beyond `scripts/fleet-bump.sh`, which rewrites only go.mod/go.sum).**
 21. ~~A48 CG002 gate piloted in one consumer CI.~~ **NOT-DO — out of this repo: owned by google-domain-detector (the pilot landed there: CI step cmdguard-lint, commit b860922 of 2026-11-13, running the full rule set incl. CG002; go-compliance carries a cmdguard usage gate job since 000c250).**
-22. A35–A37: the 02-29 deep-annotate as the next archive batch (prose done;
-    ~65 table verdicts remain), then the 04-15 report (28 items).
-23. Wire fleet-sweep as a scheduled CI job (A33 completion).
-24. GO-2026-6859: flake bump when nixpkgs ships go1.27.4, then re-run
-    govulncheck to zero.
-25. templ pin retirement tracking (templ-components ≥ v0.3.1100
-    regeneration), then remove the four pins + re-vendor.
-26. Retitle erraudit#15 / timesheets#3 to v5.1.0 and merge on green.
-27. pma: add a positive-path test for `/version` WITH a stamp.
+22. ~~A35–A37: the 02-29 deep-annotate as the next archive batch (prose done;~~ done — "done — the ritual batches ran: 2026-11-20 archive batch then the 2026-12-10 28-annotations pass; the 02-29 prose is annotated and archived"
+    ~~~65 table verdicts remain), then the 04-15 report (28 items).~~
+23. ~~Wire fleet-sweep as a scheduled CI job (A33 completion).~~ done — "done — fleet-sweep.yml carries the weekly cron plus dispatch triggers; scheduled runs succeeded 2026-12-21 and 2026-12-28"
+24. ~~GO-2026-6859: flake bump when nixpkgs ships go1.27.4, then re-run~~ done — "NOT-DO — still gated on nixpkgs shipping go1.27.4: the flake pins go_1_27 from nixos-unstable and no govulncheck zero re-run is recorded"
+    ~~govulncheck to zero.~~
+25. ~~templ pin retirement tracking (templ-components ≥ v0.3.1100~~ done — "done — the tracked condition landed: templ-components regenerated past the floor (v0.3.1100 on 2026-11-04, v0.3.1118 in lockstep now) and cmdguard carries no templ replace pin"
+    ~~regeneration), then remove the four pins + re-vendor.~~
+26. ~~Retitle erraudit#15 / timesheets#3 to v5.1.0 and merge on green.~~ done — "NOT-DO — the retitle never happened: erraudit#15 MERGED under its v5.0.0 title and timesheets#3 CLOSED; the v5.1.0 evidence commits landed regardless (timesheets ce35390)"
+27. ~~pma: add a positive-path test for `/version` WITH a stamp.~~ done — "NOT-DO — no health test asserts the stamp on the /version route (grep 2026-12-31); the helper sets Version test but never requests the route"
 28. ~~go-cqrs-lite: flag the foreign dirty files (snapshot_test.go + snapshot_shape_test.go) to the owner — not mine.~~ **NOT-DO — out of this repo: owned by go-cqrs-lite (both storage/v4 snapshot test files are committed and tracked there now — clean tree on 2026-12-08 — so nothing foreign is left to flag).**
-29. A52: draft DEPRECATION_POLICY.md (needs D8 answer).
+29. ~~A52: draft DEPRECATION_POLICY.md (needs D8 answer).~~ done — "done at `b3b043a` — docs/DEPRECATION_POLICY.md written 2026-12-17 with scope, channels and timelines per module"
 30. ROADMAP Q2/Q3 execution when D4/D6 land (branches, worktrees).
 31. ROADMAP Q7 execution when D5 lands (cv/CV canonical).
 32. ROADMAP Q6 execution when D10 lands (release/v4 pin hygiene).
