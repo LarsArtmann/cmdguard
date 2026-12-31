@@ -219,11 +219,11 @@ release runs — I could have spotted the pattern earlier.
 
 ## 6. (b) PARTIALLY DONE
 
-1. **v4 line hygiene** — root fixed; sub-module pseudo pins on the frozen branch
+1. **v4 line hygiene** — root fixed; sub-module pseudo pins on the frozen branch **→ routed to ROADMAP Open Questions (owner decisions pending) section, the "**v4 frozen-branch hygiene:**" row**
    untouched (deliberate, but inconsistent).
 2. **v4 branch gates** — build/test/lint/fmt verified; `check-all`-equivalent
    (dep tables, guide sync, tidy gate) never run on `release/v4`.
-3. **Dependabot** — rebase requested, not yet observed/merged; PR #24 may still
+3. **Dependabot** — rebase requested, not yet observed/merged; PR #24 may still **→ routed to TODO_LIST Release v5.2.0 + lint v0.5.0 readiness and triage (harvested 2026-12-09 14-20 report) section, the "Settle the four dependabot PRs (#33 glamour 2.1.0, #26 spinner group, #37 root lipgloss + pflag, #36 website starlight)" row**
    conflict after the `pnpm-lock.yaml` rewrite.
 4. **Living docs** — AGENTS.md + CHANGELOG updated; `TODO_LIST.md`,
    `FEATURES.md`, `ROADMAP.md` untouched.
@@ -243,7 +243,7 @@ release runs — I could have spotted the pattern earlier.
 2. Website guard fix and redeploy.
 3. CI coverage for `release/*` branches (the root cause of §4.2).
 4. Any automated pre-tag gate (script or workflow dispatch).
-5. Branch policy cleanup: delete/keep `v5-scaffold`, decide `release/v2.10`.
+5. Branch policy cleanup: delete/keep `v5-scaffold`, decide `release/v2.10`. **→ routed to ROADMAP Open Questions (owner decisions pending) section, the "**Branch policy:**" row**
 6. Status-report archival per `.docs-gates.json` cadence (20 unarchived / 45
    days) — now 21 unarchived.
 7. `go vet` in the quality gate (not included in `check-all`).
@@ -294,12 +294,12 @@ release runs — I could have spotted the pattern earlier.
 10. Add a unit test for `normalizeTableSpacing` (aligned vs unaligned input).
 11. Consider comparing the generated block against a formatter-normalized
     golden instead of only spacing normalization.
-12. Decide `v5-scaffold`'s fate (delete local+remote, or repurpose as
+12. Decide `v5-scaffold`'s fate (delete local+remote, or repurpose as **→ routed to ROADMAP Open Questions (owner decisions pending) section, the "**Branch policy:**" row**
     `next`).
-13. Decide `release/v2.10`'s fate (retire v2 the same way?).
+13. Decide `release/v2.10`'s fate (retire v2 the same way?). **→ routed to ROADMAP Open Questions (owner decisions pending) section, the "**Branch policy:**" row**
 14. Prune `/tmp/fix-master` worktree metadata (confirm it is abandoned first).
-15. Re-check Dependabot PRs #21/#22/#24 after the rebase request; merge or close.
-16. Decide whether `v4`'s sub-module `go.mod` pseudo pins get a hygiene commit
+15. Re-check Dependabot PRs #21/#22/#24 after the rebase request; merge or close. **→ routed to TODO_LIST Release v5.2.0 + lint v0.5.0 readiness and triage (harvested 2026-12-09 14-20 report) section, the "Settle the four dependabot PRs (#33 glamour 2.1.0, #26 spinner group, #37 root lipgloss + pflag, #36 website starlight)" row**
+16. Decide whether `v4`'s sub-module `go.mod` pseudo pins get a hygiene commit **→ routed to ROADMAP Open Questions (owner decisions pending) section, the "**v4 frozen-branch hygiene:**" row**
     on the frozen branch.
 17. Run the `check-all` equivalents (dep tables, guide sync) on `release/v4`.
 18. Add a `golangci-lint` args guard: grep workflows for `args: run` in CI.
@@ -335,8 +335,8 @@ release runs — I could have spotted the pattern earlier.
 42. Re-run the fleet consumer check if any project still pins `/v4`.
 43. Ensure `go.work.sum` is not accidentally committed (it is gitignored).
 44. Confirm no `.crush/shell-output` artifacts leak into git.
-45. Re-run `git town` compatibility check (branch/trunk config unchanged).
-46. Consider deleting the `release/v2.10` remote branch if v2 is fully retired.
+45. Re-run `git town` compatibility check (branch/trunk config unchanged). **→ routed to ROADMAP Deferred from 2026-07-18 Audit Closure section, the "Verify `git-town.toml` + `library-policy.yaml`" row**
+46. Consider deleting the `release/v2.10` remote branch if v2 is fully retired. **→ routed to ROADMAP Open Questions (owner decisions pending) section, the "**Branch policy:**" row**
 47. Add a test that sub-module `go.mod` files are tidy (currently only manual).
 48. Add a CI job that builds with `GOWORK=off` explicitly to mirror consumers.
 49. Re-verify the `v5.0.0` release notes claim "check-all green" (true at tag).
@@ -349,10 +349,10 @@ release runs — I could have spotted the pattern earlier.
 1. **Cut `v5.1.0` now?** `master` carries 42 commits past `v5.0.0`, including a
    data-race fix in `Builder` and two new public options. Publishing is
    irreversible, so I will not tag without your word.
-2. **Branch policy:** should `v5-scaffold` be deleted now that it equals
+2. **Branch policy:** should `v5-scaffold` be deleted now that it equals **→ routed to ROADMAP Open Questions (owner decisions pending) section, the "**Branch policy:**" row**
    `master`, and is `release/v2.10` still maintained or should v2 be retired the
    same way v4 just was?
-3. **Website scope:** fix only the stale `/v4` guard, or also add a v4
+3. **Website scope:** fix only the stale `/v4` guard, or also add a v4 **→ routed to ROADMAP Open Questions (owner decisions pending) section, the "**Website scope:**" row**
    retirement notice / make v5 the single documented line on the site?
 
 ---
