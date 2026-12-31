@@ -64,7 +64,7 @@ Follow-up directive: "fix/git commit!" (repair the diverged/broken git state), t
 5. Add CHANGELOG [Unreleased] entries for PR16/PR18 dependency bumps.
 6. lint/v0.2.0 release train (pre-existing P6: restore real pin + version-scoped replace before tagging).
 7. Pareto plan M09/M10/M11 scheduling (v5 scaffold at M11 per owner decision).
-8. Test: --output flag across repeated Executes (value + spec.outputFormat self-heal path).
+8. ~~Test: --output flag across repeated Executes (value + spec.outputFormat self-heal path).~~ done at `e9728aa`
 9. Test: hidden stringSlice flag reset preserves Hidden/Deprecated through the transplant.
 10. Close the documented caveat: extend transplant reset to other appending kinds (intSlice etc.) for raw cobra escape-hatch flags.
 11. Benchmark resetFlagStateForReuse overhead (tree walk per Execute).

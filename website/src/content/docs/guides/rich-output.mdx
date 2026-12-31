@@ -91,7 +91,7 @@ Rows are validated against the header width; a mismatched row returns an error i
 
 ## Rendering Arbitrary Data
 
-Pass a struct to `OutputResult` for non-tabular output. Only formats with an arbitrary-data renderer succeed: `json`, `yaml`, and `toml`. Every other format returns `ErrFormatRequiresTypedData`.
+Pass a struct to `OutputResult` for non-tabular output. Only formats with an arbitrary-data renderer succeed: `json`, `yaml`, and `toml`, plus `jsonl` (one JSON value per line) when your module graph selects go-output's `serialization` module at v0.39.0 or newer. Every other format returns `ErrFormatRequiresTypedData`.
 
 ```go
 cfg := v5.DefaultOutputConfig()

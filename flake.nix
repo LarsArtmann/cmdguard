@@ -146,9 +146,11 @@
                   echo "=== samber-linter (health-washing ratchet) ==="
                   # Advisory when the binary is absent (not a flake input yet);
                   # with the committed baseline it fails only on regressions.
+                  # The DI registrations live in the core module since the split
+                  # (ADR-002); the wrapper package registers none, and the tool
+                  # reads 0 of 0 registered services as a drop below the baseline.
                   if command -v samber-linter >/dev/null 2>&1; then
-                    ${goPkg}/bin/go build ./pkg/cmdguard/v5/...
-                    samber-linter ./pkg/cmdguard/v5/... --baseline .samber-linter-baseline.json --no-color
+                    (cd core && samber-linter ./... --baseline ../.samber-linter-baseline.json --no-color)
                   else
                     echo "  skipped: samber-linter not on PATH"
                   fi

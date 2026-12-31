@@ -115,16 +115,32 @@ carries a `> **Live remainder:**` banner.
 | 2026-11-21_17-02_lint-release-pristine-contract-fleet-batch-status.md              | ARCHIVE        | lint/v0.4.0 release and fleet batch report; every row and item carries an inline verdict, open work routed to TODO_LIST SU50 to SU52 (annotation passes 2026-12-19)                    |
 | 2026-11-22_14-53_session-self-review-wif-least-privilege-owner-decisions-status.md | ARCHIVE        | WIF least-privilege session report; five items done with evidence, two owner questions routed (ROADMAP Open Questions 9, TODO_LIST SEC1) (annotation passes 2026-12-17 and 2026-12-19) |
 
-## 2026-12-29 archive batch
+## 2026-12-29/30 archive batch
 
 Reports past the 45-day age limit, drained and archived in age order. Each
 was gate-clean before the move (`check-rows --strict`, `bare-rows`,
 `prose-items` = 0 findings, 0 unharvested) and carries a
 `> **Live remainder:**` banner.
 
-| File                                                  | Classification | Reason                                                                                                                                                                                |
-| ----------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-11-02_15-19_config-truth-plan-completion.md      | ARCHIVE        | config-truth plan report; every item carries an inline verdict, six routed to living rows (annotation pass 2026-12-20)                                                                |
-| 2026-11-08_03-56_tier-a-releases-and-v5-scaffold.md   | ARCHIVE        | Tier A releases and v5 scaffold report; 57 items done with landing commits, six closed with a reason, one routed to the Lint Sub-Module row (annotation pass 2026-12-29)              |
-| 2026-11-08_08-32_whole-run-audit-and-next-50.md       | ARCHIVE        | Whole-run audit and next-50 report; 69 items done with landing commits, six closed with a reason, two routed to the L6 and DC1 rows (annotation pass 2026-12-30)                      |
-| 2026-11-08_12-25_self-critique-status-v2-execution.md | ARCHIVE        | Self-critique of the 2026-11-08 execution session; 84 items done with landing commits, four won't-implement, five NOT-DO with reasons, eleven routed to living TODO_LIST/ROADMAP rows |
+| File                                                            | Classification | Reason                                                                                                                                                                                |
+| --------------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-02_15-19_config-truth-plan-completion.md                | ARCHIVE        | config-truth plan report; every item carries an inline verdict, six routed to living rows (annotation pass 2026-12-20)                                                                |
+| 2026-11-08_03-56_tier-a-releases-and-v5-scaffold.md             | ARCHIVE        | Tier A releases and v5 scaffold report; 57 items done with landing commits, six closed with a reason, one routed to the Lint Sub-Module row (annotation pass 2026-12-29)              |
+| 2026-11-08_08-32_whole-run-audit-and-next-50.md                 | ARCHIVE        | Whole-run audit and next-50 report; 69 items done with landing commits, six closed with a reason, two routed to the L6 and DC1 rows (annotation pass 2026-12-30)                      |
+| 2026-11-08_12-25_self-critique-status-v2-execution.md           | ARCHIVE        | Self-critique of the 2026-11-08 execution session; 84 items done with landing commits, four won't-implement, five NOT-DO with reasons, eleven routed to living TODO_LIST/ROADMAP rows |
+| 2026-11-11_01-33_website-v5-docs-launch-status.md               | ARCHIVE        | Website v5 docs launch report; 59 items done with landing commits, 13 routed to living TODO_LIST/ROADMAP rows, 35 NOT-DO with reasons and proposals                                   |
+| 2026-11-11_08-24_cmdguard-v5-fleet-consumer-migration-status.md | ARCHIVE        | Fleet consumer v5 migration report; 68 items done across this and consumer repos, 7 routed to living rows, 23 NOT-DO with reasons and proposals                                       |
+| 2026-11-11_09-14_v4-retirement-and-v5-master-merge-status.md    | ARCHIVE        | v4 retirement and v5 master-merge report; 82 prose items and 34 table rows done with landing commits, 11 routed to living rows, 5 NOT-DO with reasons                                 |
+| 2026-11-11_17-30_v510-shipped-fleet-bumped-gates-mechanized.md  | ARCHIVE        | v5.1.0 ship, fleet bump and mechanized gates report; 74 items done with landing commits, 10 routed to living rows, 29 NOT-DO or won't-implement with reasons                          |
+| 2026-11-11_20-43_g1-firebase-ci-deploy-self-sufficient.md       | ARCHIVE        | Firebase CI deploy self-sufficiency report; 55 items done with landing commits, 15 NOT-DO with reasons                                                                                |
+
+## 2026-12-31 archive batch
+
+The last report past the 45-day cadence age limit, drained and archived
+2026-12-31. Gate-clean before the move (`docs-gates annotate` = 0 findings
+over the corpus, `audit-all` at 82 against the pin 93) and carries a
+`> **Live remainder:**` banner naming the living rows its open work routes to.
+
+| File                                                             | Classification | Reason                                                                                                                                                                                                                                                      |
+| ---------------------------------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-11_17-42_v510-execution-gap-closure-and-self-critique.md | ARCHIVE        | v5.1.0 execution gap-closure and self-critique report; every item carries an inline verdict, open work routed to living TODO_LIST/ROADMAP rows (SU9, SU11-SU14, Website W6, ROADMAP Open Questions), NOT-DO items with reasons (annotation pass 2026-12-31) |

@@ -2,6 +2,7 @@ package v5
 
 import (
 	"bytes"
+	"slices"
 	"strings"
 	"testing"
 
@@ -194,13 +195,51 @@ func TestOutputResult_AnyData_JSON(t *testing.T) {
 	testutil.AssertOutputContains(t, buf.String(), "JsonAny")
 }
 
+// jsonlRendersAnyData reports whether the go-output serialization module in
+// this build registers an arbitrary-data renderer for JSON Lines (it does
+// since v0.39.0; the consumer's module graph decides which version is
+// selected, so cmdguard's own go.mod pins alone do not).
+func jsonlRendersAnyData() bool {
+	return slices.Contains(output.RegisteredUnknownFormats(), output.FormatJSONL)
+}
+
+// TestOutputResult_AnyData_JSONL pins both sides of the JSON Lines contract:
+// with go-output serialization v0.39.0 or newer a struct renders as one JSON
+// value per line; with an older module the format is table-only and rejects
+// arbitrary data.
+func TestOutputResult_AnyData_JSONL(t *testing.T) {
+	t.Parallel()
+
+	var buf bytes.Buffer
+	type Item struct {
+		Name string `json:"name"`
+	}
+
+	cfg := OutputConfig{Format: output.FormatJSONL, Writer: &buf}
+	err := OutputResult(cfg, Item{Name: "JsonlAny"})
+
+	if !jsonlRendersAnyData() {
+		testutil.AssertExpectedError(t, err)
+		testutil.AssertErrorIs(t, err, ErrFormatRequiresTypedData)
+
+		return
+	}
+
+	testutil.AssertNoError(t, err)
+	testutil.AssertOutputContains(t, buf.String(), "JsonlAny")
+
+	if lines := strings.Count(strings.TrimRight(buf.String(), "\n"), "\n") + 1; lines != 1 {
+		t.Fatalf("a single value should render as one JSON line, got %d line(s): %q", lines, buf.String())
+	}
+}
+
 func TestOutputResult_TableOnlyFormats_RejectAnyData(t *testing.T) {
 	t.Parallel()
 
 	tableOnlyFormats := []OutputFormat{
 		output.FormatTable, output.FormatCSV, output.FormatTSV, output.FormatXML, output.FormatMarkdown,
 		output.FormatHTML, output.FormatTree, output.FormatD2, output.FormatMermaid, output.FormatDOT,
-		output.FormatJSONL, output.FormatAsciiDoc, output.FormatPlantUML,
+		output.FormatAsciiDoc, output.FormatPlantUML,
 	}
 
 	for _, f := range tableOnlyFormats {

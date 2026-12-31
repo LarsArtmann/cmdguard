@@ -127,8 +127,12 @@ cmdguard-lint rules --markdown
 | CG006 | Execute error reprint |
 | CG007 | Missing short description |
 | CG008 | Missing CLI version |
+| CG010 | Hardcoded `os.Exit` (since lint v0.5.0) |
+| CG011 | Output battery not adopted (since lint v0.5.0) |
+| CG012 | Hand-rolled command output (since lint v0.5.0) |
 
 `lint` accepts `--dir`, `--output text|json|sarif`, `--enable`, `--disable`, `--baseline`, and `--write-baseline`. Suppress a finding on the offending line or the line above with `//cmdguard-lint:ignore <ID> <reason>`.
+The [lint guide](/guides/lint/) describes all eleven rules, their limits and the suppression directives.
 
 ## Schema: JSON Schema for Configs
 

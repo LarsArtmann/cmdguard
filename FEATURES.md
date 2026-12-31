@@ -223,7 +223,7 @@ All 9 types have `Parse*`, `MarshalText`, `UnmarshalText`, and `IsEmpty`.
 
 ---
 
-## Rich Output (go-output v0.38.7)
+## Rich Output (go-output v0.39.1)
 
 | Feature                 | Status              | Notes                                                                                |
 | ----------------------- | ------------------- | ------------------------------------------------------------------------------------ |
@@ -396,10 +396,10 @@ imported by core); `flightrecorder` and `schema` have zero external deps.
 
 | Sub-module       | Key API                                                                                                           | Dependency                                 | Version                         | Status           |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------- | ---------------- |
-| `glamour`        | `WithHelp()`, `WithHelpTheme()`, `RenderMarkdown()`                                                               | `charm.land/glamour/v2`                    | v2.0.1                          | 🟢 📦 SUB-MODULE |
+| `glamour`        | `WithHelp()`, `WithHelpTheme()`, `RenderMarkdown()`                                                               | `charm.land/glamour/v2`                    | v2.1.0                          | 🟢 📦 SUB-MODULE |
 | `prompts`        | `HuhPrompter` (v5 rename of `HuhRunner`), `Register()`                                                            | `charm.land/huh/v2`                        | v2.0.3                          | 🟢 📦 SUB-MODULE |
-| `spinner`        | `Middleware[T]()`, `MiddlewareWithConfig[T]()`                                                                    | `charm.land/lipgloss/v2`                   | v2.0.6                          | 🟢 📦 SUB-MODULE |
-| `telemetry`      | `Middleware[T]()`, `WithTelemetry[T]()`                                                                           | `go.opentelemetry.io/otel/trace`           | v1.47.0                         | 🟢 📦 SUB-MODULE |
+| `spinner`        | `Middleware[T]()`, `MiddlewareWithConfig[T]()`                                                                    | `charm.land/lipgloss/v2`                   | v2.1.1                          | 🟢 📦 SUB-MODULE |
+| `telemetry`      | `Middleware[T]()`, `WithTelemetry[T]()`                                                                           | `go.opentelemetry.io/otel/trace`           | v1.48.0                         | 🟢 📦 SUB-MODULE |
 | `flightrecorder` | `Middleware[T]()`, `WithFlightRecorder[T]()`, `WithFlightRecorderRecorder[T]()`, `Capture()`, `CaptureToWriter()` | _(stdlib `runtime/trace`)_                 | Go 1.25+                        | 🟢 📦 SUB-MODULE |
 | `lint`           | `Detect()`, `AllRules()`, `NewRegistry()`, `provider.Register()`                                                  | `go-finding` + `toolsdk` + `go-linter-sdk` | v1.15.1 / v1.16.0 / v0.4.0      | 🟢 📦 SUB-MODULE |
 | `schema`         | `FromConfig`, `FromCLI`, `Emit`, `Marshal` (JSON Schema 2020-12)                                                  | _(stdlib + cmdguard core)_                 | Go 1.27; tagged `schema/v0.1.0` | 🟢 📦 SUB-MODULE |
@@ -436,10 +436,10 @@ built with cmdguard v5 itself).
 | ------------------------------------------------ | ------- | ---------------------------------------------- |
 | `github.com/spf13/cobra`                         | v1.10.2 | CLI framework                                  |
 | `github.com/samber/do/v2`                        | v2.1.0  | Dependency injection                           |
-| `github.com/spf13/pflag`                         | v1.0.10 | Flag parsing                                   |
-| `charm.land/fang/v2`                             | v2.0.1  | Cobra styling                                  |
-| `charm.land/lipgloss/v2`                         | v2.0.6  | Terminal styling (fang dep, but listed direct) |
-| `github.com/larsartmann/go-output`               | v0.38.7 | Rich output (16 formats)                       |
+| `github.com/spf13/pflag`                         | v1.1.0  | Flag parsing                                   |
+| `charm.land/fang/v2`                             | v2.1.0  | Cobra styling                                  |
+| `charm.land/lipgloss/v2`                         | v2.1.1  | Terminal styling (fang dep, but listed direct) |
+| `github.com/larsartmann/go-output`               | v0.39.1 | Rich output (16 formats)                       |
 | `github.com/larsartmann/samber-do-auditlog`      | v0.12.3 | DI audit logging                               |
 | `github.com/knadh/koanf/v2`                      | v2.4.1  | Config loading (KoanfLoader)                   |
 | `github.com/knadh/koanf/parsers/json`            | v1.0.1  | Koanf JSON parser                              |

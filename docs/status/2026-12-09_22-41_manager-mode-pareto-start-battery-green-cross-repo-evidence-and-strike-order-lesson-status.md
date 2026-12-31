@@ -298,7 +298,7 @@ Tail:
 
 25. ~~Serve `/.well-known/security.txt` with the ignore exception and the `Expires` tripwire (W7).~~ done — "2026-12-10: done; https://cmdguard.lars.software/.well-known/security.txt answers 200 with Contact and Expires 2027-06-10 (live fetch; scripts/check-website-smoke.py green locally and in Website run 48628885658); the dropper was upload-artifact omitting dot paths (include-hidden-files false by default), fixed in 5597a6f with a pre-deploy guard, and website/firebase.json names its ignores explicitly"
     ~~[Medium, S, Feature]~~
-26. Add a markdown/MDX linter over `src/**/*.mdx` (W6). [Medium, M, Quality]
+26. ~~Add a markdown/MDX linter over `src/**/*.mdx` (W6). [Medium, M, Quality]~~ done at `7db6635` — .github/workflows/website.yml runs pnpm run lint:md
 27. Schedule external-link checking (not per PR) with lychee (W11). [Medium, M, Quality]
 28. Add a Lighthouse budget for LCP/CLS on `/` (W12). [Low, M, Quality]
 29. Attach an SBOM and license artifact to every GitHub tag (CI1). [Medium, M, Release]

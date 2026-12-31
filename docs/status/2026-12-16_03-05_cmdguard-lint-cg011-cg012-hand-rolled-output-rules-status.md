@@ -86,7 +86,7 @@ Brainstorm per the skill's rule — the top ~10 are actionable, the tail is ROAD
 
 1. Update `FEATURES.md` with CG011/CG012 (DONE status, one line each).
 2. Run the timesheets corpus sweep; record CG011/CG012 evidence in `lint/README.md`'s validation paragraph (or fix whatever it finds).
-3. ~~Add a `NewApp` positive fixture for CG011 (and a `WithOutputFormatName`-spelling fixture).~~ done — "done at `f3b6585` — lint/rules_test.go pins the NewApp constructor site and the WithOutputFormatName spelling with four fixtures (mutation-proven 2026-12-20)"
+3. ~~Add a `NewApp` positive fixture for CG011 (and a `WithOutputFormatName`-spelling fixture).~~ done at `f3b6585` — lint/rules_test.go pins the NewApp constructor site and the WithOutputFormatName spelling with four fixtures (mutation-proven 2026-12-20)
 4. Comment on issue #40 with the verification matrix and tick the checkboxes; reconcile 14-vs-12 in the comment.
 5. Extend `lint/README.md` "Suppressions" with the stacking pattern (two directives, one line each, same finding line).
 6. Check `website/` for a cmdguard-lint rule list; update + run `scripts/check-guide-sync.sh`.
@@ -104,7 +104,7 @@ Brainstorm per the skill's rule — the top ~10 are actionable, the tail is ROAD
 15. Add a CLI-level test asserting CG011/CG012 findings render through `lint --output json`/`sarif` (CLI tests currently only cover CG002).
 16. Improve the CG012 message to name the concrete battery call per data shape (JSON line → `OutputResult`, table → `OutputTable`).
 17. Consider `fmt.Sprint*`+print composite shapes (`s := fmt.Sprintf(...); fmt.Print(s)`) — currently the Sprintf is invisible and only the Print fires; decide if that is acceptable (documented) or worth tracing.
-18. Decide whether `xml.Marshal`/`yaml.Marshal` (writer-less marshals) belong in the signal set or stay out as request-body-class noise.
+18. ~~Decide whether `xml.Marshal`/`yaml.Marshal` (writer-less marshals) belong in the signal set or stay out as request-body-class noise.~~ done — "NOT-DO: writer-less xml.Marshal and yaml.Marshal stay out of the signal set as request-body-class noise; lint/rule_hand_rolled_output.go flags encoders and Write relays only"
 19. Document `os.Stdout.Write` in LSP/transport contexts (erraudit `lsp.go:130`) as a known shape the rule would flag if reached — and whether a transport exemption is wanted.
 20. CG009 (CT1, example-config truth rule) — the TODO_LIST idea; scope it in the lint backlog.
 
@@ -132,7 +132,7 @@ Brainstorm per the skill's rule — the top ~10 are actionable, the tail is ROAD
 **Fleet/housekeeping:**
 
 36. Wait for / coordinate with the core-restructure session; after it lands, re-point this session's fixture spelling if needed.
-37. `nix run .#check-all` on master once the tree builds again.
+37. ~~`nix run .#check-all` on master once the tree builds again.~~ done at `92f9229` — GOWORK=off nix run .#check-all passed every gate on 2026-12-31 (build, race tests, lint, vet, samber-linter ratchet, format, tidy, verify, guide sync, dependency tables) once the samber-linter step moved to core (d1f1dc9) and the AGENTS.md dependency tables were synced
 38. `scripts/pre-tag-check.sh` before any lint tag.
 39. Confirm the daemon's commits during this window didn't mangle the generated README table (dprint re-padding gotcha) — `rules_table_test.go` green at HEAD.
 40. Sweep for stray `result` symlinks before the next vulnix run.

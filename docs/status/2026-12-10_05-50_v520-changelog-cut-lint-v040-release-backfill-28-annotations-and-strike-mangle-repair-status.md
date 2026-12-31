@@ -293,8 +293,8 @@ for the strike trap (see e 1).
 28. L6 spike: golangci-lint module-plugin distribution for the lint rules (L6, M28). [Low, L,
     Feature]
 29. Wire `WithOutputFormat(output.FormatJSON)` into the taskctl flagship (F8). [Low, S, Feature]
-30. After the next push, read CI on the changelog-cut commit and the annotation commit (d 6).
-    [Medium, S, Quality]
+30. ~~After the next push, read CI on the changelog-cut commit and the annotation commit (d 6).~~ done — "CI read on 2026-12-31: every push after the annotation commits of that day was green (52a3e70); the one red run (cbcae5d) was the dogfood job and went green on the next push"
+    ~~[Medium, S, Quality]~~
 
 ---
 

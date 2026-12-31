@@ -71,13 +71,16 @@ diagnostics too (previously only the koanf hardcode did).
 
 ### JSON discipline
 
-Core uses stdlib `encoding/json` v1 only — no `GOEXPERIMENT=jsonv2` tax on
-slim consumers. The v2 call sites (describe contract, error envelope, config
-explain, config-key normalization) were converted with byte parity: encoders
-use `SetEscapeHTML(false)` + `SetIndent("", "  ")` and carry the trailing
-newline the v2 encoder emitted; the `commands` field always emits so leaf
-commands keep `"commands": []`. The describe goldens are byte-identical to
-the pre-split contract.
+Core uses only the standard library's JSON packages, so a slim consumer
+pulls in no third-party JSON module and needs no `GOEXPERIMENT`. The error
+envelope, `config explain`, config loading and key normalization, and the
+pristine-help snapshot use `encoding/json/v2` (ungated since Go 1.27); the
+describe contract is emitted with `encoding/json` v1 for byte parity with the
+pre-split output: encoders use `SetEscapeHTML(false)` + `SetIndent("", "  ")`
+and carry the trailing newline the v2 encoder emitted; the `commands` field
+always emits so leaf commands keep `"commands": []`. The describe goldens are
+byte-identical to the pre-split contract. (Corrected 2026-12-30: the first
+version of this section claimed the engine used v1 only.)
 
 ### testutil must live in core
 

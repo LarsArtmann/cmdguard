@@ -454,6 +454,28 @@ Core has zero dependencies on these. Each lives at the repo root and imports as
 | `lint`           | cmdguard usage linter (go-finding; BuildFlow provider + CLI)  | `cmdguard-lint`, rules CG001-CG008 + CG010-CG012  |
 | `schema`         | JSON Schema 2020-12 emitter for config structs (experimental) | `schema.FromConfig`/`FromCLI`/`Emit`              |
 
+Wiring in one place (compiles against the local modules, checked 2026-12-31; full
+examples: `website/src/content/docs/guides/sub-modules.mdx`):
+
+```go
+import (
+	"github.com/larsartmann/cmdguard/glamour"
+	"github.com/larsartmann/cmdguard/prompts"
+	"github.com/larsartmann/cmdguard/spinner"
+	"github.com/larsartmann/cmdguard/telemetry"
+	"github.com/larsartmann/cmdguard/v5"
+	"go.opentelemetry.io/otel/trace/noop"
+)
+
+prompts.Register() // once at startup: gives `prompt:"..."` tags a PromptRunner
+
+cli, err := v5.NewCLI[AppConfig]("app", "does one thing", AppConfig{},
+	glamour.WithHelp(), // markdown help; theme from GLAMOUR_STYLE
+	telemetry.WithTelemetry[AppConfig](noop.NewTracerProvider().Tracer("app")),
+	v5.WithMiddleware(spinner.Middleware[AppConfig]("Working...")),
+)
+```
+
 cmdguard-lint rules worth knowing while writing consumers (repo-documented): CG001
 execute bypass (`Execute` without exit handling), CG002 stale major version (imports
 of cmdguard v1-v4 are flagged; v5 is current), CG003 constructor panic (ignoring
