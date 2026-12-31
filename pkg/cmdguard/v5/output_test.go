@@ -2,6 +2,8 @@ package v5
 
 import (
 	"bytes"
+	"runtime/debug"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -194,8 +196,53 @@ func TestOutputResult_AnyData_JSON(t *testing.T) {
 	testutil.AssertOutputContains(t, buf.String(), "JsonAny")
 }
 
-// JSON Lines renders any data as one JSON value per line since go-output's
-// serialization module v0.39.0, so it left the table-only list.
+// jsonlRendersAnyData reports whether the go-output serialization module in
+// this build registers an arbitrary-data renderer for JSON Lines (it does
+// since v0.39.0; the module graph decides which version is selected, so the
+// root go.mod pins alone do not).
+func jsonlRendersAnyData() bool {
+	info, ok := debug.ReadBuildInfo()
+	if !ok {
+		return false
+	}
+
+	for _, dep := range info.Deps {
+		if dep.Path != "github.com/larsartmann/go-output/serialization" || dep.Replace == nil {
+			continue
+		}
+
+		return dep.Replace.Version == "" || dep.Replace.Version == "(devel)" ||
+			versionAtLeast(dep.Replace.Version, 0, 39)
+	}
+
+	return false
+}
+
+// versionAtLeast reports whether a module version ("v0.39.1") is the given
+// major.minor or newer; a malformed version counts as older.
+func versionAtLeast(version string, major, minor int) bool {
+	parts := strings.SplitN(strings.TrimPrefix(version, "v"), ".", 3)
+	if len(parts) < 2 {
+		return false
+	}
+
+	gotMajor, err := strconv.Atoi(parts[0])
+	if err != nil {
+		return false
+	}
+
+	gotMinor, err := strconv.Atoi(parts[1])
+	if err != nil {
+		return false
+	}
+
+	return gotMajor > major || (gotMajor == major && gotMinor >= minor)
+}
+
+// TestOutputResult_AnyData_JSONL pins both sides of the JSON Lines contract:
+// with go-output serialization v0.39.0 or newer a struct renders as one JSON
+// value per line; with an older module the format is table-only and rejects
+// arbitrary data.
 func TestOutputResult_AnyData_JSONL(t *testing.T) {
 	t.Parallel()
 
@@ -206,6 +253,14 @@ func TestOutputResult_AnyData_JSONL(t *testing.T) {
 
 	cfg := OutputConfig{Format: output.FormatJSONL, Writer: &buf}
 	err := OutputResult(cfg, Item{Name: "JsonlAny"})
+
+	if !jsonlRendersAnyData() {
+		testutil.AssertExpectedError(t, err)
+		testutil.AssertErrorIs(t, err, ErrFormatRequiresTypedData)
+
+		return
+	}
+
 	testutil.AssertNoError(t, err)
 	testutil.AssertOutputContains(t, buf.String(), "JsonlAny")
 
