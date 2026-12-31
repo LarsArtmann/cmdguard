@@ -173,7 +173,7 @@ FM8's stale path repaired.
 9. SU9 pingen-spike docs-gates fix, then land the staged bump.
 10. ~~SU10 merge Dependabot #21.~~ done — "done — Dependabot PR #21 reached CLOSED with its content on master (SU10 purge entry, 2026-11-21)"
 11. ~~Set `FIREBASE_SERVICE_ACCOUNT` (owner) → CI deploy stops skipping.~~ done — "done — the secret was set the same evening (run 43086278951 green, 20-43 report) and retired by WIF on 2026-11-21 with the secret removed (SU16 purge entry)"
-12. cv bump once the concurrent session greens `internal/ui`.
+12. ~~cv bump once the concurrent session greens `internal/ui`.~~ done — "done in the LarsArtmann/CV repo at `c3197028f` — v5.1.0 landed 2026-11-13 once the rewrite settled"
     ~~13. journal/pim-sync push decision (§g3).~~ **Won't implement — owner decision on external repos (journal/pim-sync); not actionable in cmdguard; question aged.**
 13. ~~A29 fragment compile mode in check-docs-api.py.~~ done — "done at `c033074`"
 14. ~~A30 JSON-LD validation test.~~ done — "done at `04c7679`"
