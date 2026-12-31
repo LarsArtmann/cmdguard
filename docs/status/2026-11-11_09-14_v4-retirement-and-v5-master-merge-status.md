@@ -20,16 +20,16 @@ it was a clean fast-forward — no rebase, no conflicts, 72 commits and 417 file
 The hard part was that **the tree was not actually mergeable as found**. Four
 independent defects had to be fixed before `master` could go green:
 
-1. **v4 was uninstallable.** Every v4 tag since `v4.2.1` pinned the
-   `flightrecorder`/`glamour`/`spinner` siblings to the zero pseudo-version
-   (`v0.0.0-00010101000000-000000000000`), which no proxy can resolve.
-2. **`v5-scaffold` did not build.** A dependency-bump commit had dropped four
-   `go.sum` `/go.mod` checksum lines, so `go build ./...` failed outright.
-3. **All seven sub-modules failed CI** with "updates to go.mod needed" after the
-   same bump.
-4. **The error-reference drift guard fought the markdown formatter**: dprint
-   aligns tables, the guard compared bytes, so any formatting pass turned it red
-   without a single fact changing.
+1. ~~**v4 was uninstallable.** Every v4 tag since `v4.2.1` pinned the~~ done — "done — the v4 line installs again: release/v4 carries real sibling pins and v4.3.1 resolves through the proxy"
+   ~~`flightrecorder`/`glamour`/`spinner` siblings to the zero pseudo-version~~
+   ~~(`v0.0.0-00010101000000-000000000000`), which no proxy can resolve.~~
+2. ~~**`v5-scaffold` did not build.** A dependency-bump commit had dropped four~~ done at `"0ce8112"`
+   ~~`go.sum` `/go.mod` checksum lines, so `go build ./...` failed outright.~~
+3. ~~**All seven sub-modules failed CI** with "updates to go.mod needed" after the~~ done at `"143d7fe"`
+   ~~same bump.~~
+4. ~~**The error-reference drift guard fought the markdown formatter**: dprint~~ done at `"0ce8112"`
+   ~~aligns tables, the guard compared bytes, so any formatting pass turned it red~~
+   ~~without a single fact changing.~~
 
 All four are fixed, `nix run .#check-all` is green, and CI plus Sub-module Smoke
 are green on `master`. One red check remains (website deploy, §4.1) and one
@@ -193,27 +193,27 @@ release runs — I could have spotted the pattern earlier.
 
 ## 5. (a) FULLY DONE
 
-1. Merge decision backed by hard evidence (divergence, tags, proxy, consumer).
-2. Fast-forward `master` → v5 tree, pushed (`0ef84dd..2218a19`, then docs).
-3. v4 released as `v4.3.0` (pins + deprecation) and `v4.3.1` (green).
-4. `release/v4` branch created, pushed, and frozen as the v4 home.
-5. Root module's poison pinned to published sibling versions; verified by a
-   stripped-`replace` consumer-shape build **and** a real `go get` + program run.
-6. Deprecation signals: package doc, README banner, CHANGELOG, AGENTS.md.
-7. Scoped SA1019 exclusion so the retirement does not fail the line's own lint.
-8. `go.sum` repaired (4 missing `/go.mod` sums) so the trunk builds.
-9. Error-reference drift guard made formatting-proof; doc regenerated.
-10. All 7 sub-modules re-tidied and verified with `GOWORK=off`.
-11. `release.yml` `args` bug fixed on both branches; v4.3.1 release run green.
-12. `master` CI and Sub-module Smoke green on the final commit.
-13. `nix run .#check-all` green (build/test/lint/fmt/tidy/docs/dep-tables).
-14. GitHub releases: `v4.3.0` (backfilled, not latest), `v4.3.1`, `v5.0.0`
-    marked _Latest_.
-15. Dependency table drift in AGENTS.md fixed (v0.12.3).
-16. AGENTS.md records the retirement topology and the workflow-args trap.
-17. Dependabot rebase requested on all three open PRs (#21, #22, #24).
-18. Temp worktree and scratch dirs removed; `v5-scaffold` fast-forwarded to
-    `master` so no stale divergent branch remains.
+1. ~~Merge decision backed by hard evidence (divergence, tags, proxy, consumer).~~ done at `"359feb3"`
+2. ~~Fast-forward `master` → v5 tree, pushed (`0ef84dd..2218a19`, then docs).~~ done at `"2218a19"`
+3. ~~v4 released as `v4.3.0` (pins + deprecation) and `v4.3.1` (green).~~ done — "done — both tags exist and the v4.3.1 release run is green (gh release list today)"
+4. ~~`release/v4` branch created, pushed, and frozen as the v4 home.~~ done — "done — the frozen branch exists locally and on origin"
+5. ~~Root module's poison pinned to published sibling versions; verified by a~~ done at `"359feb3"`
+   ~~stripped-`replace` consumer-shape build **and** a real `go get` + program run.~~
+6. ~~Deprecation signals: package doc, README banner, CHANGELOG, AGENTS.md.~~ done — "done — pkg.go.dev renders the v4.3.1 Deprecated banner per the 11-08 archived report"
+7. ~~Scoped SA1019 exclusion so the retirement does not fail the line's own lint.~~ done — "done — the scoped exclusion lives on release/v4 and the line lints clean"
+8. ~~`go.sum` repaired (4 missing `/go.mod` sums) so the trunk builds.~~ done at `"0ce8112"`
+9. ~~Error-reference drift guard made formatting-proof; doc regenerated.~~ done at `"0ce8112"`
+10. ~~All 7 sub-modules re-tidied and verified with `GOWORK=off`.~~ done at `"143d7fe"`
+11. ~~`release.yml` `args` bug fixed on both branches; v4.3.1 release run green.~~ done — "done — fixed on master (2218a19) and on release/v4; the v4.3.1 run is green"
+12. ~~`master` CI and Sub-module Smoke green on the final commit.~~ done at `"359feb3"`
+13. ~~`nix run .#check-all` green (build/test/lint/fmt/tidy/docs/dep-tables).~~ done at `"359feb3"`
+14. ~~GitHub releases: `v4.3.0` (backfilled, not latest), `v4.3.1`, `v5.0.0`~~ done — "done — all three release pages exist (gh release list today)"
+    ~~marked _Latest_.~~
+15. ~~Dependency table drift in AGENTS.md fixed (v0.12.3).~~ done at `"359feb3"`
+16. ~~AGENTS.md records the retirement topology and the workflow-args trap.~~ done at `"78354b2"`
+17. ~~Dependabot rebase requested on all three open PRs (#21, #22, #24).~~ done — "done — rebase requested; the PRs were since renumbered into the current dependabot set"
+18. ~~Temp worktree and scratch dirs removed; `v5-scaffold` fast-forwarded to~~ done at `"359feb3"`
+    ~~`master` so no stale divergent branch remains.~~
 
 ---
 
