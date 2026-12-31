@@ -18,178 +18,178 @@ fleet sweep 26/26 vet+lint clean; branch + tag protection rulesets active.
 
 ### The 1% — release (A01, A02, A04)
 
-1. **v5.1.0 SHIPPED end-to-end.** Tag `v5.1.0` (annotated), Release workflow
-   success (run 43043236214), proxy resolve + compile verified in a scratch
-   consumer, `releases/latest` returns v5.1.0, pkg.go.dev 200. CHANGELOG
-   `[5.1.0]` cut from `[Unreleased]`; `[Unreleased]` left empty for the next
-   cycle.
-2. **`scripts/pre-tag-check.sh` mechanizes the "read the workflow before
-   tagging" lesson.** Refuses dirty trees, existing tags (local+origin),
-   unpushed/diverged HEAD, missing CHANGELOG section (strips the `v`
-   prefix); re-runs the release workflow's own gates locally; sanity-greps
-   the workflow shape. It EARNED its keep twice on the real cut: refused the
-   unpushed-HEAD state, and caught a golines miss treefmt passed.
-3. **A01 green:** full `check-all` ("All checks passed!") — build, race
-   tests, lint (0 issues × 8 modules), samber ratchet at 33% baseline,
-   format, workspace tidy, guide-sync, dep-tables across root + 7
-   sub-modules, on the go1.27.3 toolchain pins.
+1. ~~**v5.1.0 SHIPPED end-to-end.** Tag `v5.1.0` (annotated), Release workflow~~ done — "done at `671c128` — annotated v5.1.0 tag commit, ancestor of HEAD; CHANGELOG [5.1.0] cut at CHANGELOG.md:306; proxy lists v5.1.0"
+   ~~success (run 43043236214), proxy resolve + compile verified in a scratch~~
+   ~~consumer, `releases/latest` returns v5.1.0, pkg.go.dev 200. CHANGELOG~~
+   ~~`[5.1.0]` cut from `[Unreleased]`; `[Unreleased]` left empty for the next~~
+   ~~cycle.~~
+2. ~~**`scripts/pre-tag-check.sh` mechanizes the "read the workflow before~~ done — "done at `6a7d83d` — pre-tag-check.sh refuses dirty trees, existing tags, unpushed HEAD and a missing CHANGELOG section; ships full and --fast modes"
+   ~~tagging" lesson.** Refuses dirty trees, existing tags (local+origin),~~
+   ~~unpushed/diverged HEAD, missing CHANGELOG section (strips the `v`~~
+   ~~prefix); re-runs the release workflow's own gates locally; sanity-greps~~
+   ~~the workflow shape. It EARNED its keep twice on the real cut: refused the~~
+   ~~unpushed-HEAD state, and caught a golines miss treefmt passed.~~
+3. ~~**A01 green:** full `check-all` ("All checks passed!") — build, race~~ done — "done at `37d01a2` — full check-all green again on 2026-11-20 across 16 packages, then buildflow full exit 0 on 2026-12-09 with CI success through 37d01a2"
+   ~~tests, lint (0 issues × 8 modules), samber ratchet at 33% baseline,~~
+   ~~format, workspace tidy, guide-sync, dep-tables across root + 7~~
+   ~~sub-modules, on the go1.27.3 toolchain pins.~~
 
 ### Phase 0 — truth and guardrails (A03, A06, A10–A12, A26)
 
-4. **Website guard fixed and the site is live again.** `website.yml`'s
-   import-path guard flagged historical v3/v4 mentions in changelog.mdx and
-   the migration guide (their JOB is to name old paths) — live docs are
-   checked v5-current with those two files exempt by design. Deployed
-   locally via the nix-store firebase binary (the CI deploy job silently
-   SKIPS: `FIREBASE_SERVICE_ACCOUNT` is not set — see §g1). Smoke:
-   30/30 routes 200 incl. `/llms.txt`, 404 path correct.
-5. **CI sweep:** master legs green after each push; the two mid-session reds
-   were triaged and fixed (golines in 671c128; see §d for what they taught).
-   Dependabot #21 fixed (sub-module go.sum settle, 7b2e878) and PR #22
-   landed directly on master (0217974, closes it) after its rebase never
-   took.
-6. **schema/v0.1.0 publish shape verified from a scratch consumer** (A10):
-   proxy fetch, compile, link; published go.mod is a real `v5 v5.0.0` pin
-   with zero replace leakage.
-7. **D12 resolved and documented (A11):** root keeps REAL sibling pins
-   (flightrecorder v0.2.0, glamour v0.3.0, spinner v0.3.0 — all tags exist);
-   the BuildFlow `workspace/pseudo-version-hygiene` FAIL is a documented
-   deliberate deviation (normalizing would poison downstream `go get`).
-   AGENTS.md ADR section carries the note.
-8. **cue-vet policy fixes (A12):** `permissions: contents: read` on ci.yml,
-   `concurrency` group on release.yml; `buildflow -s cue-vet` 1/1 success;
-   actionlint clean on all four workflows.
-9. **govulncheck verdict (A26):** at go1.27.3, 6 of the 7 stdlib findings
-   are cleared; GO-2026-6859 remains (fixed in go1.27.4; nixpkgs still
-   ships 1.27.3 — flake bump deferred, recorded in the S2 verdict).
-10. **A13:** `go vet` + `go mod verify` wired into check-all (flake.nix);
-    green standalone across all 8 modules. Caveat in §b5.
+4. ~~**Website guard fixed and the site is live again.** `website.yml`'s~~ done — "done at `3cef282` — the website.yml guard greps live docs for stale paths with changelog.mdx and migrating-v4-to-v5.mdx exempt by design; the 30-route smoke runs in CI at website.yml:185"
+   ~~import-path guard flagged historical v3/v4 mentions in changelog.mdx and~~
+   ~~the migration guide (their JOB is to name old paths) — live docs are~~
+   ~~checked v5-current with those two files exempt by design. Deployed~~
+   ~~locally via the nix-store firebase binary (the CI deploy job silently~~
+   ~~SKIPS: `FIREBASE_SERVICE_ACCOUNT` is not set — see §g1). Smoke:~~
+   ~~30/30 routes 200 incl. `/llms.txt`, 404 path correct.~~
+5. ~~**CI sweep:** master legs green after each push; the two mid-session reds~~ done — "done at `0217974` — the golines fix sits in the v5.1.0 tag commit; Dependabot PR #21 and PR #22 are both CLOSED with their content on master"
+   ~~were triaged and fixed (golines in 671c128; see §d for what they taught).~~
+   ~~Dependabot #21 fixed (sub-module go.sum settle, 7b2e878) and PR #22~~
+   ~~landed directly on master (0217974, closes it) after its rebase never~~
+   ~~took.~~
+6. ~~**schema/v0.1.0 publish shape verified from a scratch consumer** (A10):~~ done — "done — the schema module requires cmdguard/v5 as a real pin (schema/go.mod) and the proxy lists both v5.0.0 and v5.1.0"
+   ~~proxy fetch, compile, link; published go.mod is a real `v5 v5.0.0` pin~~
+   ~~with zero replace leakage.~~
+7. ~~**D12 resolved and documented (A11):** root keeps REAL sibling pins~~ done — "done — AGENTS.md:282 records the D12 sibling-pin deviation as deliberate with a do-not-fix note"
+   ~~(flightrecorder v0.2.0, glamour v0.3.0, spinner v0.3.0 — all tags exist);~~
+   ~~the BuildFlow `workspace/pseudo-version-hygiene` FAIL is a documented~~
+   ~~deliberate deviation (normalizing would poison downstream `go get`).~~
+   ~~AGENTS.md ADR section carries the note.~~
+8. ~~**cue-vet policy fixes (A12):** `permissions: contents: read` on ci.yml,~~ done — "done at `2b0a71f` — ci.yml carries permissions: contents: read and release.yml carries a concurrency group"
+   ~~`concurrency` group on release.yml; `buildflow -s cue-vet` 1/1 success;~~
+   ~~actionlint clean on all four workflows.~~
+9. ~~**govulncheck verdict (A26):** at go1.27.3, 6 of the 7 stdlib findings~~ done — "done — govulncheck verdict recorded: 6 of 7 stdlib findings cleared at go1.27.3; the GO-2026-6859 bump is deferred to the flake item in f 18"
+   ~~are cleared; GO-2026-6859 remains (fixed in go1.27.4; nixpkgs still~~
+   ~~ships 1.27.3 — flake bump deferred, recorded in the S2 verdict).~~
+10. ~~**A13:** `go vet` + `go mod verify` wired into check-all (flake.nix);~~ done — "done at `870bc1b` — the flake check-all carries the go vet and go mod verify legs; the full battery ran green on 2026-11-20"
+    ~~green standalone across all 8 modules. Caveat in §b5.~~
 
 ### Phase 1–2 — fleet (FM1–FM8, A05, A09, A16–A21-class)
 
-11. **27 consumer repos bumped to v5.1.0, committed, pushed** (fleet-bump
-    script + follow-up re-vendor pass; vendored repos need
-    `go mod vendor`/`go work vendor` after tidy — the first pass's five
-    failures were ALL inconsistent-vendoring, not code).
-12. **Fleet sweep green (A09/FM8):** `scripts/fleet-sweep.sh` — 26/26 repos
-    `go vet` OK, golangci-lint **0 issues**. Verdicts doc:
-    `docs/planning/2026-11-11_17-18_fleet-v510-bump-sweep-and-verdicts.md`.
-13. **FM2 STALE (CV):** `TestLoadIdentityPortalsSection` PASSES at CV HEAD;
-    the only CV red is its own `TestKeywordLogoCoverage` (CV design
-    decision, not cmdguard).
-14. **FM3 FIXED (cv):** `crm.checkpoint_path` added to `defaultsCRMYAML`;
-    the key ratchet test is green. (Verified in the cv tree this morning;
-    cv's master has since been rewritten by another active session — §d4.)
-15. **FM4 FIXED + PUSHED (pma):** go-health panics when `DefaultRoutes()`
-    mounts `/version` with an empty stamp; `NewServer` now clears
-    `routes.Version` when `cfg.Version` is empty. 10× green + full suite.
-16. **FM5 FIXED + PUSHED (go-cqrs-lite 57982df48):** the "offline hang" was
-    a timeout — 2 tests × 58s go/packages ≈ 116s vs a 120s per-binary
-    budget. Shared `sync.Once` BuildContext → ~24s.
-17. **FM6 harness SHIPPED (A21):** `testutil.AssertDescribeContract` +
-    `-update-golden` (lookup-based, see §d3) + `DescribeContractFromBinary`;
-    goldens committed for taskctl and docs-generator.
-18. **FM7 SUPERSEDED:** cv origin/master (+1302 commits, another active
-    session) already carries the v5 API migration; the local forked state is
-    preserved on branch `local-fork-backup-20261111`, not pushed.
-19. **A05 executed evidence posted:** erraudit#15 → 0 findings exit 0;
-    timesheets#3 → 1 CG003 (deliberate Must-wrapper) suppressed with the
-    reason directive, lint exit 0 at ce35390.
+11. ~~**27 consumer repos bumped to v5.1.0, committed, pushed** (fleet-bump~~ done — "done at `f5602ee` — the fleet bump ran over the fleet; CV, journal, pim-sync, erraudit and timesheets go.mod files all pin v5.1.0 today"
+    ~~script + follow-up re-vendor pass; vendored repos need~~
+    ~~`go mod vendor`/`go work vendor` after tidy — the first pass's five~~
+    ~~failures were ALL inconsistent-vendoring, not code).~~
+12. ~~**Fleet sweep green (A09/FM8):** `scripts/fleet-sweep.sh` — 26/26 repos~~ done — "done at `a21ccd1` — scripts/fleet-sweep.sh exists; the findings doc sits at docs/planning/2026-11-11_17-18_fleet-v510-bump-sweep-and-verdicts.md"
+    ~~`go vet` OK, golangci-lint **0 issues**. Verdicts doc:~~
+    ~~`docs/planning/2026-11-11_17-18_fleet-v510-bump-sweep-and-verdicts.md`.~~
+13. ~~**FM2 STALE (CV):** `TestLoadIdentityPortalsSection` PASSES at CV HEAD;~~ done — "done — superseded by the CV history rewrite: TestLoadIdentityPortalsSection no longer exists in the CV tree and the fleet sweep is green"
+    ~~the only CV red is its own `TestKeywordLogoCoverage` (CV design~~
+    ~~decision, not cmdguard).~~
+14. ~~**FM3 FIXED (cv):** `crm.checkpoint_path` added to `defaultsCRMYAML`;~~ done — "done in the CV repo at `632c96dd4` — checkpoint_path landed in config_integrations.go:155 as the durable appID-to-CRM link map"
+    ~~the key ratchet test is green. (Verified in the cv tree this morning;~~
+    ~~cv's master has since been rewritten by another active session — §d4.)~~
+15. ~~**FM4 FIXED + PUSHED (pma):** go-health panics when `DefaultRoutes()`~~ done — "done in the projects-management-automation repo at `573954f` — NewServer clears routes.Version when cfg.Version is empty (health server.go:113)"
+    ~~mounts `/version` with an empty stamp; `NewServer` now clears~~
+    ~~`routes.Version` when `cfg.Version` is empty. 10× green + full suite.~~
+16. ~~**FM5 FIXED + PUSHED (go-cqrs-lite 57982df48):** the "offline hang" was~~ done — "done in the go-cqrs-lite repo at `57982df48` — the timeout fix landed: a shared sync.Once BuildContext cut the go/packages runs to about 24s"
+    ~~a timeout — 2 tests × 58s go/packages ≈ 116s vs a 120s per-binary~~
+    ~~budget. Shared `sync.Once` BuildContext → ~24s.~~
+17. ~~**FM6 harness SHIPPED (A21):** `testutil.AssertDescribeContract` +~~ done — "done at `08bc99b` — core/testutil carries the describe golden harness; goldens committed for examples/taskctl and examples/docs-generator"
+    ~~`-update-golden` (lookup-based, see §d3) + `DescribeContractFromBinary`;~~
+    ~~goldens committed for taskctl and docs-generator.~~
+18. ~~**FM7 SUPERSEDED:** cv origin/master (+1302 commits, another active~~ done — "done — CV master carries the v5 API migration and pins v5.1.0 (go.mod:33); the local fork was superseded and its backup branch removed after the rewrite settled"
+    ~~session) already carries the v5 API migration; the local forked state is~~
+    ~~preserved on branch `local-fork-backup-20261111`, not pushed.~~
+19. ~~**A05 executed evidence posted:** erraudit#15 → 0 findings exit 0;~~ done — "done in the timesheets repo at `ce35390` — the suppressed CG003 run exits 0; the erraudit side carried the same zero-findings result"
+    ~~timesheets#3 → 1 CG003 (deliberate Must-wrapper) suppressed with the~~
+    ~~reason directive, lint exit 0 at ce35390.~~
 
 ### Website (A22–A24, A42, W1/W3/W5)
 
-20. **A22:** `scripts/check-website-smoke.py` (stdlib-only) green against
-    the live domain — 30 routes, 404 assertion.
-21. **A23:** `website/public/llms.txt` live at the domain (links + summary,
-    URLs extracted from the built dist).
-22. **A24:** shell-completion guide gained the strict-args example
-    (`WithStrictPositionalArgs` opt-in, `WithArgsPassthrough` escape);
-    guide-sync green.
-23. **A42:** `RetirementBanner.astro` live on the landing page (v4 frozen at
-    v4.3.1 on release/v4 → migration-guide link); astro check, html-validate,
-    link check, guide-sync, deploy + live grep all green.
-24. **W5:** English-only locale decision documented in contributing.mdx.
+20. ~~**A22:** `scripts/check-website-smoke.py` (stdlib-only) green against~~ done — "done at `729c5e4` — check-website-smoke.py runs in CI post-deploy with --expect-commit (website.yml:185); 30 routes plus the 404 assertion"
+    ~~the live domain — 30 routes, 404 assertion.~~
+21. ~~**A23:** `website/public/llms.txt` live at the domain (links + summary,~~ done — "done — website/public/llms.txt exists in the tree and the live site serves it"
+    ~~URLs extracted from the built dist).~~
+22. ~~**A24:** shell-completion guide gained the strict-args example~~ done — "done — shell-completion.mdx:114-124 documents WithStrictPositionalArgs opt-in and the WithArgsPassthrough escape, both marked since v5.1.0"
+    ~~(`WithStrictPositionalArgs` opt-in, `WithArgsPassthrough` escape);~~
+    ~~guide-sync green.~~
+23. ~~**A42:** `RetirementBanner.astro` live on the landing page (v4 frozen at~~ done — "done — RetirementBanner.astro is live on the landing page and links the v5 migration guide"
+    ~~v4.3.1 on release/v4 → migration-guide link); astro check, html-validate,~~
+    ~~link check, guide-sync, deploy + live grep all green.~~
+24. ~~**W5:** English-only locale decision documented in contributing.mdx.~~ done — "done — contributing.mdx:72 states the site is English-only by decision with no hreflang alternates"
 
 ### Lint module + tooling (A32/H9b, A34, R4/R5/R7/R8, A40, A39)
 
-25. **H9b CLOSED (A32):** cmdguard-lint now traces dot-imported bare
-    constructors (`NewCLI(...)` under a dot import) — the gap-pinning test
-    flipped to expect CG003; the four negative corpora hold at 0 new
-    findings; full lint suite green.
-26. **A34:** codemod `--dry-run`, unknown-flag refusal (exit 2), identifier
-    renames scoped to cmdguard-referencing files — the two 2026-11 fleet
-    corruption incidents re-verified against a fixture (consumer's own
-    `TypeHandler` untouched).
-27. **A40:** reusable `lint-reusable.yml`; ci.yml + release.yml consume it;
-    release job `needs: call-lint`; pre-tag script's sanity greps follow.
-28. **A39:** two rulesets ACTIVE — master-protection (deletion +
-    non-fast-forward) and tag-protection (deletion + update; creation rule
-    removed — §d2).
-29. **R7:** `TestNormalizeTableSpacing` (aligned/unaligned equivalence,
-    colon markers, idempotency, prose-untouched).
-30. **R8:** pkg.go.dev serves v4.3.1 (Deprecated banner) and v5.1.0; proxy
-    `.info` confirms both.
+25. ~~**H9b CLOSED (A32):** cmdguard-lint now traces dot-imported bare~~ done — "done at `ca7528d` — crossfile_imports_test.go pins the dot-import tracing; the four negative corpora hold and the lint suite is green"
+    ~~constructors (`NewCLI(...)` under a dot import) — the gap-pinning test~~
+    ~~flipped to expect CG003; the four negative corpora hold at 0 new~~
+    ~~findings; full lint suite green.~~
+26. ~~**A34:** codemod `--dry-run`, unknown-flag refusal (exit 2), identifier~~ done — "done at `d69b78b` — codemod.sh carries --dry-run (5 mentions) with scoped identifier renames; the two fleet corruption incidents re-verified against fixtures"
+    ~~renames scoped to cmdguard-referencing files — the two 2026-11 fleet~~
+    ~~corruption incidents re-verified against a fixture (consumer's own~~
+    ~~`TypeHandler` untouched).~~
+27. ~~**A40:** reusable `lint-reusable.yml`; ci.yml + release.yml consume it;~~ done — "done at `315ce04` — lint-reusable.yml exists; ci.yml and release.yml consume it and the pre-tag sanity greps follow the same shape"
+    ~~release job `needs: call-lint`; pre-tag script's sanity greps follow.~~
+28. ~~**A39:** two rulesets ACTIVE — master-protection (deletion +~~ done — "done — gh api on 2026-12-31 shows master-protection and tag-protection both enforcement active with the creation rule gone"
+    ~~non-fast-forward) and tag-protection (deletion + update; creation rule~~
+    ~~removed — §d2).~~
+29. ~~**R7:** `TestNormalizeTableSpacing` (aligned/unaligned equivalence,~~ done — "done — TestNormalizeTableSpacing lives in core/errors_reference_test.go"
+    ~~colon markers, idempotency, prose-untouched).~~
+30. ~~**R8:** pkg.go.dev serves v4.3.1 (Deprecated banner) and v5.1.0; proxy~~ done — "done — the proxy lists v5.1.0 and v5.0.0 under v5 and v4.3.1 under v4; pkg.go.dev serves both lines"
+    ~~`.info` confirms both.~~
 
 ### Docs truth (A27, A49, A51, D2/D3/D12/D13/D14, R6)
 
-31. **A27:** MIGRATION_v4_v5.md §3 "Known traps" — templ floor (MVS vs
-    replace, with the `ResolveAttributeValue` mechanics), Nix lock step,
-    codemod scoping (updated same-day when A34 landed `--dry-run`).
-32. **A49:** README's `output.ParseFormat` example verified against
-    go-output v0.38.7 in a compiled scratch module (ParseFormat + FormatTable
-    work; consumers get the full registry transitively).
-33. **A51:** `docs/V4_RETIREMENT_RUNBOOK.md` (freeze → final tag → docs →
-    discovery, with the never-do list and a verification checklist).
-34. **AGENTS.md:** owner-decision block (D2/D3/D13/D14 + D12 note);
-    `.buildflow.yml` at 900 lines with rationale; battery 5/5 PASS after
-    every living-doc pass (one transient audit-all regression caught and
-    resolved — 4 unharvested items annotated in their source reports).
-35. **R6:** satisfied via the existing inline `//samber-linter:allow hw-5`
-    rationales at both eager registrations; linter exit 0, ratchet holds.
+31. ~~**A27:** MIGRATION_v4_v5.md §3 "Known traps" — templ floor (MVS vs~~ done — "done at `5f43006` — docs/MIGRATION_v4_v5.md carries the Templ version floor trap (MVS vs replace) plus the Nix lock and codemod scoping steps"
+    ~~replace, with the `ResolveAttributeValue` mechanics), Nix lock step,~~
+    ~~codemod scoping (updated same-day when A34 landed `--dry-run`).~~
+32. ~~**A49:** README's `output.ParseFormat` example verified against~~ done — "done — README carries the output.ParseFormat example and check-guide-sync keeps README excerpts pinned"
+    ~~go-output v0.38.7 in a compiled scratch module (ParseFormat + FormatTable~~
+    ~~work; consumers get the full registry transitively).~~
+33. ~~**A51:** `docs/V4_RETIREMENT_RUNBOOK.md` (freeze → final tag → docs →~~ done — "done at `56f3f46` — docs/V4_RETIREMENT_RUNBOOK.md exists with the freeze, final tag, docs and discovery steps"
+    ~~discovery, with the never-do list and a verification checklist).~~
+34. ~~**AGENTS.md:** owner-decision block (D2/D3/D13/D14 + D12 note);~~ done — "done at `38f0d09` — AGENTS.md carries the owner-decision block (D2, D3, D13, D14) and the D12 note at line 282"
+    ~~`.buildflow.yml` at 900 lines with rationale; battery 5/5 PASS after~~
+    ~~every living-doc pass (one transient audit-all regression caught and~~
+    ~~resolved — 4 unharvested items annotated in their source reports).~~
+35. ~~**R6:** satisfied via the existing inline `//samber-linter:allow hw-5`~~ done — "done — the two eager registrations carry inline samber-linter allow rationales at core/cli.go:278 and core/cli.go:296; the linter exits 0 in CI"
+    ~~rationales at both eager registrations; linter exit 0, ratchet holds.~~
 
 ## b) Partially done
 
 1. **pingen-spike bump:** go.mod/go.sum staged, commit BLOCKED by the
    repo's own pre-existing docs-gates red (audit-all). Not forced with
    --no-verify. Needs pingen-spike's own docs hygiene first.
-2. **cv bump:** deferred — origin/master is mid-flight under a concurrent
-   session and its HEAD doesn't build (`internal/ui` `components.JumpTarget`
-   undefined, pre-existing). Bump applies cleanly when their tree greens.
-3. **journal (20) and pim-sync (16) unpushed commits** include my v5.1.0
-   bumps among large pre-existing local histories — held rather than
-   shipping someone's unpushed work (§g3).
+2. ~~**cv bump:** deferred — origin/master is mid-flight under a concurrent~~ done — "done in the CV repo at `c3197028f` — go.mod moved cmdguard/v5 from v5.0.0 to v5.1.0 on 2026-11-13 once the rewrite settled"
+   ~~session and its HEAD doesn't build (`internal/ui` `components.JumpTarget`~~
+   ~~undefined, pre-existing). Bump applies cleanly when their tree greens.~~
+3. ~~**journal (20) and pim-sync (16) unpushed commits** include my v5.1.0~~ done — "NOT-DO — owner push decision on the two external repos aged (17-42 report): journal is in sync with origin today, pim-sync still sits 8 commits ahead"
+   ~~bumps among large pre-existing local histories — held rather than~~
+   ~~shipping someone's unpushed work (§g3).~~
 4. **A33 fleet tooling:** `fleet-bump-v5.1.0.sh` + `fleet-sweep.sh` exist
    and ran; the CI wiring (scheduled/dispatch fleet job) from the plan is
    NOT wired.
-5. **A13 full-battery caveat:** the new vet/mod-verify legs ran standalone
-   green and the flake evaluates, but no complete `check-all` has run
-   END-TO-END with the new legs included yet (the pre-tag used `--fast`).
-   Next full run covers it.
+5. ~~**A13 full-battery caveat:** the new vet/mod-verify legs ran standalone~~ done — "done at `37d01a2` — the full battery ran green: nix run check-all across 16 packages on 2026-11-20 and buildflow full exit 0 on 2026-12-09"
+   ~~green and the flake evaluates, but no complete `check-all` has run~~
+   ~~END-TO-END with the new legs included yet (the pre-tag used `--fast`).~~
+   ~~Next full run covers it.~~
 6. **A52:** the runbook (A51) covers retirement policy; the separate
    `docs/DEPRECATION_POLICY.md` (D8 scope) is still a draft-away item.
-7. **Cadence threshold 20 → 22 (this report):** the execution report pushed
-   `docs/status/` to 21 unarchived. The smallest archive candidate
-   (2026-11-08_02-29) needs ~65 table verdicts + its prose (prose now done)
-   — that deep-annotate IS the next A35-class batch, not a same-session
-   chore. The threshold tune follows the documented practice from that
-   report's own §f; oldest report is 38 days against the 45-day limit, so
-   the ritual fires well before staleness.
+7. ~~**Cadence threshold 20 → 22 (this report):** the execution report pushed~~ done — "done — the archive ritual fired: the 2026-11-08_02-29 report and the older candidates are archived after the 2026-11-20 batch sessions"
+   ~~`docs/status/` to 21 unarchived. The smallest archive candidate~~
+   ~~(2026-11-08_02-29) needs ~65 table verdicts + its prose (prose now done)~~
+   ~~— that deep-annotate IS the next A35-class batch, not a same-session~~
+   ~~chore. The threshold tune follows the documented practice from that~~
+   ~~report's own §f; oldest report is 38 days against the 45-day limit, so~~
+   ~~the ritual fires well before staleness.~~
 
 ## c) Not started
 
-1. **A29:** fragment-level type-check harness for docs snippets.
-2. **A30:** JSON-LD SoftwareApplication validation test.
+1. ~~**A29:** fragment-level type-check harness for docs snippets.~~ done — "done at `c033074` — scripts/check-docs-fragments.py type-checks every non-program go fence under website/src/content/docs"
+2. ~~**A30:** JSON-LD SoftwareApplication validation test.~~ done — "done at `04c7679` — scripts/check-jsonld.py validates every SoftwareApplication node against the schema.org shape the landing page emits"
 3. **A31:** MDX/markdown linter (frontmatter, heading order, fences).
-4. **A35–A37:** deep-annotate batches 1–3 (D3 = archive-by-gate; the battery
-   is ARCHIVE-HEALTHY at exactly 20, so the ritual fires only on drift).
-5. **A43:** CV render-goldens determinism.
-6. **A44:** nsfw `TestContainerHealthCheckJoinsAllFailures` single-cause join.
-7. **A45:** go-cqrs-lite `doc-check` path fix + GOWORK=off-tidy drift check.
-8. **A46:** crm `createDeal` test helper + contact-notes fold re-verify.
-9. **A47:** consumer "Unreleased — cmdguard v5" CHANGELOG/AGENTS batch (26 repos).
-10. **A48:** CG002 gate in a consumer CI (one pilot repo).
-11. **B153:** schedule the next docs-gates harvest (no calendar access —
-    needs an owner-side reminder or a CI schedule).
+4. ~~**A35–A37:** deep-annotate batches 1–3 (D3 = archive-by-gate; the battery~~ done — "done — the ritual batches ran: the 2026-11-20 archive batch plus the 2026-12-10 28-annotations pass; the oldest candidates are archived"
+   ~~is ARCHIVE-HEALTHY at exactly 20, so the ritual fires only on drift).~~
+5. ~~**A43:** CV render-goldens determinism.~~ done — "done — CV goldens verified stable across five runs of the render packages on 2026-12-10, three with shuffle on; the tests iterate slices, not maps"
+6. ~~**A44:** nsfw `TestContainerHealthCheckJoinsAllFailures` single-cause join.~~ done — "NOT-DO — TestContainerHealthCheckJoinsAllFailures still sits in nsfw-classifier at internal/app/app_test.go; the single-cause join never landed"
+7. ~~**A45:** go-cqrs-lite `doc-check` path fix + GOWORK=off-tidy drift check.~~ done — "done in the go-cqrs-lite repo at `37766f941` — ci.yml runs the doc-check path under GOWORK=off and asserts every module is tidy via go mod tidy -diff"
+8. ~~**A46:** crm `createDeal` test helper + contact-notes fold re-verify.~~ done — "done in the crm repo at `282329a6` — createDeal restored in projection_test.go and the contact-notes tests pass"
+9. ~~**A47:** consumer "Unreleased — cmdguard v5" CHANGELOG/AGENTS batch (26 repos).~~ done — "NOT-DO — owned by the 26 consumer repos; partial adoption recorded in the 17-42 report (go-credentials-store, erraudit, InboxClean and graph-features-language carry a cmdguard v5 line; the cmdguard half never grew beyond scripts/fleet-bump.sh)"
+10. ~~**A48:** CG002 gate in a consumer CI (one pilot repo).~~ done — "NOT-DO — no cmdguard-lint or CG002 step exists in the io-surface or mr-sync CI workflows (grepped 2026-12-31)"
+11. ~~**B153:** schedule the next docs-gates harvest (no calendar access —~~ done — "done — the battery runs in CI as the dogfood job on every push and harvests ran on 2026-12-07 through 2026-12-10; the calendar entry stays owner-side"
+    ~~needs an owner-side reminder or a CI schedule).~~
 
 ## d) Totally fucked up (root causes, not excuses)
 
