@@ -218,7 +218,7 @@ func TestOutputResult_AnyData_JSONL(t *testing.T) {
 	cfg := OutputConfig{Format: output.FormatJSONL, Writer: &buf}
 	err := OutputResult(cfg, Item{Name: "JsonlAny"})
 
-	if !jsonlRendersAnyData() {
+	if !slices.Contains(output.RegisteredUnknownFormats(), output.FormatJSONL) {
 		testutil.AssertExpectedError(t, err)
 		testutil.AssertErrorIs(t, err, ErrFormatRequiresTypedData)
 
