@@ -58,7 +58,7 @@
 1. ❌ **Five subagent deaths on one day.** The z.ai 5-hour cap hit twice (resets 02:24 and 12:42 CET), the local provider proxy was down for hours (`dial tcp 127.0.0.1:8107: connection refused`), and one agent died on "step limit" because my prompt told it the reports live under `docs/status/ (not archived/)` while 6 of its 12 files sat under `docs/status/archived/`. Lesson: exact absolute paths per file, never a directory hint.
 2. ❌ **I wrote the TODO and ROADMAP edits before running the pre-flight.** The tool refuses to judge lines already on disk ("flip hides as SAFE"); I had to restore the files and redo it. The documented ritual says pre-flight FIRST.
 3. ❌ **`go get` for eleven go-output sub-modules before understanding the module graph.** `go mod tidy` reverted it; one wasted cycle and a go.mod/go.sum round trip that the daemon swept into commits.
-4. ❌ **My AGENTS.md gotcha bullet tripped the annotate gate** (`F/spacing` at `AGENTS.md:395`: a backtick-closing code span followed by a letter — `` `use`s ``). Caught by a sibling agent's gate run, fixed within minutes, but the repo-wide gate was FAIL for about an hour.
+4. ❌ **My AGENTS.md gotcha bullet tripped the annotate gate** (`F/spacing` at `AGENTS.md:395`: a backtick-closing code span followed directly by a letter). Caught by a sibling agent's gate run, fixed within minutes, but the repo-wide gate was FAIL for about an hour.
 5. ❌ **The verdict prefix trap.** The annotate tool always writes `done — "<verdict>"`, so my hash verdicts landed as `done — "done at …"`; 114 older lines from previous agents had the same doubling. Normalized by regex; a helper script should exist instead of hand normalization.
 6. ❌ **Two check-all runs before the green one were red for three different reasons** (workspace-mode jsonl, samber-linter on the wrapper package, stale dependency tables) under a machine load of 23–170 — a 22-second cached run, a 26-minute run, then the 9m27s green. The samber-linter break had sat on `master` since the 2026-12-16 split for every host that has the tool on PATH.
 7. ❌ **The session context overflowed twice**; each restart cost roughly an hour of re-orientation that the LEDGER and the checkpoint only partly saved.
@@ -68,7 +68,7 @@
 ## e) WHAT WE SHOULD IMPROVE
 
 1. **A `go2/scratch/land.py` helper for living-doc edits:** write-after-judge in one command (restore → pre-flight → apply → `dprint fmt` → `--land-parity`), so the pre-flight-first rule is mechanical.
-2. **A verdict normalizer** (strip `done — "` wrappers, rewrite hash verdicts to `done at \`<hash>\``) as a script in `go2/scratch/`, run after every annotate call.
+2. **A verdict normalizer** (strip doubled done-wrappers, rewrite hash verdicts to the canonical done-at-hash form) as a script in `go2/scratch/`, run after every annotate call.
 3. **An AGENTS.md decision line:** "Pre-flight before writing; the tool refuses a tree that already carries the candidate lines."
 4. **CI leg for samber-linter** (CI5): the health-coverage ratchet currently depends on a host PATH.
 5. **Subagent prompt rules:** absolute paths per file, "skip items already struck", batch size ≤ 12 files, and a "report even if interrupted" closing rule.

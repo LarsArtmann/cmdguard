@@ -133,3 +133,14 @@ was gate-clean before the move (`check-rows --strict`, `bare-rows`,
 | 2026-11-11_09-14_v4-retirement-and-v5-master-merge-status.md    | ARCHIVE        | v4 retirement and v5 master-merge report; 82 prose items and 34 table rows done with landing commits, 11 routed to living rows, 5 NOT-DO with reasons                                 |
 | 2026-11-11_17-30_v510-shipped-fleet-bumped-gates-mechanized.md  | ARCHIVE        | v5.1.0 ship, fleet bump and mechanized gates report; 74 items done with landing commits, 10 routed to living rows, 29 NOT-DO or won't-implement with reasons                          |
 | 2026-11-11_20-43_g1-firebase-ci-deploy-self-sufficient.md       | ARCHIVE        | Firebase CI deploy self-sufficiency report; 55 items done with landing commits, 15 NOT-DO with reasons                                                                                |
+
+## 2026-12-31 archive batch
+
+The last report past the 45-day cadence age limit, drained and archived
+2026-12-31. Gate-clean before the move (`docs-gates annotate` = 0 findings
+over the corpus, `audit-all` at 82 against the pin 93) and carries a
+`> **Live remainder:**` banner naming the living rows its open work routes to.
+
+| File                                                             | Classification | Reason                                                                                                                                                                                                                                                      |
+| ---------------------------------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-11_17-42_v510-execution-gap-closure-and-self-critique.md | ARCHIVE        | v5.1.0 execution gap-closure and self-critique report; every item carries an inline verdict, open work routed to living TODO_LIST/ROADMAP rows (SU9, SU11-SU14, Website W6, ROADMAP Open Questions), NOT-DO items with reasons (annotation pass 2026-12-31) |
