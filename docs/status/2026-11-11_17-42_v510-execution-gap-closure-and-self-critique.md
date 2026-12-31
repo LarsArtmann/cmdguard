@@ -195,32 +195,32 @@ FM8's stale path repaired.
 27. ~~pma: add a positive-path test for `/version` WITH a stamp.~~ done — "NOT-DO — no health test asserts the stamp on the /version route (grep 2026-12-31); the helper sets Version test but never requests the route"
 28. ~~go-cqrs-lite: flag the foreign dirty files (snapshot_test.go + snapshot_shape_test.go) to the owner — not mine.~~ **NOT-DO — out of this repo: owned by go-cqrs-lite (both storage/v4 snapshot test files are committed and tracked there now — clean tree on 2026-12-08 — so nothing foreign is left to flag).**
 29. ~~A52: draft DEPRECATION_POLICY.md (needs D8 answer).~~ done — "done at `b3b043a` — docs/DEPRECATION_POLICY.md written 2026-12-17 with scope, channels and timelines per module"
-30. ROADMAP Q2/Q3 execution when D4/D6 land (branches, worktrees).
-31. ROADMAP Q7 execution when D5 lands (cv/CV canonical).
-32. ROADMAP Q6 execution when D10 lands (release/v4 pin hygiene).
-33. ROADMAP Q4 remainder: decide v5-as-single-documented-line.
-34. A39 follow-up: required-checks ruleset with the reusable-workflow
-    check names.
-35. Banner → v4.3.1 release-page link (currently points at the guide).
-36. Smoke script: add the banner assertion; wire it into the website
-    workflow post-deploy.
-37. Fleet sweep: add per-repo `go test -race` to the artifact.
+30. ~~ROADMAP Q2/Q3 execution when D4/D6 land (branches, worktrees).~~ done — "NOT-DO — blocked on owner decisions: ROADMAP Open Questions items 2 (Branch policy) and 3 (Staged worktrees) are still pending"
+31. ~~ROADMAP Q7 execution when D5 lands (cv/CV canonical).~~ done — "NOT-DO — owner decision pending (see the routed row)"
+32. ~~ROADMAP Q6 execution when D10 lands (release/v4 pin hygiene).~~ done — "NOT-DO — owner decision pending (see the routed row)"
+33. ~~ROADMAP Q4 remainder: decide v5-as-single-documented-line.~~ done — "NOT-DO — owner decision pending (see the routed row)"
+34. ~~A39 follow-up: required-checks ruleset with the reusable-workflow~~ done — "done — six required status checks live on the master-protection ruleset (AGENTS.md 2026-12-30 note; TODO CI3 satisfied)"
+    ~~check names.~~
+35. ~~Banner → v4.3.1 release-page link (currently points at the guide).~~ done — "NOT-DO — the banner still links the migration guide (RetirementBanner.astro:12); no release-page switch is recorded anywhere"
+36. ~~Smoke script: add the banner assertion; wire it into the website~~ done — "NOT-DO — the smoke asserts security.txt and freshness but carries no banner assertion; the website workflow post-deploy leg has none either (grep 2026-12-31)"
+    ~~workflow post-deploy.~~
+37. ~~Fleet sweep: add per-repo `go test -race` to the artifact.~~ done — "NOT-DO — the scheduled sweep collects vet and lint only; no per-repo go test -race leg exists in the workflow or artifact (grep 2026-12-31)"
 38. Parameterize `fleet-bump-v5.1.0.sh` → `fleet-bump.sh <version>`. **→ tracked in TODO_LIST SU14**
-39. Generate the sweep findings table inside `fleet-sweep.sh`.
-40. `buildflow doctor` re-run (binary freshness warning recurred all day).
-41. `.agents/skills/cmdguard/SKILL.md`: document the suppression directive's
-    no-space prefix (the one detail that silently no-ops).
-42. cmdguard-lint: `--explain <ID>` surface for directive syntax errors.
-43. Normalize golden filenames/permissions for consumer adoption (0600 →
-    0644 for shared fixtures).
+39. ~~Generate the sweep findings table inside `fleet-sweep.sh`.~~ done — "done — the scheduled workflow writes the findings table into the job summary and the artifact (fleet-sweep.yml summary steps)"
+40. ~~`buildflow doctor` re-run (binary freshness warning recurred all day).~~ done — "NOT-DO — no later report records a buildflow doctor re-run; the freshness warning stays an unchased BuildFlow-side notice"
+41. ~~`.agents/skills/cmdguard/SKILL.md`: document the suppression directive's~~ done — "NOT-DO — neither the consumer SKILL.md nor the lint guide records the no-space prefix detail (grep 2026-12-31)"
+    ~~no-space prefix (the one detail that silently no-ops).~~
+42. ~~cmdguard-lint: `--explain <ID>` surface for directive syntax errors.~~ done — "NOT-DO — the linter CLI exposes output, enable, disable, dir, baseline, write-baseline and markdown flags only; no --explain surface exists"
+43. ~~Normalize golden filenames/permissions for consumer adoption (0600 →~~ done — "done — the shared describe goldens sit at 0644 today (core/testdata and examples testdata, stat 2026-12-31)"
+    ~~0644 for shared fixtures).~~
 44. ~~A24 residual: api-reference.mdx option-order parity with the guide.~~ done at `0138293` (`website/src/content/docs/api-reference.mdx` lines 172-174 list the validators in the guide's order — WithNoArgs, WithStrictPositionalArgs, WithArgsPassthrough — the same sequence as the Argument Validators table in `website/src/content/docs/guides/shell-completion.mdx` lines 108-115; guide side landed in 0df8afd)
-45. Fleet-wide `cmdguard/v4` string audit for CG002 stragglers.
-46. SBOM/license artifact attached to the v5.1.0 release.
-47. check-all caching (the 8-module loop re-tests unchanged modules).
-48. A52 second half: generate_release_notes vs CHANGELOG-driven decision
-    recorded (v5.1.0 shipped with generate_release_notes).
-49. Keep the pre-tag gate's precedent: every future release mechanizes one
-    more manual step (the v4.3.0 lesson now has three mechanisms).
+45. ~~Fleet-wide `cmdguard/v4` string audit for CG002 stragglers.~~ done — "NOT-DO — no fleet-wide cmdguard/v4 string audit is recorded in any later report or CHANGELOG entry (grep 2026-12-31)"
+46. ~~SBOM/license artifact attached to the v5.1.0 release.~~ done — "done — release.yml attaches SPDX and CycloneDX SBOMs plus license evidence to every tag (release.yml SBOM steps)"
+47. ~~check-all caching (the 8-module loop re-tests unchanged modules).~~ done — "NOT-DO — no caching layer landed for the check-all loop; no later report or CHANGELOG entry records one"
+48. ~~A52 second half: generate_release_notes vs CHANGELOG-driven decision~~ done — "done — the decision is recorded in ROADMAP Open Questions item 5: v5.1.0 shipped with generate_release_notes true by action"
+    ~~recorded (v5.1.0 shipped with generate_release_notes).~~
+49. ~~Keep the pre-tag gate's precedent: every future release mechanizes one~~ done — "NOT-DO — the precedent is stated here but no AGENTS.md or later-report line encodes the mechanize-one-more-step rule"
+    ~~more manual step (the v4.3.0 lesson now has three mechanisms).~~
 
 ## g) Three questions I cannot figure out myself
 
