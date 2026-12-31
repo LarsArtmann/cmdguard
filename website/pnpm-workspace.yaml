@@ -11,6 +11,10 @@ minimumReleaseAgeExclude:
 overrides:
   http-cache-semantics: ^4.2.1
   postcss-nested: ^8.0.1
+  # domutils 4.0.3+ carries the deep-nesting stack-overflow fixes (two
+  # error-severity advisories hit the 3.2.2 that css-select@6 pins); the
+  # site build and astro check verify the css-select@6 / domutils@4 pair.
+  domutils: ^4.0.3
   # Pin the emnapi family to the stable 1.x line: a fresh 2026-11-20 lockfile
   # re-resolution pulled @emnapi/runtime@2.0.0-beta.2 next to @emnapi/core
   # 1.11.3, and the 1.x core / 2.x beta runtime bridge mismatch crashed
