@@ -132,7 +132,7 @@ Brainstorm per the skill's rule — the top ~10 are actionable, the tail is ROAD
 **Fleet/housekeeping:**
 
 36. Wait for / coordinate with the core-restructure session; after it lands, re-point this session's fixture spelling if needed.
-37. `nix run .#check-all` on master once the tree builds again.
+37. ~~`nix run .#check-all` on master once the tree builds again.~~ done at `92f9229` — GOWORK=off nix run .#check-all passed every gate on 2026-12-31 (build, race tests, lint, vet, samber-linter ratchet, format, tidy, verify, guide sync, dependency tables) once the samber-linter step moved to core (d1f1dc9) and the AGENTS.md dependency tables were synced
 38. `scripts/pre-tag-check.sh` before any lint tag.
 39. Confirm the daemon's commits during this window didn't mangle the generated README table (dprint re-padding gotcha) — `rules_table_test.go` green at HEAD.
 40. Sweep for stray `result` symlinks before the next vulnix run.
