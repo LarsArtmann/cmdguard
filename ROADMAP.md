@@ -89,11 +89,15 @@ tasks — do not convert them to TODO rows without an owner answer.
    executed path is now mechanized in `scripts/pre-tag-check.sh`.
 2. **Branch policy:** delete `v5-scaffold` (it equals `master`) or repurpose
    as `next`? Retire `release/v2.10` the way v4 was retired?
-3. **Staged worktrees:** decide the fate of `crm-stage-t13b`, `cv-stage-crmfix`,
-   `BuildFlow-pr44` (migrate to v5 or archive them).
-4. **Website scope:** the stale `/v4` deploy guard is FIXED and the site is
+3. ~~**Staged worktrees:** decide the fate of `crm-stage-t13b`, `cv-stage-crmfix`,
+   `BuildFlow-pr44` (migrate to v5 or archive them).~~ RESOLVED 2026-12-31: the
+   three worktrees are gone and the last stale entry (`/tmp/fix-master`, commit
+   `71f7ecf`, an ancestor of master) was pruned.
+4. ~~**Website scope:** the stale `/v4` deploy guard is FIXED and the site is
    live again (2026-11-11); still open: v4 retirement notice on the site,
-   v5-as-single-documented-line.
+   v5-as-single-documented-line.~~ DECIDED BY ACTION 2026-12-31: the v4
+   retirement notice is live (`website/src/components/RetirementBanner.astro`,
+   `ba6a7a8`) and the site documents v5 only.
 5. ~~**Release notes policy:**~~ DECIDED BY ACTION 2026-11-11: v5.1.0 shipped
    with `generate_release_notes: true` (the existing release.yml default);
    switch to CHANGELOG-driven notes only if the owner asks.
@@ -109,6 +113,13 @@ tasks — do not convert them to TODO rows without an owner answer.
    `attribute.ref` condition so only `refs/heads/master` can impersonate the
    deploy service account, and is a `workflow_dispatch` from master the only
    exception? Carried from the 2026-11-22_14-53 report §g item 2.
+10. **Website launch video:** produce a HyperFrames launch video for the
+    landing page, or drop the idea? A hero video adds a large asset to the
+    first paint (LCP) and a render pipeline to maintain; parked from TODO W8
+    on 2026-12-31 as an owner-taste call.
+11. **lint distribution shape:** should cmdguard-lint also ship as a
+    golangci-lint module plugin (TODO L6), or stay a BuildFlow provider plus
+    its own CLI? Carried from the 2026-11-11 17-30 report §f on 2026-12-31.
 
 Also answered 2026-11-11 (encoded in AGENTS.md "Owner decisions"): D2
 struck-done TODO rows stay as ledger; D3 archive-by-gate cadence; D12 root
