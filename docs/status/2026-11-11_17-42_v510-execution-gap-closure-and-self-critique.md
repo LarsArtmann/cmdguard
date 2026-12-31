@@ -1,5 +1,10 @@
 # Status Report — v5.1.0 Execution: Gap Closure and Self-Critique Layer
 
+> **Live remainder:** archived 2026-12-31 (cadence: past the 45-day age limit). Every item
+> carries an inline verdict (annotation pass of 2026-12-31); open work routes to living
+> `TODO_LIST.md`/`ROADMAP.md` rows (SU9, SU11–SU14, Website W6, ROADMAP Open Questions) and
+> NOT-DO items carry their reasons.
+
 **Date:** 2026-11-11 17:42 CET
 **Scope:** the 17:30 report (`2026-11-11_17-30_v510-shipped-fleet-bumped-gates-mechanized.md`)
 inventoried the session's work. THIS report is the deeper pass the owner's
