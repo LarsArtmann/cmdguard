@@ -53,7 +53,7 @@ BuildFlow gate:
    ~~excludes the four deliberate-layout rules (`agent-config` = D13, `assets-directory`,~~
    ~~`internal-directory`, `testdata-directory`) with a WHY comment each; `buildflow --fix -s~~
    ~~go-structure-linter` exits 0 (commit `b2b24ff`).~~
-2. ~~**go-auto-upgrade noise switched off at the source.** `.buildflow.yml` sets `selector:~~ done at `c49d6c3`
+2. ~~**go-auto-upgrade noise switched off at the source.**~~ done at `c49d6c3` ~~`.buildflow.yml` sets `selector:~~
    ~~recommended,-lotidy`; the step drops from 39 findings to 2 (both documented non-fixes).~~
 3. ~~**Baseline trimmed to three rule accepts** (`erraudit:stdlib_constructor`, `erraudit:generic_return`,~~ done at `3ded51f`
    ~~`library-policy:github.com/spf13/cobra`); the four inert `go-auto-upgrade:` entries are gone.~~
