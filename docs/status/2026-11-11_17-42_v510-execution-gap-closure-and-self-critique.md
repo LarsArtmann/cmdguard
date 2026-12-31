@@ -185,7 +185,8 @@ FM8's stale path repaired.
 20. ~~A47 consumer CHANGELOG/AGENTS batch (26 repos).~~ **NOT-DO — out of this repo: owned by the 26 consumer repos (partial: the go-credentials-store, erraudit, InboxClean and graph-features-language CHANGELOGs carry a cmdguard v5 line, AutoCart, Zlota44 and Standup-Killer do not; the cmdguard half never grew beyond `scripts/fleet-bump.sh`, which rewrites only go.mod/go.sum).**
 21. ~~A48 CG002 gate piloted in one consumer CI.~~ **NOT-DO — out of this repo: owned by google-domain-detector (the pilot landed there: CI step cmdguard-lint, commit b860922 of 2026-11-13, running the full rule set incl. CG002; go-compliance carries a cmdguard usage gate job since 000c250).**
 22. ~~A35–A37: the 02-29 deep-annotate as the next archive batch (prose done;~~ done — "done — the ritual batches ran: 2026-11-20 archive batch then the 2026-12-10 28-annotations pass; the 02-29 prose is annotated and archived"
-    ~~~65 table verdicts remain), then the 04-15 report (28 items).~~
+    ```65 table verdicts remain), then the 04-15 report (28 items).~~
+    ```
 23. ~~Wire fleet-sweep as a scheduled CI job (A33 completion).~~ done — "done — fleet-sweep.yml carries the weekly cron plus dispatch triggers; scheduled runs succeeded 2026-12-21 and 2026-12-28"
 24. ~~GO-2026-6859: flake bump when nixpkgs ships go1.27.4, then re-run~~ done — "NOT-DO — still gated on nixpkgs shipping go1.27.4: the flake pins go_1_27 from nixos-unstable and no govulncheck zero re-run is recorded"
     ~~govulncheck to zero.~~

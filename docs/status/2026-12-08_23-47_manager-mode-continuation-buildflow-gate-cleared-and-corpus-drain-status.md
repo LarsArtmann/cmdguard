@@ -124,7 +124,7 @@ Report corpus:
 2. ~~**Master CI.** The last run at origin (`754b0e1`) is red for three lint findings and one cadence~~ done — "pushed since (origin master a1548ec, 2026-12-30); lint green, CI red only in the dogfood job"
    ~~failure that are all fixed in the 60 unpushed local commits. Nobody may push without the~~
    ~~owner's word, so origin stays red until the daemon pushes.~~
-3. **The 2026-12-07 22-39 report's own next-step list.** 39 of its 40 items count as harvested only
+3. **The 2026-12-07 22-39 report's own next-step list.** 39 of its 40 items count as harvested only **→ routed to TODO_LIST Drain backlog section, the "Drain the `audit_max` pin: give every remaining unresolved report item an evidence-backed verdict in its report or a TODO row, then lower the pin to the residual" row**
    through coincidental token matches; one (vulnix) is annotated with evidence. The done ones still
    need explicit `done at` annotations.
 4. ~~**W7 security.txt.** Routed with the exact blocker (`firebase.json` ignores `**/.*`); not built.~~ done — "security.txt serves 200 since 2026-12-10 per the CHANGELOG purge note; asserted by check-website-smoke.py"
@@ -184,7 +184,7 @@ Report corpus:
 
 1. ~~**Make every historical item's harvest explicit.** The pre-flight fights in (d) 9 all come from~~ done — "the drain made every harvest explicit; the ratchet went 124 to 93"
    ~~items bound by accident. Each drained report removes landmines for every future TODO edit.~~
-2. **Annotate the 2026-12-07 22-39 report's 40 items with real verdicts.** They are this session's
+2. **Annotate the 2026-12-07 22-39 report's 40 items with real verdicts.** They are this session's **→ routed to TODO_LIST Drain backlog section, the "Drain the `audit_max` pin: give every remaining unresolved report item an evidence-backed verdict in its report or a TODO row, then lower the pin to the residual" row**
    own work; `done at <hash>` per item makes the newest-report gate true instead of lucky.
 3. ~~**Retire the remaining detect-only noise in the tools themselves.** branching-flow (89) and~~ done — "AGENTS.md documents the posture: R10 traces the branching-flow classes and the library-policy accepts carry reasons"
    ~~library-policy (27) still report on every run; either exclude the accepted families in the~~
@@ -210,7 +210,7 @@ Report corpus:
 
 BuildFlow and CI:
 
-1. Triage the non-gating findings the closing run still reports (see (c)): fix the real ones,
+1. Triage the non-gating findings the closing run still reports (see (c)): fix the real ones, **→ routed to TODO_LIST Quality-gate findings ledger section, the "After the next root tag: confirm pkg.go.dev renders the testutil godoc" row**
    exclude the accepted families in the tool's own config with a reason. **→ routed to TODO_LIST
    Quality-gate findings ledger SA15 row** (same watch loop: read the next full run).
 2. Push the 60 commits (or have the daemon push) and read the first green master CI run. **→
@@ -231,9 +231,9 @@ BuildFlow and CI:
 
 Docs corpus:
 
-11. Drain the remaining 108 unharvested report items report by report and lower `audit_max` after
+11. Drain the remaining 108 unharvested report items report by report and lower `audit_max` after **→ routed to TODO_LIST Drain backlog section, the "Drain the `audit_max` pin: give every remaining unresolved report item an evidence-backed verdict in its report or a TODO row, then lower the pin to the residual" row**
     every batch. **→ routed to TODO_LIST Drain backlog DC2 row**
-12. Annotate the 2026-12-07 22-39 report's next-step list with `done at <hash>` verdicts.
+12. Annotate the 2026-12-07 22-39 report's next-step list with `done at <hash>` verdicts. **→ routed to TODO_LIST Drain backlog section, the "Drain the `audit_max` pin: give every remaining unresolved report item an evidence-backed verdict in its report or a TODO row, then lower the pin to the residual" row**
 13. Refresh `docs/PERFORMANCE.md` for v5. **→ routed to TODO_LIST Drain backlog DC1 row**
 14. After the next root tag, confirm pkg.go.dev renders the testutil godoc. **→ routed to TODO_LIST
     Quality-gate findings ledger SA15 row**
