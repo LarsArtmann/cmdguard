@@ -35,28 +35,28 @@ All four are fixed, `nix run .#check-all` is green, and CI plus Sub-module Smoke
 are green on `master`. One red check remains (website deploy, §4.1) and one
 permanently red tag exists (`v4.3.0`, §4.2).
 
-| Item                            | State                                      |
-| ------------------------------- | ------------------------------------------ |
-| ~~`master` on v5, pushed~~ done at `359feb3` | ~~DONE (`359feb3`)~~ |
-| ~~v4 retired with final release~~ done — v4.3.1 shipped and is the final v4 release (gh release list today) | ~~DONE (`v4.3.1`)~~ |
-| ~~Full quality gate green~~ done at `359feb3` | ~~DONE (`check-all` → "All checks passed!")~~ |
-| ~~CI + Sub-module Smoke on master~~ done at `359feb3` | ~~DONE (both `success`)~~ |
-| ~~Website deploy~~ done — guard fixed at 870bc1b; CI deploys green, run 43086278951, smoke 30/30 | ~~**RED** (pre-existing + stale guard, §4.1)~~ |
-| ~~`v4.3.0` tag release check~~ done — permanent by tag immutability, superseded by the green v4.3.1 | ~~**RED forever** (own workflow bug, §4.2)~~ |
-| ~~v5.1.0 release~~ done at `671c128` | ~~NOT STARTED (42 commits past `v5.0.0`)~~ |
+| Item                                                                                                        | State                                          |
+| ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| ~~`master` on v5, pushed~~ done at `359feb3`                                                                | ~~DONE (`359feb3`)~~                           |
+| ~~v4 retired with final release~~ done — v4.3.1 shipped and is the final v4 release (gh release list today) | ~~DONE (`v4.3.1`)~~                            |
+| ~~Full quality gate green~~ done at `359feb3`                                                               | ~~DONE (`check-all` → "All checks passed!")~~  |
+| ~~CI + Sub-module Smoke on master~~ done at `359feb3`                                                       | ~~DONE (both `success`)~~                      |
+| ~~Website deploy~~ done — guard fixed at 870bc1b; CI deploys green, run 43086278951, smoke 30/30            | ~~**RED** (pre-existing + stale guard, §4.1)~~ |
+| ~~`v4.3.0` tag release check~~ done — permanent by tag immutability, superseded by the green v4.3.1         | ~~**RED forever** (own workflow bug, §4.2)~~   |
+| ~~v5.1.0 release~~ done at `671c128`                                                                        | ~~NOT STARTED (42 commits past `v5.0.0`)~~     |
 
 ---
 
 ## 1. Why the merge was safe (evidence)
 
-| Check               | Result                                                                                                |
-| ------------------- | ----------------------------------------------------------------------------------------------------- |
-| ~~Divergence~~ done at `359feb3` | ~~`v5-scaffold` 53 ahead, **0 behind** `master` → fast-forward, no merge commit~~ |
-| ~~Local `v5.0.0` tag~~ done at `56fd69b` | ~~annotated, SSH-signed, identical object to remote (`79757cb` → `56fd69b`)~~ |
-| ~~Tag ancestry~~ done at `56fd69b` | ~~`v5.0.0` is an ancestor of the branch~~ |
-| ~~Root `go.mod` at v5~~ done at `359feb3` | ~~real sibling pins (`flightrecorder v0.2.0`, `glamour v0.3.0`, `spinner v0.3.0`) → consumer-resolvable~~ |
-| ~~Consumer smoke~~ done — proxy fetch and compile of the v5.0.0 pin re-verified per the 17-30 report | ~~`go get .../v5@v5.0.0` resolved from the proxy~~ |
-| ~~Working tree~~ done at `359feb3` | ~~clean; only `go.work`/`go.work.sum` untracked-by-design (gitignored)~~ |
+| Check                                                                                                | Result                                                                                                    |
+| ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| ~~Divergence~~ done at `359feb3`                                                                     | ~~`v5-scaffold` 53 ahead, **0 behind** `master` → fast-forward, no merge commit~~                         |
+| ~~Local `v5.0.0` tag~~ done at `56fd69b`                                                             | ~~annotated, SSH-signed, identical object to remote (`79757cb` → `56fd69b`)~~                             |
+| ~~Tag ancestry~~ done at `56fd69b`                                                                   | ~~`v5.0.0` is an ancestor of the branch~~                                                                 |
+| ~~Root `go.mod` at v5~~ done at `359feb3`                                                            | ~~real sibling pins (`flightrecorder v0.2.0`, `glamour v0.3.0`, `spinner v0.3.0`) → consumer-resolvable~~ |
+| ~~Consumer smoke~~ done — proxy fetch and compile of the v5.0.0 pin re-verified per the 17-30 report | ~~`go get .../v5@v5.0.0` resolved from the proxy~~                                                        |
+| ~~Working tree~~ done at `359feb3`                                                                   | ~~clean; only `go.work`/`go.work.sum` untracked-by-design (gitignored)~~                                  |
 
 The decisive argument for landing it on `master`: `ci.yml` triggers only on
 `push`/`pull_request` to `master|main`, so **the branch had never run CI**. The
@@ -68,15 +68,15 @@ only place to get CI validation was `master` itself.
 
 ### 2.1 Topology after the session
 
-| Ref                        | Commit    | Meaning                                          |
-| -------------------------- | --------- | ------------------------------------------------ |
-| ~~`master` / `origin/master`~~ done at `359feb3` | ~~`359feb3`~~ | ~~v5 trunk (72 commits, 417 files since `0ef84dd`)~~ |
-| ~~`v5-scaffold`~~ done at `359feb3` | ~~`359feb3`~~ | ~~fast-forwarded to `master` (kept, not deleted)~~ |
-| ~~`release/v4`~~ done — the frozen branch exists locally and on origin at the final v4 commit | ~~`d887363`~~ | ~~frozen v4 line (2 commits since `0ef84dd`)~~ |
-| ~~`v4.3.0`~~ done — tag exists, superseded by v4.3.1 (gh release list today) | ~~`52c73af`~~ | ~~first installable v4 (superseded)~~ |
-| ~~`v4.3.1`~~ done — final v4 release; its release run 42981819212 is green (gh today) | ~~`d887363`~~ | ~~**final** v4 release, green release run~~ |
-| ~~`v5.0.0`~~ done at `56fd69b` | ~~`56fd69b`~~ | ~~current v5 release, now GitHub "Latest"~~ |
-| ~~`release/v2.10`~~ done — legacy v2 branch untouched on origin | ~~`1c61a0d`~~ | ~~untouched legacy v2 maintenance~~ |
+| Ref                                                                                           | Commit        | Meaning                                              |
+| --------------------------------------------------------------------------------------------- | ------------- | ---------------------------------------------------- |
+| ~~`master` / `origin/master`~~ done at `359feb3`                                              | ~~`359feb3`~~ | ~~v5 trunk (72 commits, 417 files since `0ef84dd`)~~ |
+| ~~`v5-scaffold`~~ done at `359feb3`                                                           | ~~`359feb3`~~ | ~~fast-forwarded to `master` (kept, not deleted)~~   |
+| ~~`release/v4`~~ done — the frozen branch exists locally and on origin at the final v4 commit | ~~`d887363`~~ | ~~frozen v4 line (2 commits since `0ef84dd`)~~       |
+| ~~`v4.3.0`~~ done — tag exists, superseded by v4.3.1 (gh release list today)                  | ~~`52c73af`~~ | ~~first installable v4 (superseded)~~                |
+| ~~`v4.3.1`~~ done — final v4 release; its release run 42981819212 is green (gh today)         | ~~`d887363`~~ | ~~**final** v4 release, green release run~~          |
+| ~~`v5.0.0`~~ done at `56fd69b`                                                                | ~~`56fd69b`~~ | ~~current v5 release, now GitHub "Latest"~~          |
+| ~~`release/v2.10`~~ done — legacy v2 branch untouched on origin                               | ~~`1c61a0d`~~ | ~~untouched legacy v2 maintenance~~                  |
 
 ### 2.2 v4 retirement content (`release/v4`)
 
@@ -95,13 +95,13 @@ only place to get CI validation was `master` itself.
 
 ### 2.3 Pre-merge repairs on the v5 trunk
 
-| Fix                                           | Why it was blocking                                                                     | Commit                         |
-| --------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------ |
-| ~~`go.sum` restore (4 `/go.mod` lines)~~ done at `0ce8112` | ~~`go build` failed: "missing go.sum entry" — CI would have been red on the merged master~~ | ~~`0ce8112`~~ |
-| ~~Drift guard normalization~~ done at `0ce8112` | ~~formatter vs byte-equality split brain~~ | ~~`0ce8112`~~ |
-| ~~7 sub-modules workspace-aware `go mod tidy`~~ done at `143d7fe` | ~~"updates to go.mod needed" in the smoke job~~ | ~~`143d7fe` (+ daemon `8568abd`)~~ |
-| ~~`release.yml` lint args `run ./...` → `./...`~~ done at `2218a19` | ~~every `v*` tag since v4.1.0 had a red release run~~ | ~~`2218a19`~~ |
-| ~~Docs: retirement + topology + workflow trap~~ done at `78354b2` | ~~AGENTS.md/CHANGELOG had no record~~ | ~~`78354b2`, `359feb3`~~ |
+| Fix                                                                 | Why it was blocking                                                                         | Commit                             |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------- |
+| ~~`go.sum` restore (4 `/go.mod` lines)~~ done at `0ce8112`          | ~~`go build` failed: "missing go.sum entry" — CI would have been red on the merged master~~ | ~~`0ce8112`~~                      |
+| ~~Drift guard normalization~~ done at `0ce8112`                     | ~~formatter vs byte-equality split brain~~                                                  | ~~`0ce8112`~~                      |
+| ~~7 sub-modules workspace-aware `go mod tidy`~~ done at `143d7fe`   | ~~"updates to go.mod needed" in the smoke job~~                                             | ~~`143d7fe` (+ daemon `8568abd`)~~ |
+| ~~`release.yml` lint args `run ./...` → `./...`~~ done at `2218a19` | ~~every `v*` tag since v4.1.0 had a red release run~~                                       | ~~`2218a19`~~                      |
+| ~~Docs: retirement + topology + workflow trap~~ done at `78354b2`   | ~~AGENTS.md/CHANGELOG had no record~~                                                       | ~~`78354b2`, `359feb3`~~           |
 
 ### 2.4 Commits the daemon made for this session
 
@@ -113,15 +113,15 @@ Everything else was committed deliberately with a message explaining the why.
 
 ### 2.5 Release / CI evidence
 
-| Run           | Workflow         | Commit/tag       | Result                          |
-| ------------- | ---------------- | ---------------- | ------------------------------- |
-| ~~`42980794798`~~ done — re-verified via gh today: red on the args bug, as recorded | ~~Release~~ | ~~`v4.3.0`~~ | ~~**failure** (own `args` bug)~~ |
-| ~~`42981819212`~~ done — re-verified via gh today: green | ~~Release~~ | ~~`v4.3.1`~~ | ~~**success**~~ |
-| ~~`42981877056`~~ done — re-verified via gh today: red on the stale guard; the guard is since fixed at 870bc1b | ~~Website~~ | ~~master `2218a19`~~ | ~~**failure** (stale `/v4` guard)~~ |
-| ~~`42982137576`~~ done — re-verified via gh today: green | ~~CI~~ | ~~master `78354b2`~~ | ~~success~~ |
-| ~~`42982137501`~~ done — re-verified via gh today: green | ~~Sub-module Smoke~~ | ~~master `78354b2`~~ | ~~success~~ |
-| ~~`42982409522`~~ done — re-verified via gh today: green | ~~CI~~ | ~~master `359feb3`~~ | ~~success~~ |
-| ~~`42982409482`~~ done — re-verified via gh today: green | ~~Sub-module Smoke~~ | ~~master `359feb3`~~ | ~~success~~ |
+| Run                                                                                                            | Workflow             | Commit/tag           | Result                              |
+| -------------------------------------------------------------------------------------------------------------- | -------------------- | -------------------- | ----------------------------------- |
+| ~~`42980794798`~~ done — re-verified via gh today: red on the args bug, as recorded                            | ~~Release~~          | ~~`v4.3.0`~~         | ~~**failure** (own `args` bug)~~    |
+| ~~`42981819212`~~ done — re-verified via gh today: green                                                       | ~~Release~~          | ~~`v4.3.1`~~         | ~~**success**~~                     |
+| ~~`42981877056`~~ done — re-verified via gh today: red on the stale guard; the guard is since fixed at 870bc1b | ~~Website~~          | ~~master `2218a19`~~ | ~~**failure** (stale `/v4` guard)~~ |
+| ~~`42982137576`~~ done — re-verified via gh today: green                                                       | ~~CI~~               | ~~master `78354b2`~~ | ~~success~~                         |
+| ~~`42982137501`~~ done — re-verified via gh today: green                                                       | ~~Sub-module Smoke~~ | ~~master `78354b2`~~ | ~~success~~                         |
+| ~~`42982409522`~~ done — re-verified via gh today: green                                                       | ~~CI~~               | ~~master `359feb3`~~ | ~~success~~                         |
+| ~~`42982409482`~~ done — re-verified via gh today: green                                                       | ~~Sub-module Smoke~~ | ~~master `359feb3`~~ | ~~success~~                         |
 
 `nix run .#check-all` on `359feb3`: build (8 modules), race tests (8 modules),
 lint (8 modules, 0 issues), format check, tidy check (8 modules), docs/guide
@@ -370,7 +370,7 @@ nix run .#check-all                         # All checks passed!
 
 ## Appendix B — Known reds
 
-| Check                    | Since             | Cause                                                                         | Owner action                  |
-| ------------------------ | ----------------- | ----------------------------------------------------------------------------- | ----------------------------- |
-| ~~Website (master)~~ done — guard rewritten at 870bc1b to require v5 and exempt historical pages; deploys green | ~~2026-11-08~~ | ~~hard-coded `/v4` guard trips on a historical `/v3` mention in `changelog.mdx`~~ | ~~fix guard, redeploy~~ |
-| ~~Release for tag `v4.3.0`~~ done — immutable forever; superseded by the green v4.3.1 run | ~~2026-11-11 07:37Z~~ | ~~`golangci-lint run run ./...` (workflow `args`)~~ | ~~none — superseded by `v4.3.1`~~ |
+| Check                                                                                                           | Since                 | Cause                                                                             | Owner action                      |
+| --------------------------------------------------------------------------------------------------------------- | --------------------- | --------------------------------------------------------------------------------- | --------------------------------- |
+| ~~Website (master)~~ done — guard rewritten at 870bc1b to require v5 and exempt historical pages; deploys green | ~~2026-11-08~~        | ~~hard-coded `/v4` guard trips on a historical `/v3` mention in `changelog.mdx`~~ | ~~fix guard, redeploy~~           |
+| ~~Release for tag `v4.3.0`~~ done — immutable forever; superseded by the green v4.3.1 run                       | ~~2026-11-11 07:37Z~~ | ~~`golangci-lint run run ./...` (workflow `args`)~~                               | ~~none — superseded by `v4.3.1`~~ |
