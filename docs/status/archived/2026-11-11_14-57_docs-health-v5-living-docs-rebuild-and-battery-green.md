@@ -310,7 +310,7 @@ guides (b.3).
 
 **Docs / lint backlog**
 41. Deep-annotate the 19 open reports toward archive cadence (b.2).
-42. Decide the struck-done-row convention (g2) and write it into AGENTS.md.
+42. ~~Decide the struck-done-row convention (g2) and write it into AGENTS.md.~~ done — AGENTS.md Owner decisions D2 states the struck-then-purged row convention
 43. README: verify the `output.ParseFormat("csv")` example against go-output
 v0.38.7's actual API (noticed, unverified this session).
 44. H9b: dot-import bare-constructor tracing in cmdguard-lint.

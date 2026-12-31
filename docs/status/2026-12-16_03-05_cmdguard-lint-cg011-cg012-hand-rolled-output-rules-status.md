@@ -104,7 +104,7 @@ Brainstorm per the skill's rule — the top ~10 are actionable, the tail is ROAD
 15. Add a CLI-level test asserting CG011/CG012 findings render through `lint --output json`/`sarif` (CLI tests currently only cover CG002).
 16. Improve the CG012 message to name the concrete battery call per data shape (JSON line → `OutputResult`, table → `OutputTable`).
 17. Consider `fmt.Sprint*`+print composite shapes (`s := fmt.Sprintf(...); fmt.Print(s)`) — currently the Sprintf is invisible and only the Print fires; decide if that is acceptable (documented) or worth tracing.
-18. Decide whether `xml.Marshal`/`yaml.Marshal` (writer-less marshals) belong in the signal set or stay out as request-body-class noise.
+18. ~~Decide whether `xml.Marshal`/`yaml.Marshal` (writer-less marshals) belong in the signal set or stay out as request-body-class noise.~~ done — "NOT-DO: writer-less xml.Marshal and yaml.Marshal stay out of the signal set as request-body-class noise; lint/rule_hand_rolled_output.go flags encoders and Write relays only"
 19. Document `os.Stdout.Write` in LSP/transport contexts (erraudit `lsp.go:130`) as a known shape the rule would flag if reached — and whether a transport exemption is wanted.
 20. CG009 (CT1, example-config truth rule) — the TODO_LIST idea; scope it in the lint backlog.
 

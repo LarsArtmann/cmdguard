@@ -83,7 +83,7 @@
 3. Consolidate the constructor-name map into ONE accessor shared by crossfile.go + ast_helpers.go (close the split brain).
 4. Release `lint/v0.2.0` (CHANGELOG cut, annotated tag, push, proxy-verify via scratch consumer, GitHub release) — **needs approval**.
 5. BuildFlow repo: `go get lint@v0.2.0`, vendor + vendorHash, wiring test, provider-option plumbing smoke test (after 4).
-6. Add provider `baseline` path option so BuildFlow runs can ratchet too (CLI-only today).
+6. ~~Add provider `baseline` path option so BuildFlow runs can ratchet too (CLI-only today).~~ done — "NOT-DO: the BuildFlow provider exposes enable and disable only and runs read the default baseline path; a custom path option has no asking consumer"
 7. S2: re-check `nix eval nixpkgs#go_1_27.version` periodically; when ≥1.27.2 set `toolchain go1.27.2` + `nix flake check` (exact steps in TODO_LIST S2).
 8. Add an integration-level AuditMiddleware test under `tests/integration/` (current coverage: unit + taskctl).
 9. taskctl: assert command events (`IsCommand()`, before/after, duration) in the existing audit-export integration test.

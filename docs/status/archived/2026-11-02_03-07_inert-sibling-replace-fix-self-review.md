@@ -138,7 +138,7 @@ _Sorted roughly by impact/effort. ~28 real items, not padded to 50._
 21. Session start: snapshot baselines (lint/art-dupl) and tree ownership BEFORE the first edit, not alongside.
 22. Never `tail`-pipe verification commands (make it a habit rule).
 23. Capture `echo $?` (or structured exit) on every run whose result becomes a "green" claim.
-24. When a fix touches N files with one pattern, check ALL N candidates before declaring "only one is broken".
+24. ~~When a fix touches N files with one pattern, check ALL N candidates before declaring "only one is broken".~~ done — lesson stands recorded on this line; no further artifact intended
 
 **Low priority / observations**
 
