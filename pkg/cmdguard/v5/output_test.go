@@ -2,8 +2,7 @@ package v5
 
 import (
 	"bytes"
-	"runtime/debug"
-	"strconv"
+	"slices"
 	"strings"
 	"testing"
 
@@ -198,45 +197,10 @@ func TestOutputResult_AnyData_JSON(t *testing.T) {
 
 // jsonlRendersAnyData reports whether the go-output serialization module in
 // this build registers an arbitrary-data renderer for JSON Lines (it does
-// since v0.39.0; the module graph decides which version is selected, so the
-// root go.mod pins alone do not).
+// since v0.39.0; the consumer's module graph decides which version is
+// selected, so cmdguard's own go.mod pins alone do not).
 func jsonlRendersAnyData() bool {
-	info, ok := debug.ReadBuildInfo()
-	if !ok {
-		return false
-	}
-
-	for _, dep := range info.Deps {
-		if dep.Path != "github.com/larsartmann/go-output/serialization" || dep.Replace == nil {
-			continue
-		}
-
-		return dep.Replace.Version == "" || dep.Replace.Version == "(devel)" ||
-			versionAtLeast(dep.Replace.Version, 0, 39)
-	}
-
-	return false
-}
-
-// versionAtLeast reports whether a module version ("v0.39.1") is the given
-// major.minor or newer; a malformed version counts as older.
-func versionAtLeast(version string, major, minor int) bool {
-	parts := strings.SplitN(strings.TrimPrefix(version, "v"), ".", 3)
-	if len(parts) < 2 {
-		return false
-	}
-
-	gotMajor, err := strconv.Atoi(parts[0])
-	if err != nil {
-		return false
-	}
-
-	gotMinor, err := strconv.Atoi(parts[1])
-	if err != nil {
-		return false
-	}
-
-	return gotMajor > major || (gotMajor == major && gotMinor >= minor)
+	return slices.Contains(output.RegisteredUnknownFormats(), output.FormatJSONL)
 }
 
 // TestOutputResult_AnyData_JSONL pins both sides of the JSON Lines contract:
