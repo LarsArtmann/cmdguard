@@ -86,7 +86,7 @@ Brainstorm per the skill's rule — the top ~10 are actionable, the tail is ROAD
 
 1. Update `FEATURES.md` with CG011/CG012 (DONE status, one line each).
 2. Run the timesheets corpus sweep; record CG011/CG012 evidence in `lint/README.md`'s validation paragraph (or fix whatever it finds).
-3. ~~Add a `NewApp` positive fixture for CG011 (and a `WithOutputFormatName`-spelling fixture).~~ done — "done at `f3b6585` — lint/rules_test.go pins the NewApp constructor site and the WithOutputFormatName spelling with four fixtures (mutation-proven 2026-12-20)"
+3. ~~Add a `NewApp` positive fixture for CG011 (and a `WithOutputFormatName`-spelling fixture).~~ done at `f3b6585` — lint/rules_test.go pins the NewApp constructor site and the WithOutputFormatName spelling with four fixtures (mutation-proven 2026-12-20)
 4. Comment on issue #40 with the verification matrix and tick the checkboxes; reconcile 14-vs-12 in the comment.
 5. Extend `lint/README.md` "Suppressions" with the stacking pattern (two directives, one line each, same finding line).
 6. Check `website/` for a cmdguard-lint rule list; update + run `scripts/check-guide-sync.sh`.
