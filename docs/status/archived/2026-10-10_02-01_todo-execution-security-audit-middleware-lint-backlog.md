@@ -96,7 +96,7 @@
 16. Add `ClearCache()` test asserting cross-file index rebuilds after cache clear (analyze cache path).
 17. AGENTS.md: add gopls stale-module gotcha line (e.7).
 18. AGENTS.md: re-verify the exclusion-count audit line is still "4+4+1+1" after this session (no new exclusions were added — confirm and record).
-19. Consider exposing `ErrBaselineNotFound`/`ErrBaselineVersionMismatch` in lint README's library section.
+19. ~~Consider exposing `ErrBaselineNotFound`/`ErrBaselineVersionMismatch` in lint README's library section.~~ done — "NOT-DO: the README documents the CLI only; both errors stay documented in godoc on lint/baseline.go"
 20. go-output v0.38.3 release-notes skim to confirm nothing behavioral beyond tests-green.
 21. Run `buildflow -s dependabot-auto-configure --fix` to confirm `.github/dependabot.yml` covers lint sub-module manifests (post-v0.2.0).
 22. Suggest enabling pnpm-audit as a BuildFlow step for this repo (on-demand today; the website vuln lived silently until Dependabot reported).

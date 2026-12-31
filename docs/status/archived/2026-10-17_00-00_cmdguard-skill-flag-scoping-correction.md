@@ -170,7 +170,7 @@ into per-command `F` structs (`fix` has 17 dead; `tree` ignores 8; `errorflow`,
 `nolint-audit`, `portfolio`, `lsp`, `extension` each ignore several).
 12. Implement the AGENTS.md-documented guard: reject explicitly-CLI-set dead flags per
 command, keyed on `cmd.Flags().Changed`, never config/env values.
-13. Re-run the dead-flag matrix after migration; update AGENTS.md:184's matrix.
+13. ~~Re-run the dead-flag matrix after migration; update AGENTS.md:184's matrix.~~ done — "NOT-DO in this repo: the matrix belongs to the erraudit consumer (its AGENTS.md, verified 2026-10-16); a re-run waits for the erraudit per-command flag migration, which has not started (still on v4)"
 14. Consider `local:"true"` + `RegisterLocalCommandFlags` for root-run-only flags
 (e.g. `violations-only` pattern) instead of persistence-by-default.
 15. Fix the `nolint-audit` `--no-suppress` lie (forced `NoSuppress:true`).

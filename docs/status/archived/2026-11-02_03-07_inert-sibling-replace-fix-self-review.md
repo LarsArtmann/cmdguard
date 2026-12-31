@@ -67,7 +67,7 @@
 2. **Fix in all six submodule go.mods**: unversioned `cmdguard/v4 => ../` replace + `v4.0.0-00010101000000-000000000000` require + consumer-side replaces for `flightrecorder`/`glamour`/`spinner`.
 3. **Per-module verification**: `GOWORK=off go list -m -json all`, `go mod tidy`, `go build ./...` — green in all six (the mode that was broken).
 4. **Workspace verification**: `go build ./...` + `go vet ./...` from root — green.
-5. **Gate re-run**: `buildflow -s go-mod-update --fix` — all fan-out steps ran, compile gates passed, go.sums rewritten (root step 1m05s).
+5. ~~**Gate re-run**: `buildflow -s go-mod-update --fix` — all fan-out steps ran, compile gates passed, go.sums rewritten (root step 1m05s).~~ done — "NOT-DO: the toolchain state of that session passed with the next BuildFlow bumps; buildflow doctor is a BuildFlow-repo diagnostic"
 6. **AGENTS.md Architecture Decision** "Workspace module replaces (2026-11-02)" recorded with both failure modes.
 7. **Survival check post-parallel-session**: fix intact and committed as of 03:07 (`e849ad7` folded lint/go.mod in).
 

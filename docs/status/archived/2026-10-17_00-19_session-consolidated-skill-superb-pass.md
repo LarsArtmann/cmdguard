@@ -180,7 +180,7 @@ this lands
 20. Add `references/` layer for DI/middleware/auditlog/output deep-dives if the body
 grows
 21. Add worked config-file + env precedence example with observed values
-22. Add prompt/spinner/telemetry wiring mini-examples (currently one-liners)
+22. ~~Add prompt/spinner/telemetry wiring mini-examples (currently one-liners)~~ done — "done at `da56077`"
 23. Description-optimization loop (20 trigger queries) once the skill has proven
 baseline behavior
 24. Cross-link skill from cmdguard README + FEATURES.md
@@ -190,7 +190,7 @@ baseline behavior
 26. Decide + schedule dead-flag → per-command-`F` migration (fix: 17 dead; tree: 8;
 errorflow/nolint-audit/portfolio/lsp/extension: several each)
 27. Implement the `cmd.Flags().Changed`-keyed dead-flag guard (never config/env)
-28. Re-run the dead-flag matrix post-migration; update AGENTS.md:184
+28. ~~Re-run the dead-flag matrix post-migration; update AGENTS.md:184~~ done — "NOT-DO in this repo: the matrix belongs to the erraudit consumer (its AGENTS.md, verified 2026-10-16); a re-run waits for the erraudit per-command flag migration, which has not started (still on v4)"
 29. Fix `nolint-audit` forcing `NoSuppress:true` while accepting `--no-suppress`
 30. Consider `local:"true"` + `RegisterLocalCommandFlags` for root-run-only flags
 31. Verify erraudit's `.erraudit.yaml` users aren't broken by any flag migration
