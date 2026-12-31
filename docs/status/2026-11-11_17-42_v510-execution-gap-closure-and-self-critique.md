@@ -196,9 +196,9 @@ FM8's stale path repaired.
 28. ~~go-cqrs-lite: flag the foreign dirty files (snapshot_test.go + snapshot_shape_test.go) to the owner — not mine.~~ **NOT-DO — out of this repo: owned by go-cqrs-lite (both storage/v4 snapshot test files are committed and tracked there now — clean tree on 2026-12-08 — so nothing foreign is left to flag).**
 29. ~~A52: draft DEPRECATION_POLICY.md (needs D8 answer).~~ done — "done at `b3b043a` — docs/DEPRECATION_POLICY.md written 2026-12-17 with scope, channels and timelines per module"
 30. ~~ROADMAP Q2/Q3 execution when D4/D6 land (branches, worktrees).~~ done — "NOT-DO — blocked on owner decisions: ROADMAP Open Questions items 2 (Branch policy) and 3 (Staged worktrees) are still pending"
-31. ~~ROADMAP Q7 execution when D5 lands (cv/CV canonical).~~ done — "NOT-DO — owner decision pending (see the routed row)"
-32. ~~ROADMAP Q6 execution when D10 lands (release/v4 pin hygiene).~~ done — "NOT-DO — owner decision pending (see the routed row)"
-33. ~~ROADMAP Q4 remainder: decide v5-as-single-documented-line.~~ done — "NOT-DO — owner decision pending (see the routed row)"
+31. ~~ROADMAP Q7 execution when D5 lands (cv/CV canonical).~~ done — "NOT-DO — owner decision pending (see the routed row)" **→ routed to ROADMAP Open Questions section, the "`cv` vs `CV`" row**
+32. ~~ROADMAP Q6 execution when D10 lands (release/v4 pin hygiene).~~ done — "NOT-DO — owner decision pending (see the routed row)" **→ routed to ROADMAP Open Questions section, the "v4 frozen-branch hygiene" row**
+33. ~~ROADMAP Q4 remainder: decide v5-as-single-documented-line.~~ done — "NOT-DO — owner decision pending (see the routed row)" **→ routed to ROADMAP Open Questions section, the "Website scope" row**
 34. ~~A39 follow-up: required-checks ruleset with the reusable-workflow~~ done — "done — six required status checks live on the master-protection ruleset (AGENTS.md 2026-12-30 note; TODO CI3 satisfied)"
     ~~check names.~~
 35. ~~Banner → v4.3.1 release-page link (currently points at the guide).~~ done — "NOT-DO — the banner still links the migration guide (RetirementBanner.astro:12); no release-page switch is recorded anywhere"
