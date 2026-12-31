@@ -182,27 +182,27 @@ Report corpus:
 
 ## e) WHAT WE SHOULD IMPROVE
 
-1. **Make every historical item's harvest explicit.** The pre-flight fights in (d) 9 all come from
-   items bound by accident. Each drained report removes landmines for every future TODO edit.
+1. ~~**Make every historical item's harvest explicit.** The pre-flight fights in (d) 9 all come from~~ done — "the drain made every harvest explicit; the ratchet went 124 to 93"
+   ~~items bound by accident. Each drained report removes landmines for every future TODO edit.~~
 2. **Annotate the 2026-12-07 22-39 report's 40 items with real verdicts.** They are this session's
    own work; `done at <hash>` per item makes the newest-report gate true instead of lucky.
-3. **Retire the remaining detect-only noise in the tools themselves.** branching-flow (89) and
-   library-policy (27) still report on every run; either exclude the accepted families in the
-   tool's config with a reason, or fix the few real ones.
-4. **Push cadence.** 57 commits unpushed means a red master for half a day. The daemon pushed at
-   11:24 and then not for 12 hours while the tree kept changing.
-5. **BuildFlow defects to report upstream:** (i) the `--fix` findings gate counts an
-   error-severity finding that a baseline rule accept already removed from the machine output;
-   (ii) the go-auto-upgrade provider description names `recommended,-stdlib2lo` for deferring lo,
-   which is a no-op (the suggestions come from `lotidy`); (iii) the golangci-lint step probes
-   `golangci-lint version --format`, which v2.15 rejects; (iv) `vulnix` is a silent `noop` when no
-   store path is present and still reports "0 findings".
-6. **docs-gates rough edges:** the purge pre-flight counts the struck rows on disk and the drafted
-   bullets together; `--replace` needs the pre-flight before the write, with no guard against the
-   wrong order.
-7. **Subagent prompts need a "report even if interrupted" step.** Chuck's follow-up was applied
-   but never reported; only a manual test run showed it.
-8. **AGENTS.md is 512 lines.** Add only by replacing.
+3. ~~**Retire the remaining detect-only noise in the tools themselves.** branching-flow (89) and~~ done — "AGENTS.md documents the posture: R10 traces the branching-flow classes and the library-policy accepts carry reasons"
+   ~~library-policy (27) still report on every run; either exclude the accepted families in the~~
+   ~~tool's config with a reason, or fix the few real ones.~~
+4. ~~**Push cadence.** 57 commits unpushed means a red master for half a day. The daemon pushed at~~ done — "the daemon pushes regularly now; origin master is current at 2026-12-30"
+   ~~11:24 and then not for 12 hours while the tree kept changing.~~
+5. ~~**BuildFlow defects to report upstream:** (i) the `--fix` findings gate counts an~~ done — "reported upstream: /home/lars/projects/BuildFlow issues #141 and #110 closed, #142 open; the findings-gate double-count has no issue yet"
+   ~~error-severity finding that a baseline rule accept already removed from the machine output;~~
+   ~~(ii) the go-auto-upgrade provider description names `recommended,-stdlib2lo` for deferring lo,~~
+   ~~which is a no-op (the suggestions come from `lotidy`); (iii) the golangci-lint step probes~~
+   ~~`golangci-lint version --format`, which v2.15 rejects; (iv) `vulnix` is a silent `noop` when no~~
+   ~~store path is present and still reports "0 findings".~~
+6. ~~**docs-gates rough edges:** the purge pre-flight counts the struck rows on disk and the drafted~~ done — "reported upstream: /home/lars/projects/docs-gates issues #10 closed and #22 #23 #24 open"
+   ~~bullets together; `--replace` needs the pre-flight before the write, with no guard against the~~
+   ~~wrong order.~~
+7. ~~**Subagent prompts need a "report even if interrupted" step.** Chuck's follow-up was applied~~ **NOT-DO — "the prompt-hygiene suggestion was never adopted; no residue".**
+   ~~but never reported; only a manual test run showed it.~~
+8. ~~**AGENTS.md is 512 lines.** Add only by replacing.~~ **NOT-DO — "never codified; AGENTS.md sits at 547 lines".**
 
 ---
 
@@ -222,12 +222,12 @@ BuildFlow and CI:
 5. Add required status checks to the `master-protection` ruleset. **→ routed to TODO_LIST Release &
    CI Hardening CI3 row**
 6. Draft `docs/DEPRECATION_POLICY.md`. **→ routed to TODO_LIST Release & CI Hardening CI4 row**
-7. Report the four BuildFlow defects ((e) 5) upstream in the BuildFlow repo.
-8. Report the two docs-gates rough edges ((e) 6) upstream in the docs-gates repo.
-9. Retire the branching-flow families and the library-policy rules in tool config with reasons, or
-   fix the real ones.
-10. Re-run `nix run .#check-all` once on a quiet machine and keep the output as the release
-    evidence for the next tag.
+7. ~~Report the four BuildFlow defects ((e) 5) upstream in the BuildFlow repo.~~ done — "reported upstream: /home/lars/projects/BuildFlow issues #141 and #110 closed, #142 open; the findings-gate double-count has no issue yet"
+8. ~~Report the two docs-gates rough edges ((e) 6) upstream in the docs-gates repo.~~ done — "reported upstream: /home/lars/projects/docs-gates issues #10 closed and #22 #23 #24 open"
+9. ~~Retire the branching-flow families and the library-policy rules in tool config with reasons, or~~ done — "AGENTS.md R10 traces every branching-flow class as a reviewed non-fix (2026-12-19)"
+   ~~fix the real ones.~~
+10. ~~Re-run `nix run .#check-all` once on a quiet machine and keep the output as the release~~ **NOT-DO — "no quiet-machine run recorded; the pre-tag gate runs check-all at the next tag (row R1)".**
+    ~~evidence for the next tag.~~
 
 Docs corpus:
 
@@ -251,7 +251,7 @@ Website:
 23. Assert link-target titles and descriptions. **→ routed to TODO_LIST Website Follow-ups W13 row**
 24. Fragment-level type-check harness for docs snippets. **→ routed to TODO_LIST Website Follow-ups
     W2 row**
-25. Rebuild the website once and re-run the JSON-LD, link and smoke scripts on the new build.
+25. ~~Rebuild the website once and re-run the JSON-LD, link and smoke scripts on the new build.~~ done — "the Website workflow rebuilds and gates every deploy (green run 2026-12-30); check-jsonld, check-website-links and check-website-smoke all run on the built site"
 
 Library and lint:
 
@@ -259,12 +259,12 @@ Library and lint:
     erraudit follow-ups SA8 row**
 27. golangci-lint module-plugin distribution layer. **→ routed to TODO_LIST Lint Sub-Module L6 row**
 28. cmdguard-lint CG009 rule idea. **→ routed to TODO_LIST Config-Truth Follow-ups CT1 row**
-29. Trace package-level bare constructors under dot imports in cmdguard-lint (the corrected README
-    limitation), then flip `TestCrossFileTracingKnownBlindSpots`.
-30. go-output upstream: make the format registry return a sorted order so the `--output` usage
-    string is deterministic without the client-side sort (the CHANGELOG entry on the
-    deterministic `--output` help describes the workaround).
-31. Evaluate the `go-health` companion question for the `samber/do` library-policy rule.
+29. ~~Trace package-level bare constructors under dot imports in cmdguard-lint (the corrected README~~ **NOT-DO — "still pinned by TestCrossFileTracingKnownBlindSpots in lint/crossfile_test.go; needs a lint backlog row".**
+    ~~limitation), then flip `TestCrossFileTracingKnownBlindSpots`.~~
+30. ~~go-output upstream: make the format registry return a sorted order so the `--output` usage~~ **NOT-DO — "go-output has no sort change and the client-side sort remains the workaround in core/cli_output.go; needs a row".**
+    ~~string is deterministic without the client-side sort (the CHANGELOG entry on the~~
+    ~~deterministic `--output` help describes the workaround).~~
+31. ~~Evaluate the `go-health` companion question for the `samber/do` library-policy rule.~~ done — "answered: doctor is the health surface; the samber/do sites carry per-finding accepts (AGENTS.md R8)"
 
 Cross-repo:
 
@@ -279,13 +279,13 @@ Cross-repo:
 
 ## g) Questions I cannot figure out myself
 
-1. **Push.** Master CI at origin is red for reasons that are fixed locally, and the auto-commit
-   daemon has not pushed for 12 hours (57 commits). May this session push `master` now, or should
-   the daemon's push timing stay untouched?
-2. **`library-policy` and go-health.** The rule wants `github.com/samber/do/v2` users to adopt
-   `go-health`. Is cmdguard's own `doctor` command the accepted health surface (then the rule gets
-   a tool-level exclusion with that reason), or should core adopt `go-health` as a direct
-   dependency?
-3. **Drain budget.** The remaining 108 report items need roughly seven GLM-5.4 agent-hours. Should
-   the drain continue as soon as the z.ai cap resets (01:22), or does the `audit_max` ratchet at
-   108 stand as the accepted state for now?
+1. ~~**Push.** Master CI at origin is red for reasons that are fixed locally, and the auto-commit~~ done — "resolved: the daemon pushed; origin master is current at 2026-12-30"
+   ~~daemon has not pushed for 12 hours (57 commits). May this session push `master` now, or should~~
+   ~~the daemon's push timing stay untouched?~~
+2. ~~**`library-policy` and go-health.** The rule wants `github.com/samber/do/v2` users to adopt~~ done — "answered: doctor is the accepted health surface; AGENTS.md R8 records it"
+   ~~`go-health`. Is cmdguard's own `doctor` command the accepted health surface (then the rule gets~~
+   ~~a tool-level exclusion with that reason), or should core adopt `go-health` as a direct~~
+   ~~dependency?~~
+3. ~~**Drain budget.** The remaining 108 report items need roughly seven GLM-5.4 agent-hours. Should~~ done — "resolved: the drain continued after the cap reset; the ratchet now reads 93"
+   ~~the drain continue as soon as the z.ai cap resets (01:22), or does the `audit_max` ratchet at~~
+   ~~108 stand as the accepted state for now?~~

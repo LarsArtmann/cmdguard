@@ -170,7 +170,7 @@ FM8's stale path repaired.
 6. ~~SU6 full check-all with the new legs.~~ done — "done at `37d01a2` — full check-all exit 0 with the new legs (SU6 and SU39 purge entries)"
 7. ~~SU7 `DescribeContractFromBinary` unit test.~~ done — "done at `bee6a57`"
 8. ~~SU8 gitignore audit (`.crush/shell-output/`, `global.out.css`).~~ done — "done at `f5602ee` — shell-output ignored and global.out.css untracked (SU8 purge entry)"
-9. SU9 pingen-spike docs-gates fix, then land the staged bump.
+9. SU9 pingen-spike docs-gates fix, then land the staged bump. **→ routed to TODO_LIST Session follow-ups (2026-11-11 v5.1.0 execution pass) section, the "pingen-spike: fix its docs-gates red (freshness FAIL and audit-all FAIL, 6 unharvested open items in its 2026-12-02_05-31 report) (repo: pingen-spike)" row**
 10. ~~SU10 merge Dependabot #21.~~ done — "done — Dependabot PR #21 reached CLOSED with its content on master (SU10 purge entry, 2026-11-21)"
 11. ~~Set `FIREBASE_SERVICE_ACCOUNT` (owner) → CI deploy stops skipping.~~ done — "done — the secret was set the same evening (run 43086278951 green, 20-43 report) and retired by WIF on 2026-11-21 with the secret removed (SU16 purge entry)"
 12. ~~cv bump once the concurrent session greens `internal/ui`.~~ done — "done in the LarsArtmann/CV repo at `c3197028f` — v5.1.0 landed 2026-11-13 once the rewrite settled"
