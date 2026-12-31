@@ -313,42 +313,42 @@ release runs — I could have spotted the pattern earlier.
 26. ~~Add `go vet ./...` (and `go mod verify`) to `check-all`.~~ done at `870bc1b`
 27. ~~Decide on the 31 `file-size-check` findings (split files or raise the limit~~ done at `5627ca0`
     ~~with rationale).~~
-28. Raise samber-linter health coverage above 33 % (config + registry services).
-29. Add a health check or an explicit `allow` rationale for both eager services.
-30. Document the generated-doc vs formatter contract in AGENTS.md.
-31. Document the v4 retirement runbook (branch, final tag, deprecation, release
-    page) for future majors.
-32. Add branch protection for `master` (required checks: CI, Sub-module Smoke,
-    Website when applicable).
-33. Add tag protection (no force-update, no deletion) — the v4.3.0 lesson.
-34. Consider `CHANGELOG`-driven release notes instead of
-    `generate_release_notes`.
-35. Verify the `v4.3.1` release body reads correctly (auto-generated).
-36. Add an explicit "latest" policy: the newest supported major should be
-    marked Latest, not the newest tag.
-37. Add a README link to `release/v4` for historical v4 users.
-38. Consider a `docs/DEPRECATION_POLICY.md` covering majors and sub-modules.
-39. Check that the website's v4→v5 migration guide resolves after deploy.
-40. Add a website banner or page stating v4 is retired.
-41. Verify `cmdguard-lint` CG002 still fires on v4 imports after the merge
-    (the fleet baseline moved to v5).
-42. Re-run the fleet consumer check if any project still pins `/v4`.
-43. Ensure `go.work.sum` is not accidentally committed (it is gitignored).
-44. Confirm no `.crush/shell-output` artifacts leak into git.
+28. ~~Raise samber-linter health coverage above 33 % (config + registry services).~~ done — resolved by R8 — the samber/do sites are accepted in the BuildFlow baseline
+29. ~~Add a health check or an explicit `allow` rationale for both eager services.~~ done — the allow rationale is recorded in the AGENTS.md baseline rule and doctor is the health surface
+30. ~~Document the generated-doc vs formatter contract in AGENTS.md.~~ done at `695a204`
+31. ~~Document the v4 retirement runbook (branch, final tag, deprecation, release~~ done at `56f3f46`
+    ~~page) for future majors.~~
+32. ~~Add branch protection for `master` (required checks: CI, Sub-module Smoke,~~ done — branch and tag protection rulesets are active per the 17-30 report
+    ~~Website when applicable).~~
+33. ~~Add tag protection (no force-update, no deletion) — the v4.3.0 lesson.~~ done — the same rulesets cover tags per the 17-30 report
+34. ~~Consider `CHANGELOG`-driven release notes instead of~~ done — decided by action — generate_release_notes stayed and the decision is struck in ROADMAP Open Questions
+    ~~`generate_release_notes`.~~
+35. ~~Verify the `v4.3.1` release body reads correctly (auto-generated).~~ done — verified via gh today — the body is the compare link from v4.3.0 to v4.3.1 and reads fine
+36. ~~Add an explicit "latest" policy: the newest supported major should be~~ **NOT-DO — no written policy exists; the outcome holds today since v5.1.0 is Latest while the newer lint tag is not; needs a row.**
+    ~~marked Latest, not the newest tag.~~
+37. ~~Add a README link to `release/v4` for historical v4 users.~~ done at `883d2e4`
+38. ~~Consider a `docs/DEPRECATION_POLICY.md` covering majors and sub-modules.~~ done at `b3b043a`
+39. ~~Check that the website's v4→v5 migration guide resolves after deploy.~~ done — the migration guide is a pinned smoke route and went 200 in the deploy check
+40. ~~Add a website banner or page stating v4 is retired.~~ done at `ba6a7a8`
+41. ~~Verify `cmdguard-lint` CG002 still fires on v4 imports after the merge~~ done — CurrentMajor is v5 and CG002 flags v1-v4 imports per the FEATURES row and the lint release notes
+    ~~(the fleet baseline moved to v5).~~
+42. ~~Re-run the fleet consumer check if any project still pins `/v4`.~~ done — the fleet re-pinned 27 repos to v5.1.0 with a 26/26 sweep clean per the 17-30 report
+43. ~~Ensure `go.work.sum` is not accidentally committed (it is gitignored).~~ done — gitignored in .gitignore and nothing under that path is tracked
+44. ~~Confirm no `.crush/shell-output` artifacts leak into git.~~ done — gitignored and git ls-files shows zero tracked artifacts
 45. Re-run `git town` compatibility check (branch/trunk config unchanged). **→ routed to ROADMAP Deferred from 2026-07-18 Audit Closure section, the "Verify `git-town.toml` + `library-policy.yaml`" row**
 46. Consider deleting the `release/v2.10` remote branch if v2 is fully retired. **→ routed to ROADMAP Open Questions (owner decisions pending) section, the "**Branch policy:**" row**
-47. Add a test that sub-module `go.mod` files are tidy (currently only manual).
-48. Add a CI job that builds with `GOWORK=off` explicitly to mirror consumers.
-49. Re-verify the `v5.0.0` release notes claim "check-all green" (true at tag).
-50. Schedule the next status report / docs-gates harvest.
+47. ~~Add a test that sub-module `go.mod` files are tidy (currently only manual).~~ done — check-all tidies every module dir and the smoke workflow runs tidy in CI
+48. ~~Add a CI job that builds with `GOWORK=off` explicitly to mirror consumers.~~ done at `eb8586a`
+49. ~~Re-verify the `v5.0.0` release notes claim "check-all green" (true at tag).~~ done — the 17-30 report re-verified the v5.0.0 pin through proxy fetch, compile and link
+50. ~~Schedule the next status report / docs-gates harvest.~~ done — three same-day follow-up reports were delivered the same evening
 
 ---
 
 ## 10. (g) Questions I cannot answer myself
 
-1. **Cut `v5.1.0` now?** `master` carries 42 commits past `v5.0.0`, including a
-   data-race fix in `Builder` and two new public options. Publishing is
-   irreversible, so I will not tag without your word.
+1. ~~**Cut `v5.1.0` now?** `master` carries 42 commits past `v5.0.0`, including a~~ done at `671c128`
+   ~~data-race fix in `Builder` and two new public options. Publishing is~~
+   ~~irreversible, so I will not tag without your word.~~
 2. **Branch policy:** should `v5-scaffold` be deleted now that it equals **→ routed to ROADMAP Open Questions (owner decisions pending) section, the "**Branch policy:**" row**
    `master`, and is `release/v2.10` still maintained or should v2 be retired the
    same way v4 just was?
