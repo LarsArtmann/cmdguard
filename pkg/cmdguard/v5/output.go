@@ -30,7 +30,7 @@ func DefaultOutputConfig() OutputConfig {
 
 // OutputResult renders data in the configured output format.
 // For *Table, delegates to go-output's RenderTable registry.
-// For arbitrary data, delegates to go-output's RenderUnknown registry (JSON, YAML, TOML).
+// For arbitrary data, delegates to go-output's RenderUnknown registry (JSON, JSON Lines, YAML, TOML).
 // Returns shape-aware errors when a format does not support the provided data type.
 func OutputResult(cfg OutputConfig, data any) error {
 	if cfg.Writer == nil {
