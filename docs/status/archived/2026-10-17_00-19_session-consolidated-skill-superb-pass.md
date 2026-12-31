@@ -180,7 +180,7 @@ this lands
 20. Add `references/` layer for DI/middleware/auditlog/output deep-dives if the body
 grows
 21. Add worked config-file + env precedence example with observed values
-22. ~~Add prompt/spinner/telemetry wiring mini-examples (currently one-liners)~~ done — "done at `da56077`"
+22. ~~Add prompt/spinner/telemetry wiring mini-examples (currently one-liners)~~ done at `da56077`
 23. Description-optimization loop (20 trigger queries) once the skill has proven
 baseline behavior
 24. Cross-link skill from cmdguard README + FEATURES.md
