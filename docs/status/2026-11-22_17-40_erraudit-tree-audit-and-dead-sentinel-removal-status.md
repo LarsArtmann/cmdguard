@@ -168,8 +168,8 @@ per module) in ci.yml.
 dispositioned by tooling, not prose.
 18. Document in AGENTS.md WHY tree shows badges while lint mode shows none (runner
 drops enforcement analyzers in lint).
-19. Track the erraudit binary version in use (`ee8a415`); bump consciously when the
-fleet standardizes a new one.
+19. ~~Track the erraudit binary version in use (`ee8a415`); bump consciously when the~~ done — "NOT-DO: erraudit is a fleet tool that rides the BuildFlow bump, not a cmdguard pin; the binary in use on 2026-12-31 reports 197c0ad"
+~~fleet standardizes a new one.~~
 20. Add `stdlib_constructor` + `generic_return` to a repo-local "known accepted
 findings" inventory with dates and reasons (ratchet-style, like audit_max).
 
@@ -228,8 +228,8 @@ past 1.26 (AGENTS already mandates it; verify no stragglers).
 reference (byte-stable codes already tested; cross-check doc codes vs runtime map).
 48. ~~Review `coverage_improvement_test.go` SA1012 (nil context) gopls warning —~~ **NOT-DO — duplicate of a review already closed as deliberate (2026-07-19 and 2026-09-20): the nil context at `pkg/cmdguard/v5/coverage_improvement_test.go:78` is the deliberate subtest at :75 (returns zero and false for nil context) pinning the nil guard at `pkg/cmdguard/v5/flow_context_access.go:35`, carrying an inline-reasoned `//nolint:staticcheck`; closed in `docs/status/archived/2026-07-19_01-41_post-audit-closure-interrupted-status.md:189` and `docs/status/archived/2026-09-20_17-26_samber-linter-hw2-context-aware-healthcheck-fix.md:86`.**
 ~~pre-existing, untouched this session.~~
-49. Re-run the tree audit after the next few features land; keep the 65-count visible
-in the next status report.
+49. ~~Re-run the tree audit after the next few features land; keep the 65-count visible~~ done — "NOT-DO: superseded — the hand-kept count is gone; TestNoDeadSentinels and the generated docs/ERROR_REFERENCE.md table replaced it"
+~~in the next status report.~~
 50. Close the loop on this session's SKILL.md pattern fix: re-run the corrected `rg`
 derivation in the next session to confirm it still matches the formatter's shape.
 

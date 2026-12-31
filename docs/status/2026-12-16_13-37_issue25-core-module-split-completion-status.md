@@ -124,7 +124,7 @@ Nothing in the FINAL state is fucked up — every gate that can be green is gree
 **Fleet leverage:**
 46. Audit other LarsArtmann multi-module repos for the same leak class (root-module testutil/test-helper packages above the module split).
 47. Teach `go-release` skill the "tag dependency modules before dependents" ordering for this repo pair (C1 pattern generalizes).
-48. Consider `go-output`-side: a registry-drift pin the other direction (go-output test asserting its formats ⊆ cmdguard's enum) — two-sided drift protection.
+48. ~~Consider `go-output`-side: a registry-drift pin the other direction (go-output test asserting its formats ⊆ cmdguard's enum) — two-sided drift protection.~~ done — "won't-implement: TestOutputFormatEnumMatchesGoOutputRegistry in pkg/cmdguard/v5/output_drift_test.go already diffs both directions"
 49. Evaluate whether root's `go-branded-id` (BD003 gate) could move behind core so slim consumers skip it (currently root-only, so slim consumers already skip it — VERIFY in the scratch graph, then close as already-clean).
 50. Celebrate + write the ADR-002 outcome numbers into the website's evidence section (9 vs 80 is the sales line; D15 tiering: README why-switch, website what-it-is).
 

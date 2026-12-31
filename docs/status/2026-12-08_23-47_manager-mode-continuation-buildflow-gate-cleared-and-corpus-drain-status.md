@@ -88,8 +88,8 @@ Scripts and docs:
     golden harness and the lint blind-spot tests; the pre-tag gate row now lists its real legs.
 15. **CHANGELOG `[Unreleased]`:** 5 Added, 2 Changed, 1 Fixed entries landed through the
     docs-freshness pre-flight (SAFE, land-parity OK; commit `e77a1b0`).
-16. **TODO routing batch landed** (pre-flight SAFE, land-parity OK for 17 lines): W5-W13 (website),
-    CI1-CI4 (release hardening), DC1-DC2 (drain backlog); SA14, BF8 and DG1 closed.
+16. ~~**TODO routing batch landed** (pre-flight SAFE, land-parity OK for 17 lines): W5-W13 (website),~~ done — "done — the routing batch is on disk in TODO_LIST.md (rows W5-W13, CI1-CI4, DC1, DC2)"
+    ~~CI1-CI4 (release hardening), DC1-DC2 (drain backlog); SA14, BF8 and DG1 closed.~~
 17. **AGENTS.md memory:** docs-gates section (pin, ten gates, version-divergence gotcha, `audit_max`
     ratchet), baseline rationale rewritten, quarterly ROADMAP trim (D40), six new gotchas (backtick
     escape under dprint, single-step runs skip upstream producers, rule accepts vs `--fix`, baseline
