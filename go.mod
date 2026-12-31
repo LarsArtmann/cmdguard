@@ -30,17 +30,17 @@ require (
 	github.com/larsartmann/go-atomic-write v0.6.2 // indirect
 	github.com/larsartmann/go-error-family v0.12.0 // indirect
 	github.com/larsartmann/go-ndjson v0.0.1 // indirect
-	github.com/larsartmann/go-output/d2 v0.39.1 // indirect
-	github.com/larsartmann/go-output/daghtml v0.39.1 // indirect
-	github.com/larsartmann/go-output/delimited v0.39.1 // indirect
-	github.com/larsartmann/go-output/escape v0.39.1 // indirect
-	github.com/larsartmann/go-output/graph v0.39.1 // indirect
-	github.com/larsartmann/go-output/markdown v0.39.1 // indirect
-	github.com/larsartmann/go-output/markup v0.39.1 // indirect
-	github.com/larsartmann/go-output/plantuml v0.39.1 // indirect
-	github.com/larsartmann/go-output/serialization v0.39.1 // indirect
-	github.com/larsartmann/go-output/table v0.39.1 // indirect
-	github.com/larsartmann/go-output/tree v0.39.1 // indirect
+	github.com/larsartmann/go-output/d2 v0.38.7 // indirect
+	github.com/larsartmann/go-output/daghtml v0.38.7 // indirect
+	github.com/larsartmann/go-output/delimited v0.38.7 // indirect
+	github.com/larsartmann/go-output/escape v0.38.7 // indirect
+	github.com/larsartmann/go-output/graph v0.38.7 // indirect
+	github.com/larsartmann/go-output/markdown v0.38.7 // indirect
+	github.com/larsartmann/go-output/markup v0.38.7 // indirect
+	github.com/larsartmann/go-output/plantuml v0.38.7 // indirect
+	github.com/larsartmann/go-output/serialization v0.38.7 // indirect
+	github.com/larsartmann/go-output/table v0.38.7 // indirect
+	github.com/larsartmann/go-output/tree v0.38.7 // indirect
 	github.com/lucasb-eyer/go-colorful v1.4.1 // indirect
 	github.com/mattn/go-runewidth v0.0.31 // indirect
 	github.com/microcosm-cc/bluemonday v1.0.27 // indirect
