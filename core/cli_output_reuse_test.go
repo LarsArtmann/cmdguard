@@ -1,8 +1,11 @@
 package core
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"io"
+	"os"
 	"testing"
 
 	"github.com/larsartmann/cmdguard/core/testutil"
@@ -53,9 +56,13 @@ func TestOutputFlagAcrossRepeatedExecutes(t *testing.T) {
 	}
 }
 
-func TestOutputFlagInvalidValueFailsWithSentinel(t *testing.T) {
-	t.Parallel()
-
+// TestOutputFlagInvalidValueJSONEnvelope pins the machine contract for a bad
+// --output value: the sentinel reaches the caller and the JSON envelope carries
+// the stable error code, even though the configured format made the envelope
+// the only thing printed.
+//
+//nolint:paralleltest // os.Stderr manipulation
+func TestOutputFlagInvalidValueJSONEnvelope(t *testing.T) {
 	cli, err := NewCLI("out-invalid", "Output flag invalid", reuseConfig{},
 		WithOutputFormatName(string(FormatJSON)),
 		WithRootHandler(func(_ context.Context, _ *reuseConfig) error { return nil }),
@@ -64,7 +71,33 @@ func TestOutputFlagInvalidValueFailsWithSentinel(t *testing.T) {
 	cli.RootCommand().SetOut(io.Discard)
 	cli.RootCommand().SetErr(io.Discard)
 
-	err = cli.ExecuteWithArgs(context.Background(), []string{"--output", "no-such-format"})
-	testutil.AssertExpectedError(t, err)
-	testutil.AssertErrorIs(t, err, ErrUnsupportedFormat)
+	oldStderr := os.Stderr
+
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatalf("pipe: %v", err)
+	}
+
+	os.Stderr = w
+
+	execErr := cli.ExecuteWithArgs(t.Context(), []string{"--output", "no-such-format"})
+
+	w.Close()
+	os.Stderr = oldStderr
+
+	var buf bytes.Buffer
+
+	_, _ = buf.ReadFrom(r)
+	_ = r.Close()
+
+	testutil.AssertExpectedError(t, execErr)
+	testutil.AssertErrorIs(t, execErr, ErrUnsupportedFormat)
+
+	var envelope jsonErrorEnvelope
+
+	testutil.AssertNoError(t, json.Unmarshal(buf.Bytes(), &envelope))
+
+	if envelope.Error.ErrorCode != "unsupported_format" {
+		t.Fatalf("error_code = %q, want unsupported_format (envelope: %s)", envelope.Error.ErrorCode, buf.String())
+	}
 }
