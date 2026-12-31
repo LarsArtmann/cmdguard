@@ -289,7 +289,7 @@ the fixes, not the score, are the deliverable).
 23. `llms.txt` (W3).
 24. JSON-LD SoftwareApplication validation test (W4).
 25. hreflang/locale policy decision (W5).
-26. ~~markdown/MDX linter (W6).~~ done — "done at `7db6635` — .github/workflows/website.yml runs pnpm run lint:md"
+26. ~~markdown/MDX linter (W6).~~ done at `7db6635` — .github/workflows/website.yml runs pnpm run lint:md
 27. Document `WithStrictPositionalArgs`/`WithArgsPassthrough` on the website
 guides (b.3).
 28. Website v4-retirement banner/page (09-14 item 40).
