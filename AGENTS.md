@@ -158,9 +158,9 @@ cmdguard/
 | ------------------------------------------- | -------------------- | ------- |
 | `github.com/spf13/cobra`                    | CLI framework        | v1.10.2 |
 | `github.com/samber/do/v2`                   | Dependency injection | v2.1.0  |
-| `github.com/spf13/pflag`                    | Flag parsing         | v1.0.10 |
-| `charm.land/fang/v2`                        | Cobra styling        | v2.0.1  |
-| `github.com/larsartmann/go-output`          | Rich output formats  | v0.38.7 |
+| `github.com/spf13/pflag`                    | Flag parsing         | v1.1.0  |
+| `charm.land/fang/v2`                        | Cobra styling        | v2.1.0  |
+| `github.com/larsartmann/go-output`          | Rich output formats  | v0.39.1 |
 | `github.com/larsartmann/samber-do-auditlog` | DI audit logging     | v0.12.3 |
 
 ### Optional Sub-Module Dependencies
@@ -169,12 +169,12 @@ Each sub-module is independently importable — core has **zero** dependencies o
 
 | Sub-module       | Library                                               | Version                    | Purpose                                          |
 | ---------------- | ----------------------------------------------------- | -------------------------- | ------------------------------------------------ |
-| `glamour`        | `charm.land/glamour/v2`                               | v2.0.1                     | Markdown help rendering                          |
+| `glamour`        | `charm.land/glamour/v2`                               | v2.1.0                     | Markdown help rendering                          |
 | `prompts`        | `charm.land/huh/v2`                                   | v2.0.3                     | Interactive prompts                              |
-| `spinner`        | `charm.land/lipgloss/v2`                              | v2.0.6                     | Terminal spinner                                 |
-| `telemetry`      | `go.opentelemetry.io/otel/trace`                      | v1.47.0                    | OpenTelemetry spans                              |
+| `spinner`        | `charm.land/lipgloss/v2`                              | v2.1.1                     | Terminal spinner                                 |
+| `telemetry`      | `go.opentelemetry.io/otel/trace`                      | v1.48.0                    | OpenTelemetry spans                              |
 | `flightrecorder` | _(stdlib `runtime/trace`)_                            | Go 1.25+                   | Execution trace flight recorder                  |
-| `lint`           | `go-finding` + `go-finding/toolsdk` + `go-linter-sdk` | v1.15.1 / v1.16.0 / v0.4.0 | cmdguard usage linter (BuildFlow provider + CLI) |
+| `lint`           | `go-finding` + `go-finding/toolsdk` + `go-linter-sdk` | v1.16.0 / v1.16.0 / v0.6.1 | cmdguard usage linter (BuildFlow provider + CLI) |
 
 ### GOEXPERIMENT=jsonv2
 
@@ -368,7 +368,7 @@ directive away from its declaration.
 7. **Env tags** - `env:"VAR_NAME"` struct tag reads from environment
 8. **Counting flags** - `count:"true"` tag enables -v/-vv/-vvv pattern
 9. **Signal handling** — `WithSignalHandling()` cancels context on SIGINT/SIGTERM; `WithGracefulShutdown()` additionally triggers DI service shutdown (implies the former)
-10. **Rich output** - OutputTable/OutputResult with 16 formats via go-output v0.38.7 registries
+10. **Rich output** - OutputTable/OutputResult with 16 formats via go-output v0.39.1 registries
 11. **Copy-on-write registries** — `FlagRegistry` shares global type/validator registries via copy-on-write; reads use the shared maps, writes trigger a lazy clone. `RegisterTypeHandler()`/`RegisterValidator()` write to global defaults (visible to instances that haven't cloned); `FlagRegistry.RegisterTypeHandler()`/`FlagRegistry.RegisterFlagValidator()` trigger COW clone and write to instance-local maps
 12. **Typo suggestions** - `SuggestFlag`/`SuggestCommand` with Levenshtein
 13. **Full sentinel coverage** - All 40+ errors identifiable via `errors.Is()`
@@ -441,9 +441,9 @@ directive away from its declaration.
 
 #### Output & Styling
 
-- **16 output formats** via go-output `v0.38.7` registries — `RenderTableData` (all 16) and `RenderAnyData` (JSON/YAML/TOML) via thread-safe `formatRegistry[T]`. `OutputTable()` uses `AddRowChecked()` for fail-fast row validation. `--output` flag help is auto-generated from `output.RegisteredTableMarshalFormats()`.
+- **16 output formats** via go-output `v0.39.1` registries — `RenderTableData` (all 16) and `RenderAnyData` (JSON/YAML/TOML) via thread-safe `formatRegistry[T]`. `OutputTable()` uses `AddRowChecked()` for fail-fast row validation. `--output` flag help is auto-generated from `output.RegisteredTableMarshalFormats()`.
 - **`--output` help is sorted on purpose (2026-12-07)** — go-output's `formatRegistry.formats()` ranges over a map ("unspecified order"), so the raw help text and the flag `usage` the `describe` contract carries reshuffled per process. `initOutputFlag` (`cli_output.go`) applies `slices.Sort` before building the string; the taskctl describe golden is byte-stable only because of it. Never iterate `RegisteredFormats()`/`RegisteredTableMarshalFormats()` into user-visible or contract output without sorting.
-- **go-output sub-modules** — `markdown/` and `tree/` are standalone sub-modules (like `d2/`, `table/`, etc.); `output.go` imports them explicitly so `FormatMarkdown`/`FormatTree` stay available. The main `go-output` module is at v0.38.7; its indirect sub-modules ride the same version. The `enum` and `envdetect` sub-modules were absorbed into go-output core.
+- **go-output sub-modules** — `markdown/` and `tree/` are standalone sub-modules (like `d2/`, `table/`, etc.); `output.go` imports them explicitly so `FormatMarkdown`/`FormatTree` stay available. The main `go-output` module is at v0.39.1; its indirect sub-modules ride the same version. The `enum` and `envdetect` sub-modules were absorbed into go-output core.
 - **fang styling** — styled output by default; `--no-color` persistent flag is registered by default and sets `NO_COLOR=1` for fang; `NO_COLOR` env var also respected automatically via fang's colorprofile. `cli.NoColor()` returns true if either is set.
 - **Help rendering hook** — `WithHelpTransform[T](fn)` is the core extension point for transforming command help text. The `glamour` sub-module provides a ready-made markdown transformer (see [Sub-Modules](#sub-modules) below); it is NOT imported by core.
 
