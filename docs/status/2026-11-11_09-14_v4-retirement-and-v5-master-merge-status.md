@@ -20,14 +20,14 @@ it was a clean fast-forward — no rebase, no conflicts, 72 commits and 417 file
 The hard part was that **the tree was not actually mergeable as found**. Four
 independent defects had to be fixed before `master` could go green:
 
-1. ~~**v4 was uninstallable.** Every v4 tag since `v4.2.1` pinned the~~ done — "done — the v4 line installs again: release/v4 carries real sibling pins and v4.3.1 resolves through the proxy"
+1. ~~**v4 was uninstallable.** Every v4 tag since `v4.2.1` pinned the~~ done — the v4 line installs again: release/v4 carries real sibling pins and v4.3.1 resolves through the proxy
    ~~`flightrecorder`/`glamour`/`spinner` siblings to the zero pseudo-version~~
    ~~(`v0.0.0-00010101000000-000000000000`), which no proxy can resolve.~~
-2. ~~**`v5-scaffold` did not build.** A dependency-bump commit had dropped four~~ done at `"0ce8112"`
+2. ~~**`v5-scaffold` did not build.** A dependency-bump commit had dropped four~~ done at `0ce8112`
    ~~`go.sum` `/go.mod` checksum lines, so `go build ./...` failed outright.~~
-3. ~~**All seven sub-modules failed CI** with "updates to go.mod needed" after the~~ done at `"143d7fe"`
+3. ~~**All seven sub-modules failed CI** with "updates to go.mod needed" after the~~ done at `143d7fe`
    ~~same bump.~~
-4. ~~**The error-reference drift guard fought the markdown formatter**: dprint~~ done at `"0ce8112"`
+4. ~~**The error-reference drift guard fought the markdown formatter**: dprint~~ done at `0ce8112`
    ~~aligns tables, the guard compared bytes, so any formatting pass turned it red~~
    ~~without a single fact changing.~~
 
@@ -193,26 +193,26 @@ release runs — I could have spotted the pattern earlier.
 
 ## 5. (a) FULLY DONE
 
-1. ~~Merge decision backed by hard evidence (divergence, tags, proxy, consumer).~~ done at `"359feb3"`
-2. ~~Fast-forward `master` → v5 tree, pushed (`0ef84dd..2218a19`, then docs).~~ done at `"2218a19"`
-3. ~~v4 released as `v4.3.0` (pins + deprecation) and `v4.3.1` (green).~~ done — "done — both tags exist and the v4.3.1 release run is green (gh release list today)"
-4. ~~`release/v4` branch created, pushed, and frozen as the v4 home.~~ done — "done — the frozen branch exists locally and on origin"
-5. ~~Root module's poison pinned to published sibling versions; verified by a~~ done at `"359feb3"`
+1. ~~Merge decision backed by hard evidence (divergence, tags, proxy, consumer).~~ done at `359feb3`
+2. ~~Fast-forward `master` → v5 tree, pushed (`0ef84dd..2218a19`, then docs).~~ done at `2218a19`
+3. ~~v4 released as `v4.3.0` (pins + deprecation) and `v4.3.1` (green).~~ done — both tags exist and the v4.3.1 release run is green (gh release list today)
+4. ~~`release/v4` branch created, pushed, and frozen as the v4 home.~~ done — the frozen branch exists locally and on origin
+5. ~~Root module's poison pinned to published sibling versions; verified by a~~ done at `359feb3`
    ~~stripped-`replace` consumer-shape build **and** a real `go get` + program run.~~
-6. ~~Deprecation signals: package doc, README banner, CHANGELOG, AGENTS.md.~~ done — "done — pkg.go.dev renders the v4.3.1 Deprecated banner per the 11-08 archived report"
-7. ~~Scoped SA1019 exclusion so the retirement does not fail the line's own lint.~~ done — "done — the scoped exclusion lives on release/v4 and the line lints clean"
-8. ~~`go.sum` repaired (4 missing `/go.mod` sums) so the trunk builds.~~ done at `"0ce8112"`
-9. ~~Error-reference drift guard made formatting-proof; doc regenerated.~~ done at `"0ce8112"`
-10. ~~All 7 sub-modules re-tidied and verified with `GOWORK=off`.~~ done at `"143d7fe"`
-11. ~~`release.yml` `args` bug fixed on both branches; v4.3.1 release run green.~~ done — "done — fixed on master (2218a19) and on release/v4; the v4.3.1 run is green"
-12. ~~`master` CI and Sub-module Smoke green on the final commit.~~ done at `"359feb3"`
-13. ~~`nix run .#check-all` green (build/test/lint/fmt/tidy/docs/dep-tables).~~ done at `"359feb3"`
-14. ~~GitHub releases: `v4.3.0` (backfilled, not latest), `v4.3.1`, `v5.0.0`~~ done — "done — all three release pages exist (gh release list today)"
+6. ~~Deprecation signals: package doc, README banner, CHANGELOG, AGENTS.md.~~ done — pkg.go.dev renders the v4.3.1 Deprecated banner per the 11-08 archived report
+7. ~~Scoped SA1019 exclusion so the retirement does not fail the line's own lint.~~ done — the scoped exclusion lives on release/v4 and the line lints clean
+8. ~~`go.sum` repaired (4 missing `/go.mod` sums) so the trunk builds.~~ done at `0ce8112`
+9. ~~Error-reference drift guard made formatting-proof; doc regenerated.~~ done at `0ce8112`
+10. ~~All 7 sub-modules re-tidied and verified with `GOWORK=off`.~~ done at `143d7fe`
+11. ~~`release.yml` `args` bug fixed on both branches; v4.3.1 release run green.~~ done — fixed on master (2218a19) and on release/v4; the v4.3.1 run is green
+12. ~~`master` CI and Sub-module Smoke green on the final commit.~~ done at `359feb3`
+13. ~~`nix run .#check-all` green (build/test/lint/fmt/tidy/docs/dep-tables).~~ done at `359feb3`
+14. ~~GitHub releases: `v4.3.0` (backfilled, not latest), `v4.3.1`, `v5.0.0`~~ done — all three release pages exist (gh release list today)
     ~~marked _Latest_.~~
-15. ~~Dependency table drift in AGENTS.md fixed (v0.12.3).~~ done at `"359feb3"`
-16. ~~AGENTS.md records the retirement topology and the workflow-args trap.~~ done at `"78354b2"`
-17. ~~Dependabot rebase requested on all three open PRs (#21, #22, #24).~~ done — "done — rebase requested; the PRs were since renumbered into the current dependabot set"
-18. ~~Temp worktree and scratch dirs removed; `v5-scaffold` fast-forwarded to~~ done at `"359feb3"`
+15. ~~Dependency table drift in AGENTS.md fixed (v0.12.3).~~ done at `359feb3`
+16. ~~AGENTS.md records the retirement topology and the workflow-args trap.~~ done at `78354b2`
+17. ~~Dependabot rebase requested on all three open PRs (#21, #22, #24).~~ done — rebase requested; the PRs were since renumbered into the current dependabot set
+18. ~~Temp worktree and scratch dirs removed; `v5-scaffold` fast-forwarded to~~ done at `359feb3`
     ~~`master` so no stale divergent branch remains.~~
 
 ---
@@ -221,98 +221,98 @@ release runs — I could have spotted the pattern earlier.
 
 1. **v4 line hygiene** — root fixed; sub-module pseudo pins on the frozen branch **→ routed to ROADMAP Open Questions (owner decisions pending) section, the "**v4 frozen-branch hygiene:**" row**
    untouched (deliberate, but inconsistent).
-2. **v4 branch gates** — build/test/lint/fmt verified; `check-all`-equivalent
-   (dep tables, guide sync, tidy gate) never run on `release/v4`.
+2. ~~**v4 branch gates** — build/test/lint/fmt verified; `check-all`-equivalent~~ **NOT-DO — the frozen line never got the dep-table or guide-sync run; folded into the v4 frozen-branch hygiene question on ROADMAP.**
+   ~~(dep tables, guide sync, tidy gate) never run on `release/v4`.~~
 3. **Dependabot** — rebase requested, not yet observed/merged; PR #24 may still **→ routed to TODO_LIST Release v5.2.0 + lint v0.5.0 readiness and triage (harvested 2026-12-09 14-20 report) section, the "Settle the four dependabot PRs (#33 glamour 2.1.0, #26 spinner group, #37 root lipgloss + pflag, #36 website starlight)" row**
    conflict after the `pnpm-lock.yaml` rewrite.
-4. **Living docs** — AGENTS.md + CHANGELOG updated; `TODO_LIST.md`,
-   `FEATURES.md`, `ROADMAP.md` untouched.
-5. **pkg.go.dev** — not fetched/verified for `v4.3.1`; the deprecation banner was
-   not visually confirmed.
-6. **Website** — merged v5 docs are live in git but not deployed (see §4.1).
-7. **CHANGELOG for internal fixes** — the `go.sum`, drift-guard, and sub-module
-   sync work exists only in commit messages, not in `[Unreleased]`.
+4. ~~**Living docs** — AGENTS.md + CHANGELOG updated; `TODO_LIST.md`,~~ done at `d9fba25`
+   ~~`FEATURES.md`, `ROADMAP.md` untouched.~~
+5. ~~**pkg.go.dev** — not fetched/verified for `v4.3.1`; the deprecation banner was~~ done — pkg.go.dev renders v4.3.1 with the Deprecated banner and v5.1.0 per the 11-08 archived report
+   ~~not visually confirmed.~~
+6. ~~**Website** — merged v5 docs are live in git but not deployed (see §4.1).~~ done at `a66a97e`
+7. ~~**CHANGELOG for internal fixes** — the `go.sum`, drift-guard, and sub-module~~ done — the 5.1.0 and 5.2.0 cuts fed and drained Unreleased; CHANGELOG records the guard and pre-tag work
+   ~~sync work exists only in commit messages, not in `[Unreleased]`.~~
 
 ---
 
 ## 7. (c) NOT STARTED
 
-1. `v5.1.0` — `master` is **42 commits** past `v5.0.0` (Builder mutex,
-   `WithStrictPositionalArgs`/`WithArgsPassthrough`, doctor/glamour doc fixes).
-   Nothing is published for them yet.
-2. Website guard fix and redeploy.
-3. CI coverage for `release/*` branches (the root cause of §4.2).
-4. Any automated pre-tag gate (script or workflow dispatch).
+1. ~~`v5.1.0` — `master` is **42 commits** past `v5.0.0` (Builder mutex,~~ done at `671c128`
+   ~~`WithStrictPositionalArgs`/`WithArgsPassthrough`, doctor/glamour doc fixes).~~
+   ~~Nothing is published for them yet.~~
+2. ~~Website guard fix and redeploy.~~ done — guard rewritten at 870bc1b; CI deploys green since run 43086278951
+3. ~~CI coverage for `release/*` branches (the root cause of §4.2).~~ done at `870bc1b`
+4. ~~Any automated pre-tag gate (script or workflow dispatch).~~ done at `6a7d83d`
 5. Branch policy cleanup: delete/keep `v5-scaffold`, decide `release/v2.10`. **→ routed to ROADMAP Open Questions (owner decisions pending) section, the "**Branch policy:**" row**
-6. Status-report archival per `.docs-gates.json` cadence (20 unarchived / 45
-   days) — now 21 unarchived.
-7. `go vet` in the quality gate (not included in `check-all`).
-8. Health-check coverage for the two eager DI services (samber-linter reports
-   1/3 = 33 %, at baseline — no regression, no improvement).
+6. ~~Status-report archival per `.docs-gates.json` cadence (20 unarchived / 45~~ done — archive-by-gate decision D3 recorded in AGENTS.md and the archived corpus grew accordingly
+   ~~days) — now 21 unarchived.~~
+7. ~~`go vet` in the quality gate (not included in `check-all`).~~ done at `870bc1b`
+8. ~~Health-check coverage for the two eager DI services (samber-linter reports~~ done — resolved by R8 — the samber/do sites are accepted in the BuildFlow baseline and doctor is the health surface
+   ~~1/3 = 33 %, at baseline — no regression, no improvement).~~
 
 ---
 
 ## 8. (e) What we should improve (process lessons)
 
-1. **Read the workflow before tagging.** Every release check is frozen into the
-   tag. A 30-second read of `release.yml` would have saved a permanent red tag.
-2. **Green CI must exist on the exact commit being tagged.** "Locally green" is
-   not the same claim. Release branches had no CI at all — fix the trigger, not
-   the discipline.
-3. **A dependency bump is not done until the whole workspace is tidied.** One
-   commit touched the root `go.mod` and left four `go.sum` lines missing plus
-   seven sub-modules stale. Gate this in CI, not in a reviewer's memory.
-4. **Generated artifacts and formatters must agree by contract.** The drift
-   guard now normalizes table spacing; that contract belongs in AGENTS.md.
-5. **Notice the pattern, not just the symptom.** Three earlier v4 tags had the
-   same red release run — the failure was visible in `gh run list` from the
-   start.
-6. **Do not trust "the branch is fine" when the branch runs no CI.** Local
-   gates covered code, not workflows.
-7. **Prefer one clean final tag.** A workflow bug cost us an extra tag
-   (`v4.3.0` + `v4.3.1`) on a line where one tag should have been enough.
-8. **Close the loop on the website.** A red deploy is a user-facing regression;
-   it should have been in scope the moment the merge triggered it.
+1. ~~**Read the workflow before tagging.** Every release check is frozen into the~~ done at `6a7d83d`
+   ~~tag. A 30-second read of `release.yml` would have saved a permanent red tag.~~
+2. ~~**Green CI must exist on the exact commit being tagged.** "Locally green" is~~ done at `870bc1b`
+   ~~not the same claim. Release branches had no CI at all — fix the trigger, not~~
+   ~~the discipline.~~
+3. ~~**A dependency bump is not done until the whole workspace is tidied.** One~~ done — check-all tidies all modules and the smoke workflow runs tidy in CI
+   ~~commit touched the root `go.mod` and left four `go.sum` lines missing plus~~
+   ~~seven sub-modules stale. Gate this in CI, not in a reviewer's memory.~~
+4. ~~**Generated artifacts and formatters must agree by contract.** The drift~~ done at `695a204`
+   ~~guard now normalizes table spacing; that contract belongs in AGENTS.md.~~
+5. ~~**Notice the pattern, not just the symptom.** Three earlier v4 tags had the~~ done — the pattern check is now a standing sanity grep in the pre-tag script
+   ~~same red release run — the failure was visible in `gh run list` from the~~
+   ~~start.~~
+6. ~~**Do not trust "the branch is fine" when the branch runs no CI.** Local~~ done at `870bc1b`
+   ~~gates covered code, not workflows.~~
+7. ~~**Prefer one clean final tag.** A workflow bug cost us an extra tag~~ done — the pre-tag gate caught two real problems before a tag per the 17-42 report
+   ~~(`v4.3.0` + `v4.3.1`) on a line where one tag should have been enough.~~
+8. ~~**Close the loop on the website.** A red deploy is a user-facing regression;~~ done at `a66a97e`
+   ~~it should have been in scope the moment the merge triggered it.~~
 
 ---
 
 ## 9. (f) Up to 50 next steps
 
-1. Fix `website.yml` import-path guard: `/v4` → `/v5`, and allow historical
-   `/v3` mentions inside `changelog.mdx` (or match only import statements).
-2. Re-run the Website workflow and confirm the docs site deploys.
-3. Add a `Website` status note to AGENTS.md once green.
-4. Add `release/**` (or "all branches") to `ci.yml` triggers so release
-   branches are validated before tagging.
-5. Add a `workflow_dispatch` dry-run path to `release.yml` that runs tests+lint
-   without creating a release.
-6. Add a repo script `scripts/pre-tag-check.sh` that reads the release workflow
-   and runs `check-all`.
-7. Cut `v5.1.0` (Builder concurrency fix + strict positional args options).
-8. Write the `v5.1.0` CHANGELOG section from `v5.0.0..master` (42 commits).
-9. Add `[Unreleased]` entries for the internal fixes landed in this merge.
-10. Add a unit test for `normalizeTableSpacing` (aligned vs unaligned input).
-11. Consider comparing the generated block against a formatter-normalized
-    golden instead of only spacing normalization.
+1. ~~Fix `website.yml` import-path guard: `/v4` → `/v5`, and allow historical~~ done at `870bc1b`
+   ~~`/v3` mentions inside `changelog.mdx` (or match only import statements).~~
+2. ~~Re-run the Website workflow and confirm the docs site deploys.~~ done — deploy run 43086278951 green with site smoke 30/30 per the 20-43 report
+3. ~~Add a `Website` status note to AGENTS.md once green.~~ done at `f5602ee`
+4. ~~Add `release/**` (or "all branches") to `ci.yml` triggers so release~~ done at `870bc1b`
+   ~~branches are validated before tagging.~~
+5. ~~Add a `workflow_dispatch` dry-run path to `release.yml` that runs tests+lint~~ done at `870bc1b`
+   ~~without creating a release.~~
+6. ~~Add a repo script `scripts/pre-tag-check.sh` that reads the release workflow~~ done at `6a7d83d`
+   ~~and runs `check-all`.~~
+7. ~~Cut `v5.1.0` (Builder concurrency fix + strict positional args options).~~ done at `671c128`
+8. ~~Write the `v5.1.0` CHANGELOG section from `v5.0.0..master` (42 commits).~~ done at `671c128`
+9. ~~Add `[Unreleased]` entries for the internal fixes landed in this merge.~~ done at `671c128`
+10. ~~Add a unit test for `normalizeTableSpacing` (aligned vs unaligned input).~~ done — the spacing normalizer has unit tests for idempotence and aligned vs unaligned input
+11. ~~Consider comparing the generated block against a formatter-normalized~~ **NOT-DO — the guard still compares spacing-normalized output only; the formatter-normalized golden was never built — needs a row if wanted.**
+    ~~golden instead of only spacing normalization.~~
 12. Decide `v5-scaffold`'s fate (delete local+remote, or repurpose as **→ routed to ROADMAP Open Questions (owner decisions pending) section, the "**Branch policy:**" row**
     `next`).
 13. Decide `release/v2.10`'s fate (retire v2 the same way?). **→ routed to ROADMAP Open Questions (owner decisions pending) section, the "**Branch policy:**" row**
-14. Prune `/tmp/fix-master` worktree metadata (confirm it is abandoned first).
+14. ~~Prune `/tmp/fix-master` worktree metadata (confirm it is abandoned first).~~ **NOT-DO — the worktree metadata is still prunable today and abandonment was never confirmed by the owner.**
 15. Re-check Dependabot PRs #21/#22/#24 after the rebase request; merge or close. **→ routed to TODO_LIST Release v5.2.0 + lint v0.5.0 readiness and triage (harvested 2026-12-09 14-20 report) section, the "Settle the four dependabot PRs (#33 glamour 2.1.0, #26 spinner group, #37 root lipgloss + pflag, #36 website starlight)" row**
 16. Decide whether `v4`'s sub-module `go.mod` pseudo pins get a hygiene commit **→ routed to ROADMAP Open Questions (owner decisions pending) section, the "**v4 frozen-branch hygiene:**" row**
     on the frozen branch.
-17. Run the `check-all` equivalents (dep tables, guide sync) on `release/v4`.
-18. Add a `golangci-lint` args guard: grep workflows for `args: run` in CI.
-19. Audit every workflow for other duplicated-subcommand arguments.
-20. Move the shared lint step into a reusable workflow to prevent divergence.
-21. Fetch pkg.go.dev for `v4.3.1` and `v5.0.0`; verify the deprecation banner.
-22. Update `TODO_LIST.md` with the items in this report.
-23. Update `FEATURES.md` to mark v4 as retired / v5 as current.
-24. Update `ROADMAP.md` with v6 candidates (middleware signature unification).
-25. Archive status reports per `.docs-gates.json` cadence (now 21 unarchived).
-26. Add `go vet ./...` (and `go mod verify`) to `check-all`.
-27. Decide on the 31 `file-size-check` findings (split files or raise the limit
-    with rationale).
+17. ~~Run the `check-all` equivalents (dep tables, guide sync) on `release/v4`.~~ **NOT-DO — never run on the frozen line; folded into the v4 frozen-branch hygiene question on ROADMAP.**
+18. ~~Add a `golangci-lint` args guard: grep workflows for `args: run` in CI.~~ done at `6a7d83d`
+19. ~~Audit every workflow for other duplicated-subcommand arguments.~~ done at `315ce04`
+20. ~~Move the shared lint step into a reusable workflow to prevent divergence.~~ done at `315ce04`
+21. ~~Fetch pkg.go.dev for `v4.3.1` and `v5.0.0`; verify the deprecation banner.~~ done — pkg.go.dev renders v4.3.1 with the Deprecated banner and v5.1.0 per the 11-08 archived report
+22. ~~Update `TODO_LIST.md` with the items in this report.~~ done at `d9fba25`
+23. ~~Update `FEATURES.md` to mark v4 as retired / v5 as current.~~ done at `13a728e`
+24. ~~Update `ROADMAP.md` with v6 candidates (middleware signature unification).~~ done — the v6 middleware-signature unification sits in ROADMAP as the open v6 row
+25. ~~Archive status reports per `.docs-gates.json` cadence (now 21 unarchived).~~ done — archive-by-gate decision D3 recorded in AGENTS.md and the archived corpus grew accordingly
+26. ~~Add `go vet ./...` (and `go mod verify`) to `check-all`.~~ done at `870bc1b`
+27. ~~Decide on the 31 `file-size-check` findings (split files or raise the limit~~ done at `5627ca0`
+    ~~with rationale).~~
 28. Raise samber-linter health coverage above 33 % (config + registry services).
 29. Add a health check or an explicit `allow` rationale for both eager services.
 30. Document the generated-doc vs formatter contract in AGENTS.md.
