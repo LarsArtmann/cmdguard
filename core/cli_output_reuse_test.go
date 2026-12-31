@@ -13,8 +13,10 @@ func TestOutputFlagAcrossRepeatedExecutes(t *testing.T) {
 
 	var seen []OutputFormat
 
+	var cli *CLI[reuseConfig]
+
 	cli, err := NewCLI("out-reuse", "Output flag reuse", reuseConfig{},
-		WithOutputFormatName(FormatJSON),
+		WithOutputFormatName(string(FormatJSON)),
 		WithRootHandler(func(_ context.Context, _ *reuseConfig) error {
 			seen = append(seen, cli.OutputFormat())
 
@@ -55,7 +57,7 @@ func TestOutputFlagInvalidValueFailsWithSentinel(t *testing.T) {
 	t.Parallel()
 
 	cli, err := NewCLI("out-invalid", "Output flag invalid", reuseConfig{},
-		WithOutputFormatName(FormatJSON),
+		WithOutputFormatName(string(FormatJSON)),
 		WithRootHandler(func(_ context.Context, _ *reuseConfig) error { return nil }),
 	)
 	testutil.AssertNoError(t, err)
