@@ -224,18 +224,18 @@ FM8's stale path repaired.
 
 ## g) Three questions I cannot figure out myself
 
-1. **Will you set the `FIREBASE_SERVICE_ACCOUNT` secret on this repo?**
-   Without it, CI silently skips deploys and the site depends on local
-   Firebase auth from my shell (which worked twice today, but is a
-   single-machine dependency for a user-facing artifact).
-2. **Is the cv session a keeper or a burst agent?** It rewrote history and
-   erased a pushed commit of mine. If it is a long-lived collaborator, cv
-   should be fleet-frozen (as I have done); if it was a one-off burst, I
-   can re-apply the v5.1.0 bump as soon as its HEAD builds.
-3. **May I push journal and pim-sync wholesale?** Each carries my v5.1.0
-   bump plus 15–19 pre-existing local commits I cannot verify. Alternatives:
-   cherry-pick my bump onto their remote state (rewrites nothing but needs
-   your go-ahead), or you push those repos yourself on your next pass.
+1. ~~**Will you set the `FIREBASE_SERVICE_ACCOUNT` secret on this repo?**~~ done — "done — answered and executed the same evening: secret set, third run green (43086278951), then made moot by WIF which removed the secret on 2026-11-21 (20-43 report, SU16)"
+   ~~Without it, CI silently skips deploys and the site depends on local~~
+   ~~Firebase auth from my shell (which worked twice today, but is a~~
+   ~~single-machine dependency for a user-facing artifact).~~
+2. ~~**Is the cv session a keeper or a burst agent?** It rewrote history and~~ done — "done — moot: the rewrite settled and the proper bump landed in the LarsArtmann/CV repo at `c3197028f` (2026-11-13); the canonical-repo question stays ROADMAP Open Questions item 7"
+   ~~erased a pushed commit of mine. If it is a long-lived collaborator, cv~~
+   ~~should be fleet-frozen (as I have done); if it was a one-off burst, I~~
+   ~~can re-apply the v5.1.0 bump as soon as its HEAD builds.~~
+3. ~~**May I push journal and pim-sync wholesale?** Each carries my v5.1.0~~ done — "NOT-DO — owner decision aged (the companion f 13 line carries the same wont verdict); nothing was pushed wholesale from here"
+   ~~bump plus 15–19 pre-existing local commits I cannot verify. Alternatives:~~
+   ~~cherry-pick my bump onto their remote state (rewrites nothing but needs~~
+   ~~your go-ahead), or you push those repos yourself on your next pass.~~
 
 ---
 
