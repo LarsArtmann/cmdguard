@@ -3,7 +3,7 @@ module github.com/larsartmann/cmdguard/spinner
 go 1.27
 
 require (
-	charm.land/lipgloss/v2 v2.1.1
+	charm.land/lipgloss/v2 v2.1.2
 	github.com/larsartmann/cmdguard/v5 v5.1.0
 	golang.org/x/term v0.49.0
 )
@@ -14,7 +14,7 @@ require (
 	github.com/a-h/templ v0.3.1100 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/charmbracelet/colorprofile v0.4.3 // indirect
-	github.com/charmbracelet/ultraviolet v0.0.0-20261204153200-39a299002c94 // indirect
+	github.com/charmbracelet/ultraviolet v0.0.0-20261229025949-248a43a2084f // indirect
 	github.com/charmbracelet/x/ansi v0.12.0 // indirect
 	github.com/charmbracelet/x/term v0.2.2 // indirect
 	github.com/charmbracelet/x/termios v0.1.1 // indirect
